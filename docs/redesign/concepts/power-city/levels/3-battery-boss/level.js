@@ -10,6 +10,7 @@ import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES, cleanLess } from '../../city/discoveries.js';
 import { speakable } from '../../../explorer/speak.js';   // reading aloud, started by the child (Part 2)
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { heldBreath, bright } from '../../city/tune.js';   // the engagement round (docs/redesign/engagement/BUILD-PLAN.md, 2.19, MU-b and MU-c)
 import { buildCity, CAMERAS, COLOURS, PLACES } from '../../city/city.js';
 import { person } from '../../city/people.js';
 import { U } from '../../city/mats.js';
@@ -320,7 +321,7 @@ function clearReal() { shownReal = null; COLS.forEach((K) => { K.rf.style.transi
 async function runDay() {
   if (step !== 'hang') return; step = 'run'; C.moveOn++; acted(); busy(true); hangOn = false; picked = null; drawHooks(); lastReal = null; clearReal(); runWords = [];
   const R = S.realDay(H), per = tries.length ? 0.7 : 1.4; snd.tick();
-  baseSay = [W.running]; stuckText = null; ui({ say: baseSay, tray: [CLOCK] });
+  baseSay = [W.running]; stuckText = null; ui({ say: baseSay, tray: [CLOCK] }); await heldBreath();
   hour = 0; city.setJars(S.START); let prev = S.START; snd.jarTone(prev / 10); shownReal = { R, upTo: -1 };
   for (let i = 0; i < S.PARTS; i++) {
     COLS.forEach((K, k) => K.panel.classList.toggle('now', k === i)); const js = jobsAt(i); for (const j of js) showJob(j, true);
@@ -352,7 +353,7 @@ function resultStep(R) { step = 'result'; lastR = R;
     R.totalEngine === 0 ? { text: W.noEngine, mark: 'g' } : { text: W.engine(R.totalEngine), mark: R.totalEngine === 1 ? 'f' : 'p' }];
   const paper = document.createElement('div'); paper.className = 'paper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${MNAME[r.mark]}">${MARKS[r.mark]}</i></div>`).join('');
-  resBand(true); setBase([florenceAfter(R)]); ui({ say: baseSay, tray: [paper] }); speakable(paper); chime();
+  resBand(true); setBase([florenceAfter(R)]); ui({ say: baseSay, tray: [paper] }); speakable(paper); chime(); if (rows.every((r) => r.mark === 'g')) bright();   // (MU-c) the best plan only
   Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done');
     found(DISCOVERIES, 'battery.run', { at: paper });
     // battery.clean: no jars from the Old Engine, or fewer than an earlier try (the reason's form B, from the copy of the ledger cleanLess)

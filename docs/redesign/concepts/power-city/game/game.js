@@ -16,14 +16,16 @@ import { askReplay, finishedChoices } from '../../explorer/finished.js';
 import { offerStartHere } from '../../explorer/start-here.js';
 import { DISCOVERIES, REWARDS, KEYS, NAMES } from './rewards-data.js';
 import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
-import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, plate, project, fit, resize, newScene } from '../../level-kit/stage.js';
+import { THREE, setScene, start, QS, SPEED, cam, view, canvas, tw, ease, plate, project, fit, resize, newScene } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
 import { buildCity, COLOURS, PLACES } from '../city/city.js';
 import { NEIGHBOURS } from '../city/layout.js';
 import { childGlow, paleMat } from '../city/mats.js';
-import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { stage, playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
 // what can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026): the shared effects, used unchanged; CLICK-AUDIT.md
 import { watchPressable, showTitle, cornerButton, makeLures } from '../../pressable/pressable.js';
+import { setSpeed } from '../../engage/base.js';
+import { breath } from '../../engage/breath.js';
 
 await playerReady;   // which child is playing in this browser is settled before any record is read
 const m = mission('power');
@@ -50,7 +52,8 @@ export const MUSIC = {
   dawn: { piece: 'flowerbed-fields', vol: 0.08 },
 };
 // the steps of Blackout Challenge after the wind returns, read from the level's own window.pc.step (levels/5-blackout-challenge/level.js)
-const DAWN_STEPS = ['dawnrun', 'dawn', 'result', 'choose', 'kept', 'end'];
+// (the engagement round, 31 Dec 2026) 'tram' is in the list, so that the music the child has brought back does not stop while the first tram leaves
+const DAWN_STEPS = ['dawnrun', 'dawn', 'tram', 'result', 'choose', 'kept', 'end'];
 
 // ---- the levels ------------------------------------------------------------------------------------------------------------------------------
 // at: where the plate's post stands, [x, ground, z] (DIRECTION.md section 7: the opening on Canal Square, Demand Detective on Lantern Street, Weather
@@ -377,7 +380,7 @@ const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return
 let arrivals = 0;
 const wait = (sec) => tw(sec, () => {});
 function finishArrival(rec, plates = true) { busy = !plates; window.game.arriving = false; if (!map) return; for (const g of Object.values(map.marks.groups)) g.scale.set(1, 1, 1);
-  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(ending ? '' : florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(plates); guardUntil = performance.now() + 600; window.game.mapShown++; music(); showRow(); }
+  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(ending ? '' : florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(plates); guardUntil = performance.now() + 600; window.game.mapShown++; fullness(); music(); showRow(); }
 function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: W.title, say: [text], tray: [], over: '' });
   if (hold) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: W.title, say: [florence(played, readRecord())], tray: [], over: '' }); }, hold); }
 
@@ -410,7 +413,7 @@ async function runEnding(before = null, list = null) { if (ending) return; endin
 // openIsland() gives back a promise that is kept when the child leaves, by the page's own button or by the round map button
 const ISLAND = LEVELS.length, ISLAND_NAME = 'Light Up My Island'; let islandLeft = null;
 function openIsland() { playing = ISLAND; ended = -1; if (map) map.city.setAlive(false); clearInterval(watcher); if (tidier) tidier.disconnect(); tidier = null; const q = new URLSearchParams(); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
-  frame = document.createElement('iframe'); frame.title = ISLAND_NAME; const f = frame; f.addEventListener('load', () => hearPress(f)); frame.src = `../island/index.html?${q}`; $('hold').replaceChildren(frame); $('play').classList.remove('whole'); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); return new Promise((res) => { islandLeft = res; }); }
+  frame = document.createElement('iframe'); frame.title = ISLAND_NAME; const f = frame; f.addEventListener('load', () => hearPress(f)); frame.src = `../island/index.html?${q}`; $('hold').replaceChildren(frame); $('play').classList.remove('whole'); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); fullness(); music(); return new Promise((res) => { islandLeft = res; }); }
 function leaveIsland() { const go = islandLeft; islandLeft = null; if (!go) return; dropFrame(); go(); }
 // the three choices stand over the lit city with no plate on it. "Go to the map" shows the map with every plate
 async function choices(before = null, list = null) { document.body.classList.add('pc-sheet'); await showMap(before, list, false); quiet(true); say(''); map.city.lightAll(1, !before); music();
@@ -418,7 +421,7 @@ async function choices(before = null, list = null) { document.body.classList.add
     onMap: () => { allOpen = !played.length; for (const pl of map.plates) pl.key = ''; stylePlates(map); quiet(false); requestAnimationFrame(unclutter); } }); }
 // the postcard and the badge over the fully lit city, with no plate and nothing to press but the sheet's own buttons
 const showReveal = () => new Promise((go) => { dropFrame(); document.body.classList.add('pc-sheet'); showMap(null, null, false); map.city.lightAll(1, true);
-  reveal({ ...REWARDS, stamped: m.stamped(), onDone: go }); });
+  breath({ sec: 0.5 }); reveal({ ...REWARDS, stamped: m.stamped(), onDone: go }); });   // (MU-d) the music dips as the postcard begins
 
 // ---- clicking a plate -----------------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0 };
@@ -430,13 +433,13 @@ function clickPlate(i) { if (ending || playing >= 0 || busy || performance.now()
 // ---- playing a level ------------------------------------------------------------------------------------------------------------------------
 // The level's own page in a frame under a narrow bar (the opening of a new game fills the whole page). Its address carries "?next=" with the words of
 // its last button, and speed and fx from this page's address. extra is a piece of the level's own address, for checking only.
-let ending = false, allOpen = false, playing = -1, frame = null, ended = -1, snap = null, snapList = null, tidier = null, watcher = 0;
+let begun = false, ending = false, allOpen = false, playing = -1, frame = null, ended = -1, snap = null, snapList = null, tidier = null, watcher = 0;
 function open(i, extra = '', whole = false) { playing = i; ended = -1; snap = readRecord(); snapList = doneOf(snap); if (map) map.city.setAlive(false);
   const q = new URLSearchParams(); q.set('next', i === 0 ? W.nextOpening : W.next); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
   if (tidier) tidier.disconnect(); tidier = null;
   frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
   frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame);
-  $('play').classList.toggle('whole', whole); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music();
+  $('play').classList.toggle('whole', whole); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); if (i === 0) begun = false; fullness(); music();
   clearInterval(watcher); if (i === 5) watcher = setInterval(music, 600); }
 // a level's last screen must not offer "Play again" inside the game: any button with exactly those words is put out of sight (the levels are not changed)
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
@@ -458,13 +461,18 @@ const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3
 
 // ---- music ------------------------------------------------------------------------------------------------------------------------------------------
 let heard = false;
+setSpeed(SPEED);
 function tune() { if (playing === ISLAND) return MUSIC.map; if (ending) return MUSIC.levels[6]; if (playing < 0) return MUSIC.map; if (playing !== 5) return MUSIC.levels[playing];
   // Blackout Challenge: no music during the storm, and Flowerbed Fields softly when the wind returns at first light
   try { const st = frame && frame.contentWindow.pc && frame.contentWindow.pc.step; if (DAWN_STEPS.includes(st)) return MUSIC.dawn; } catch (e) { /* not yet loaded */ } return null; }
+// Music through the hour (docs/redesign/engagement/BUILD-PLAN.md, 2.19, MU-a and MU-d): it begins as if from a little way off, opens out at the child's first press in the opening, and is fuller from two and from
+// four finished levels on; the ending is always at its fullest. This is called when a level opens and when the map shows, and never while a level is played (it would clear the level's own mood)
+function fullness() { const n = played.filter((i) => i > 0).length; stage(ending || playing === ISLAND || n >= 4 || (!n && playing !== 0 && m.everComplete()) ? 3 : playing === 0 && !begun && !n ? 0 : n >= 2 ? 2 : 1); }
+const begins = () => { if (playing !== 0 || begun) return; begun = true; fullness(); };
 function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
 addEventListener('pointerdown', first, true);
-function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', begins, true); f.contentWindow.addEventListener('pointerdown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
 document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------

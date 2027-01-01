@@ -10,9 +10,10 @@
 // It serves docs/redesign on port 8834 with its own small server, uses the pre-installed Playwright Chromium, prints every page error, the four
 // counts and the record powercity.v1, and stops the server at the end. It never calls the level's functions: it reads where things are on the
 // page (the elements, and window.pc for people in the picture) and acts with the mouse.
+import { easier } from '../../game/easier.mjs';   // GAP=600 and PLAIN=1 help a slow machine
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = 8834;
+const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = +process.env.PORT || 8834;
 const OUT_AT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${here}`).slice(6);   // --out=<folder> writes the pictures there and leaves the kept ones as they are
 // the discoveries that this path has earned (game/PART-2-PLAN.md section 11)
 const discoveries = async (p) => { const got = await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('powercity.discovery.v1') || '{}').got || {}); } catch (e) { return []; } }); console.log('DISCOVERIES', got.length, got.join(', ') || 'none'); return got; };
@@ -22,7 +23,7 @@ await new Promise((r) => srv.once('listening', r));
 const URL = `http://localhost:${PORT}/concepts/power-city/levels/3-battery-boss/index.html`;
 const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 let errors = 0;
-const open = async (W, H, query = '', rec = null) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(120000);
+const open = async (W, H, query = '', rec = null) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); await easier(p); p.setDefaultTimeout(120000);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE', m.text().slice(0, 300)); } });
   await p.addInitScript((r) => { try { localStorage.removeItem('powercity.v1'); if (r) localStorage.setItem('powercity.v1', r); } catch (e) { /* none */ } }, rec);
   if (has('--voice')) { const v = await import('../../../explorer/speak/serve.mjs'); await p.addInitScript(v.pretend, { voices: v.VOICES, ms: 600, late: 0 }); }
@@ -58,7 +59,7 @@ async function practise(p) { for (let k = 0; k < 80; k++) {
 const clickAt = async (p, xy) => { await p.mouse.move(xy[0], xy[1], { steps: 6 }); await p.waitForTimeout(80); await p.mouse.down(); await p.waitForTimeout(70); await p.mouse.up(); };
 const press = async (p, words) => { const b = await box(p, `button:text-is("${words}")`); if (!b) { console.log('  NO BUTTON', words); return false; } await clickAt(p, b); return true; };
 const plate = (p, j) => box(p, `.job[data-job="${j}"]`), hook = (p, i) => box(p, `.hook[data-i="${i}"]`);
-const waitStep = (p, st, ms = 60000) => p.waitForFunction((s) => window.pc.step === s, st, { timeout: ms });
+const waitStep = (p, st, ms = 300000) => p.waitForFunction((s) => [].concat(s).includes(window.pc.step), st, { timeout: ms });
 const rest = async (p, xy, ms = 700) => { await p.mouse.move(xy[0] - 20, xy[1] - 6, { steps: 3 }); await p.mouse.move(xy[0], xy[1], { steps: 5 }); await p.waitForTimeout(ms); };
 // drags from one point to another as a hand would; mid (0 to 1) takes a picture part of the way
 async function drag(p, from, to, steps = 26, mid = null) { await p.mouse.move(from[0], from[1], { steps: 4 }); await p.waitForTimeout(60); await p.mouse.down();
@@ -82,12 +83,12 @@ async function samplePath(dir) {
   await press(p, 'Run the day'); await p.waitForTimeout(3300); await shot(p, dir, 'the-day-runs-early-morning');
   await p.waitForTimeout(3400); await shot(p, dir, 'the-day-runs-afternoon');
   await p.waitForTimeout(2300); await shot(p, dir, 'the-day-runs-the-cold-evening');
-  await waitStep(p, 'result', 30000); await p.waitForTimeout(1300); await shot(p, dir, 'the-result-arrives');
+  await waitStep(p, ['result', 'choose'], 300000); await p.waitForTimeout(1300); await shot(p, dir, 'the-result-arrives');
   await waitStep(p, 'choose'); await p.waitForTimeout(800); await shot(p, dir, 'change-or-keep'); await fitCheck(p, 'choose');
   await press(p, 'Change the plan'); await waitStep(p, 'hang'); await p.waitForTimeout(900); await shot(p, dir, 'change-the-earlier-try-is-kept');
   await drag(p, await plate(p, 'water'), await hook(p, 7)); await p.waitForTimeout(500); await shot(p, dir, 'water-moved-to-21');
   await press(p, 'Run the day'); await p.waitForTimeout(3300); await shot(p, dir, 'second-run-at-double-speed');
-  await waitStep(p, 'choose', 30000); await p.waitForTimeout(800); await shot(p, dir, 'second-result-good-on-both');
+  await waitStep(p, 'choose', 300000); await p.waitForTimeout(800); await shot(p, dir, 'second-result-good-on-both');
   await press(p, 'Keep this plan'); await p.waitForTimeout(1500); await shot(p, dir, 'kept'); await fitCheck(p, 'end');
   console.log('HOOKS', JSON.stringify(await hooks(p))); await counts(p); await p.close(); }
 
@@ -101,10 +102,10 @@ async function carelessPath(dir) {
   const xy0 = await hook(p, 0); await drag(p, await plate(p, 'water'), [xy0[0] + 50, xy0[1] + 20], 8); await p.waitForTimeout(400); await shot(p, dir, 'dropped-50-pixels-off-snaps-to-the-hook');
   const rb = await box(p, 'button:text-is("Run the day")'); await clickAt(p, rb); await p.waitForTimeout(60); await clickAt(p, rb); await p.waitForTimeout(1600);
   await clickAt(p, await plate(p, 'glasshouses')); await clickAt(p, await hook(p, 2)); await p.waitForTimeout(400); await shot(p, dir, 'plates-and-hooks-clicked-during-the-run');
-  await waitStep(p, 'choose', 30000); await p.waitForTimeout(600); await shot(p, dir, 'the-plan-that-was-never-changed');
+  await waitStep(p, 'choose', 300000); await p.waitForTimeout(600); await shot(p, dir, 'the-plan-that-was-never-changed');
   const cb = await box(p, 'button:text-is("Change the plan")'); await clickAt(p, cb); await p.waitForTimeout(80); await clickAt(p, cb); await p.waitForTimeout(250); await shot(p, dir, 'change-pressed-twice-nothing-under-the-pointer');
   await waitStep(p, 'hang'); await p.waitForTimeout(700); await shot(p, dir, 'the-hint-after-a-short-evening');
-  await press(p, 'Run the day'); await waitStep(p, 'choose', 30000); await p.waitForTimeout(500);
+  await press(p, 'Run the day'); await waitStep(p, 'choose', 300000); await p.waitForTimeout(500);
   const kb = await box(p, 'button:text-is("Keep this plan")'); await clickAt(p, kb); await p.waitForTimeout(80); await clickAt(p, kb); await p.waitForTimeout(250); await shot(p, dir, 'keep-pressed-twice-nothing-under-the-pointer');
   await p.waitForTimeout(1200); await shot(p, dir, 'kept-a-poor-plan-and-no-fail'); await counts(p); await p.close(); }
 
@@ -112,9 +113,9 @@ async function sizes(dir) { for (const [W, H] of [[1280, 680], [1024, 768]]) {
   const p = await open(W, H); await shot(p, dir, `${W}x${H}-start`); await fitCheck(p, `${W}x${H} start`);
   await clickAt(p, await plate(p, 'trams')); await p.waitForTimeout(400); await shot(p, dir, `${W}x${H}-a-plate-picked`); await clickAt(p, await hook(p, 3)); await p.waitForTimeout(300);
   await drag(p, await plate(p, 'glasshouses'), await hook(p, 4)); await drag(p, await plate(p, 'water'), await hook(p, 5)); await rest(p, await box(p, '.card2[data-i="6"]')); await shot(p, dir, `${W}x${H}-plan-and-evening-card`); await fitCheck(p, `${W}x${H} hang`);
-  await press(p, 'Run the day'); await waitStep(p, 'choose', 30000); await p.waitForTimeout(700); await shot(p, dir, `${W}x${H}-result`); await fitCheck(p, `${W}x${H} result`);
+  await press(p, 'Run the day'); await waitStep(p, 'choose', 300000); await p.waitForTimeout(700); await shot(p, dir, `${W}x${H}-result`); await fitCheck(p, `${W}x${H} result`);
   await press(p, 'Change the plan'); await waitStep(p, 'hang'); await p.waitForTimeout(600); await shot(p, dir, `${W}x${H}-change`); await fitCheck(p, `${W}x${H} change`);
-  await press(p, 'Run the day'); await waitStep(p, 'choose', 30000); await press(p, 'Keep this plan'); await p.waitForTimeout(1400); await shot(p, dir, `${W}x${H}-kept`); await fitCheck(p, `${W}x${H} kept`); await p.close(); } }
+  await press(p, 'Run the day'); await waitStep(p, 'choose', 300000); await press(p, 'Keep this plan'); await p.waitForTimeout(1400); await shot(p, dir, `${W}x${H}-kept`); await fitCheck(p, `${W}x${H} kept`); await p.close(); } }
 
 async function dragTest(dir) { const p = await open(1280, 720);
   await p.evaluate(() => { window.__gaps = []; let last = performance.now(); const f = (n) => { window.__gaps.push(n - last); last = n; requestAnimationFrame(f); }; requestAnimationFrame(f); });
@@ -147,7 +148,7 @@ async function sheet(dir, cols = 4) { const d = path.join(OUT_AT, dir); if (!fs.
   await sp.screenshot({ path: path.join(d, 'sheet.jpg'), type: 'jpeg', quality: 80, fullPage: true }); await sp.close(); console.log('sheet', dir, files.length, 'pictures'); }
 
 try {
-  if (has('--test')) { const p = await open(1280, 720); await shot(p, 'pictures/test', 'start'); await fitCheck(p, 'start'); await press(p, 'Run the day'); await p.waitForTimeout(6200); await shot(p, 'pictures/test', 'half-run'); await waitStep(p, 'choose', 30000); await p.waitForTimeout(600); await shot(p, 'pictures/test', 'result'); await fitCheck(p, 'result'); await p.close(); }
+  if (has('--test')) { const p = await open(1280, 720); await shot(p, 'pictures/test', 'start'); await fitCheck(p, 'start'); await press(p, 'Run the day'); await p.waitForTimeout(6200); await shot(p, 'pictures/test', 'half-run'); await waitStep(p, 'choose', 300000); await p.waitForTimeout(600); await shot(p, 'pictures/test', 'result'); await fitCheck(p, 'result'); await p.close(); }
   // --voice: only the result sheet with its speaker button, at both sizes (--1366: only the second)
   else if (has('--voice')) { for (const [W, H] of [[1280, 720], [1366, 768]]) { if (has('--1366') && W !== 1366) continue; const p = await open(W, H, 'speed=2'); for (const [j, i] of [['trams', 3], ['glasshouses', 4], ['water', 5]]) { await clickAt(p, await plate(p, j)); await p.waitForTimeout(600); await clickAt(p, await hook(p, i)); await p.waitForTimeout(800); }
     await press(p, 'Run the day'); await waitStep(p, 'choose', 200000); await p.waitForTimeout(7000); await shot(p, 'pictures/voice', `result-${W}`); await fitCheck(p, `result ${W}`); await p.close(); } }

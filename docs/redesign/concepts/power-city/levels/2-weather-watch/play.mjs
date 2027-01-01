@@ -10,9 +10,10 @@
 // It serves docs/redesign on port 8833 with its own small server, uses the pre-installed Playwright Chromium, prints every page error,
 // the four counts and the record powercity.v1, and stops the server at the end. It never calls the level's functions: it reads where
 // things are (window.pc) and acts with the mouse.
+import { easier } from '../../game/easier.mjs';   // GAP=600 and PLAIN=1 help a slow machine
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = 8833;
+const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = +process.env.PORT || 8833;
 const OUT_AT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${here}`).slice(6);   // --out=<folder> writes the pictures there and leaves the kept ones as they are
 // the discoveries that this path has earned (game/PART-2-PLAN.md section 11)
 const discoveries = async (p) => { const got = await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('powercity.discovery.v1') || '{}').got || {}); } catch (e) { return []; } }); console.log('DISCOVERIES', got.length, got.join(', ') || 'none'); return got; };
@@ -22,15 +23,15 @@ await new Promise((r) => srv.once('listening', r));
 const URL = `http://localhost:${PORT}/concepts/power-city/levels/2-weather-watch/index.html`;
 const browser = has('--sheet') ? null : await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 let errors = 0;
-const open = async (W, H, query = '', keep = false) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(120000);
+const open = async (W, H, query = '', keep = false) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); await easier(p); p.setDefaultTimeout(120000);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE', m.text().slice(0, 300)); } });
   if (!keep) await p.addInitScript(() => { try { localStorage.removeItem('powercity.v1'); } catch (e) { /* none */ } });
   await p.addInitScript(() => { window.__snd = 0; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; for (const f of ['createOscillator', 'createBufferSource']) { const o = A.prototype[f]; A.prototype[f] = function (...a) { window.__snd++; return o.apply(this, a); }; } });
   await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.pc && window.pc.ready); await p.waitForTimeout(1200); await insNext(p); return p; };
 // the shared instruction pages (backlog plan section 9.2): the opening page, and the first sky-cards page, each wait for "Next"
-const insNext = async (p) => { const l = p.locator('[data-instruct="next"], [data-instruct="last"]').first(); try { await l.waitFor({ state: 'visible', timeout: 20000 }); } catch (e) { return; } const b = await l.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(500); };
+const insNext = async (p) => { const l = p.locator('[data-instruct="next"], [data-instruct="last"]').first(); try { await l.waitFor({ state: 'visible', timeout: 120000 }); } catch (e) { return; } const b = await l.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(500); };
 // when all three things are found: the list stays for 20 seconds without a press, then "Next" and the first page of the sky cards
-const toCards = async (p) => { await p.waitForFunction(() => document.querySelector('[data-instruct="next"]'), null, { timeout: 60000 }); const before = await p.evaluate(() => [window.pc.step, document.getElementById('say').innerText]);
+const toCards = async (p) => { await p.waitForFunction(() => document.querySelector('[data-instruct="next"]'), null, { timeout: 300000 }); const before = await p.evaluate(() => [window.pc.step, document.getElementById('say').innerText]);
   await p.waitForTimeout(20000); const after = await p.evaluate(() => [window.pc.step, document.getElementById('say').innerText]); console.log('  the list after 20 seconds without a press:', before[0] === after[0] && before[1] === after[1] ? 'unchanged' : 'CHANGED', after[0]);
   await insNext(p); await insNext(p); };
 let shotN = 0;
@@ -58,7 +59,7 @@ const cloudTo = async (p, name, steps = 30) => { const a = await pcv(p, () => wi
 const windTo = async (p, i, steps = 24) => { const a = await pcv(p, () => window.pc.windRing()), b = await p.evaluate((k) => window.pc.stop(k), i); await dragTo(p, a, b, steps); };
 const dayNight = async (p) => { await clickAt(p, await pcv(p, () => window.pc.dayNight())); await p.waitForTimeout(1400); };
 const rackJar = (p, card, n) => box(p, n === 0 ? `.rack[data-card="${card}"] .base` : `.rack[data-card="${card}"] .j[data-n="${n}"]`);
-const waitStep = (p, st, ms = 60000) => p.waitForFunction((s) => window.pc.step === s, st, { timeout: ms });
+const waitStep = (p, st, ms = 300000) => p.waitForFunction((s) => window.pc.step === s, st, { timeout: ms });
 const counts = async (p) => { const c = await p.evaluate(() => ({ ...window.pc.counts, decisions_log: window.pc.log, record: window.pc.record() })); console.log('COUNTS: presses that only move the story on', c.moveOn, '| real decisions', c.decisions, '| longest wait', c.longestWait, 's | first action', c.firstAction, 's'); console.log('DECISIONS', c.decisions_log.join('; ')); console.log('RECORD', c.record); return c; };
 
 async function test(dir) {
@@ -71,7 +72,7 @@ async function test(dir) {
   await dayNight(p); await shot(p, dir, 'night-storm');
   await p.close();
   const q = await open(1280, 720, 'at=cards'); await q.waitForTimeout(2500); await shot(q, dir, 'cards'); await fitCheck(q, 'cards'); await q.close();
-  const r = await open(1024, 768, 'at=result&speed=3'); await r.waitForFunction(() => window.pc.step === 'keep', null, { timeout: 60000 }); await r.waitForTimeout(1200); await shot(r, dir, 'result-1024'); await fitCheck(r, 'result 1024'); await r.close(); }
+  const r = await open(1024, 768, 'at=result&speed=3'); await r.waitForFunction(() => window.pc.step === 'keep', null, { timeout: 300000 }); await r.waitForTimeout(1200); await shot(r, dir, 'result-1024'); await fitCheck(r, 'result 1024'); await r.close(); }
 
 // sets the four racks of the cards by clicking jars (n 0 clicks "No jars")
 async function setRacks(p, ns, dir, name) { for (let i = 0; i < 4; i++) { await clickAt(p, await rackJar(p, i, ns[i])); await p.waitForTimeout(250); } if (dir) await shot(p, dir, name); }
@@ -88,7 +89,7 @@ async function samplePath(dir) {
   await clickAt(p, await pcv(p, () => window.pc.windRing())); await p.waitForTimeout(400); await shot(p, dir, 'two-clicks-ring-armed');
   await clickAt(p, await pcv(p, () => window.pc.stop(0))); await p.waitForTimeout(900); await shot(p, dir, 'no-jars-night-no-wind');
   await dayNight(p); await windTo(p, 3, 30); await p.waitForTimeout(2600); await shot(p, dir, 'storm-by-day-turbines-stop-all-ticked');
-  await toCards(p); await waitStep(p, 'cards', 30000); await p.waitForTimeout(2600); await shot(p, dir, 'four-sky-cards'); await fitCheck(p, 'cards');
+  await toCards(p); await waitStep(p, 'cards', 300000); await p.waitForTimeout(2600); await shot(p, dir, 'four-sky-cards'); await fitCheck(p, 'cards');
   await p.mouse.move(...(await box(p, '.scard[data-part="Afternoon"] .sc-head'))); await p.waitForTimeout(600); await shot(p, dir, 'afternoon-not-sure-hint');
   // the afternoon's card is "not sure": the child tries its other sky, thick cloud, sees fewer jars, and counts on less than the best guess
   await windTo(p, 1); await cloudTo(p, 'over'); await p.waitForTimeout(800); await shot(p, dir, 'trying-the-afternoon-sky');
@@ -97,9 +98,9 @@ async function samplePath(dir) {
   await p.waitForTimeout(5000); await shot(p, dir, 'tomorrow-afternoon-cloud-early'); await p.waitForTimeout(3000); await shot(p, dir, 'tomorrow-evening-storm');
   await p.waitForFunction(() => ['result', 'keep'].includes(window.pc.step), null, { timeout: 120000 });   // (a slow computer can pass the first step while a picture is saved)
   await p.waitForTimeout(700); await shot(p, dir, 'result-evidence-first');
-  await waitStep(p, 'keep', 30000); await p.waitForTimeout(900); await shot(p, dir, 'result-sentences-and-florence'); await fitCheck(p, 'result');
+  await waitStep(p, 'keep', 300000); await p.waitForTimeout(900); await shot(p, dir, 'result-sentences-and-florence'); await fitCheck(p, 'result');
   await press(p, 'Try another day'); await waitStep(p, 'cards'); await p.waitForTimeout(2600); await shot(p, dir, 'second-day-cards-earlier-kept');
-  await setRacks(p, [7, 5, 8, 1]); await p.waitForTimeout(700); await press(p, 'Let tomorrow come'); await waitStep(p, 'keep', 40000); await p.waitForTimeout(900); await shot(p, dir, 'second-day-result'); await fitCheck(p, 'second result');
+  await setRacks(p, [7, 5, 8, 1]); await p.waitForTimeout(700); await press(p, 'Let tomorrow come'); await waitStep(p, 'keep', 300000); await p.waitForTimeout(900); await shot(p, dir, 'second-day-result'); await fitCheck(p, 'second result');
   await press(p, 'Keep this day'); await p.waitForTimeout(1500); await shot(p, dir, 'kept'); await fitCheck(p, 'end');
   await counts(p); await discoveries(p); await p.close(); }
 
@@ -117,7 +118,7 @@ async function carelessPath(dir) {
   await windTo(p, 3, 10); await p.waitForTimeout(2200); await shot(p, dir, 'storm-by-day-first');
   await windTo(p, 2, 10); await cloudTo(p, 'clear', 10); await p.waitForTimeout(3000);
   await windTo(p, 0, 10); await dayNight(p); await p.waitForTimeout(3600); await shot(p, dir, 'all-three-found');
-  await toCards(p); await waitStep(p, 'cards', 40000); await p.waitForTimeout(2400);
+  await toCards(p); await waitStep(p, 'cards', 300000); await p.waitForTimeout(2400);
   // clicks between two jars, the base twice, and changes a rack three times
   const a = await rackJar(p, 0, 3), b = await rackJar(p, 0, 4); await clickAt(p, [(a[0] + b[0]) / 2, a[1]]); await p.waitForTimeout(250);
   await clickAt(p, await rackJar(p, 1, 0)); await clickAt(p, await rackJar(p, 1, 0)); await clickAt(p, await rackJar(p, 1, 10)); await clickAt(p, await rackJar(p, 1, 2));
@@ -126,11 +127,11 @@ async function carelessPath(dir) {
   await p.waitForTimeout(700); const go = await box(p, 'button:text-is("Let tomorrow come")'); await clickAt(p, go); await p.waitForTimeout(40); await clickAt(p, go); await p.waitForTimeout(1600);
   // tries to drag the cloud while tomorrow is coming: the ring has lost its yellow
   const c4 = await pcv(p, () => window.pc.cloudRing()); await dragTo(p, c4, [c4[0] + 200, c4[1] + 60], 8); await shot(p, dir, 'handles-off-while-tomorrow-comes');
-  await waitStep(p, 'keep', 40000); await p.waitForTimeout(700); const tb = await box(p, 'button:text-is("Try another day")'); await clickAt(p, tb); await p.waitForTimeout(60); await clickAt(p, tb); await p.waitForTimeout(2600); await shot(p, dir, 'try-another-day-pressed-twice');
-  await setRacks(p, [0, 0, 0, 0]); await p.waitForTimeout(800); await press(p, 'Let tomorrow come'); await waitStep(p, 'keep', 40000); await p.waitForTimeout(800); await shot(p, dir, 'second-day-all-zero');
+  await waitStep(p, 'keep', 300000); await p.waitForTimeout(700); const tb = await box(p, 'button:text-is("Try another day")'); await clickAt(p, tb); await p.waitForTimeout(60); await clickAt(p, tb); await p.waitForTimeout(2600); await shot(p, dir, 'try-another-day-pressed-twice');
+  await setRacks(p, [0, 0, 0, 0]); await p.waitForTimeout(800); await press(p, 'Let tomorrow come'); await waitStep(p, 'keep', 300000); await p.waitForTimeout(800); await shot(p, dir, 'second-day-all-zero');
   await press(p, 'Try another day'); await waitStep(p, 'cards'); await p.waitForTimeout(2400); await shot(p, dir, 'third-day-is-the-first-again');
-  await setRacks(p, [10, 10, 10, 10]); await p.waitForTimeout(700); const t0 = Date.now(); await press(p, 'Let tomorrow come'); await waitStep(p, 'result', 40000); console.log('  the third day passed in', ((Date.now() - t0) / 1000).toFixed(1), 's (double speed)');
-  await waitStep(p, 'keep', 40000); await p.waitForTimeout(800); await shot(p, dir, 'third-day-result-two-earlier-days');
+  await setRacks(p, [10, 10, 10, 10]); await p.waitForTimeout(700); const t0 = Date.now(); await press(p, 'Let tomorrow come'); await waitStep(p, 'result', 300000); console.log('  the third day passed in', ((Date.now() - t0) / 1000).toFixed(1), 's (double speed)');
+  await waitStep(p, 'keep', 300000); await p.waitForTimeout(800); await shot(p, dir, 'third-day-result-two-earlier-days');
   const kb = await box(p, 'button:text-is("Keep this day")'); await clickAt(p, kb); await p.waitForTimeout(60); await clickAt(p, kb); await p.waitForTimeout(1400); await shot(p, dir, 'kept-pressed-twice');
   await counts(p); await discoveries(p); await p.close(); }
 
@@ -139,7 +140,7 @@ async function sizes(dir) {
     const p = await open(W, H); await shot(p, dir, `${tag}-start`); await fitCheck(p, `${tag} start`);
     await windTo(p, 3); await cloudTo(p, 'over'); await p.waitForTimeout(1600); await shot(p, dir, `${tag}-storm-cloud-over`); await fitCheck(p, `${tag} storm`); await p.close();
     const q = await open(W, H, 'at=cards'); await q.waitForTimeout(2600); await setRacks(q, [8, 6, 5, 4]); await q.waitForTimeout(800); await shot(q, dir, `${tag}-cards-set`); await fitCheck(q, `${tag} cards`);
-    await press(q, 'Let tomorrow come'); await waitStep(q, 'keep', 40000); await q.waitForTimeout(900); await shot(q, dir, `${tag}-result`); await fitCheck(q, `${tag} result`);
+    await press(q, 'Let tomorrow come'); await waitStep(q, 'keep', 300000); await q.waitForTimeout(900); await shot(q, dir, `${tag}-result`); await fitCheck(q, `${tag} result`);
     await press(q, 'Try another day'); await waitStep(q, 'cards'); await q.waitForTimeout(2400); await shot(q, dir, `${tag}-second-day-cards`); await fitCheck(q, `${tag} second cards`); await q.close(); } }
 
 async function drags(dir) {

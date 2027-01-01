@@ -1,9 +1,10 @@
 // Plays Grid Balancer with a real mouse and saves pictures to pictures/play/.
 // It never calls the level's functions: it moves the mouse and clicks, and only reads window.pc to know where things are and what happened.
 // node play.mjs sample | players | careless | sizes | toys | sheet
+import { easier } from '../../game/easier.mjs';   // GAP=600 and PLAIN=1 help a slow machine
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const PORT = 8835, MODE = process.argv[2] || 'sample', OUT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${path.join(here, 'pictures/play')}`).slice(6), URL0 = `http://localhost:${PORT}/concepts/power-city/levels/4-grid-balancer/index.html`;
+const PORT = +process.env.PORT || 8835, MODE = process.argv[2] || 'sample', OUT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${path.join(here, 'pictures/play')}`).slice(6), URL0 = `http://localhost:${PORT}/concepts/power-city/levels/4-grid-balancer/index.html`;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -18,7 +19,7 @@ async function open(w = 1280, h = 720, q = '') {
   // count every sound that starts, so that the toys can be checked for a sound
   await ctx.addInitScript(() => { window.__snd = 0; const P = window.AudioScheduledSourceNode && AudioScheduledSourceNode.prototype; if (P) { const st = P.start; P.start = function (...a) { window.__snd++; return st.apply(this, a); }; }
     const A = window.HTMLMediaElement && HTMLMediaElement.prototype; if (A) { const pl = A.play; A.play = function (...a) { window.__snd++; return pl.apply(this, a); }; } });
-  const p = await ctx.newPage(); p.on('pageerror', (e) => { errors.push(e.message); log('PAGE ERROR', e.message); });
+  const p = await ctx.newPage(); await easier(p); p.on('pageerror', (e) => { errors.push(e.message); log('PAGE ERROR', e.message); });
   await p.goto(URL0 + q); await p.waitForFunction(() => window.pc && window.pc.ready, null, { timeout: 120000 }); await p.waitForTimeout(800);
   p.__ctx = ctx; return p; }
 const close = async (p) => { await p.__ctx.close(); };
@@ -26,7 +27,7 @@ const shot = async (p, name) => { await p.screenshot({ path: path.join(OUT, name
 const st = (p) => p.evaluate(() => ({ step: pc.step, ...pc.state(), say: pc.say() }));
 async function clickAt(p, x, y) { await p.mouse.move(x - 30, y + 20); await p.mouse.move(x, y, { steps: 8 }); await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); }
 async function clickSel(p, sel) { const b = await p.locator(sel).first().boundingBox(); if (!b) throw new Error('not on screen: ' + sel); await clickAt(p, b.x + b.width / 2, b.y + b.height / 2); }
-async function clickText(p, text) { const loc = p.locator('button', { hasText: text }).first(); await loc.waitFor({ state: 'visible', timeout: 60000 }); const b = await loc.boundingBox(); await clickAt(p, b.x + b.width / 2, b.y + b.height / 2); }
+async function clickText(p, text) { const loc = p.locator('button', { hasText: text }).first(); await loc.waitFor({ state: 'visible', timeout: 300000 }); const b = await loc.boundingBox(); await clickAt(p, b.x + b.width / 2, b.y + b.height / 2); }
 const ring = (p, n) => clickSel(p, `.ring[data-thing="${n}"]`), tap = (p, t) => clickSel(p, `.tapb[data-tap="${t}"]`);
 const act = (p, a) => (['lamps', 'wheel', 'signs'].includes(a) ? ring(p, a) : tap(p, a));
 const waitT = (p, t) => p.waitForFunction((t) => (pc.step === 'run' && pc.state().t >= t) || !['hold', 'starting', 'run'].includes(pc.step) || (t <= 0 && pc.step !== 'starting'), t, { timeout: 300000, polling: 50 });
@@ -57,7 +58,7 @@ async function example(p, pics = {}) {
   await insNext(p); await ring(p, 'lamps'); await p.waitForTimeout(900); if (pics.lamps) await shot(p, pics.lamps);
   await insNext(p); await tap(p, 'fill'); await p.waitForTimeout(1200); if (pics.level) await shot(p, pics.level);
   await insNext(p); await p.waitForFunction(() => pc.say().startsWith('More is being used'), null, { timeout: 120000, polling: 100 }); if (pics.dim) await shot(p, pics.dim);
-  await tap(p, 'pour'); await p.waitForFunction(() => pc.say() === 'The balance is level again.', null, { timeout: 60000, polling: 100 });
+  await tap(p, 'pour'); await p.waitForFunction(() => pc.say() === 'The balance is level again.', null, { timeout: 300000, polling: 100 });
   await insNext(p); await insNext(p); if (pics.aim) await shot(p, pics.aim); await insNext(p); await waitStep(p, 'run'); }
 async function playEvening(p, way, late = 0) {
   for (const [t, a] of way) { if (t > 0) await waitT(p, t + late); await act(p, a); await p.waitForTimeout(120); }

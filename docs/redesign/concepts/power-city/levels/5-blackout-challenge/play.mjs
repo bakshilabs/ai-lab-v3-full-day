@@ -9,9 +9,10 @@
 // It serves docs/redesign on port 8836 with its own small server, uses the pre-installed Playwright Chromium, prints every page error, the four
 // counts and the record powercity.v1, and stops the server at the end. It never calls the level's functions: it reads where things are on the
 // page (the rings, buttons and plates, and window.pc for the step and for people in the picture) and acts with the mouse.
+import { easier } from '../../game/easier.mjs';   // GAP=600 and PLAIN=1 help a slow machine
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = 8836;
+const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = +process.env.PORT || 8836;
 const OUT_AT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${here}`).slice(6);   // --out=<folder> writes the pictures there and leaves the kept ones as they are
 // the discoveries that this path has earned (game/PART-2-PLAN.md section 11)
 const discoveries = async (p) => { const got = await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('powercity.discovery.v1') || '{}').got || {}); } catch (e) { return []; } }); console.log('DISCOVERIES', got.length, got.join(', ') || 'none'); return got; };
@@ -21,7 +22,7 @@ await new Promise((r) => srv.once('listening', r));
 const URL = `http://localhost:${PORT}/concepts/power-city/levels/5-blackout-challenge/index.html`;
 const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 let errors = 0;
-const open = async (W, H, query = '', rec = null) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(120000);
+const open = async (W, H, query = '', rec = null) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); await easier(p); p.setDefaultTimeout(120000);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE', m.text().slice(0, 300)); } });
   await p.addInitScript((r) => { try { localStorage.removeItem('powercity.v1'); if (r) localStorage.setItem('powercity.v1', r); } catch (e) { /* none */ } }, rec);
   await p.addInitScript(() => { window.__snd = 0; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; for (const f of ['createOscillator', 'createBufferSource']) { const o = A.prototype[f]; A.prototype[f] = function (...a) { window.__snd++; return o.apply(this, a); }; } });
@@ -49,18 +50,22 @@ const fitCheck = (p, label) => p.evaluate(() => { const vw = innerWidth, vh = in
   .then((r) => { if (r.bad.length || r.small.length || r.bandOver) console.log('  FIT', label, JSON.stringify(r)); else console.log('  fit ok', label, 'picture', r.view, 'smallest ring', r.ringMin, '|', r.rings); return r; });
 const box = async (p, sel) => { const l = p.locator(sel).first(); if (!(await l.count()) || !(await l.isVisible())) return null; const b = await l.boundingBox(); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; };
 const clickAt = async (p, xy) => { await p.mouse.move(xy[0] - 30, xy[1] - 12, { steps: 3 }); await p.mouse.move(xy[0], xy[1], { steps: 6 }); await p.waitForTimeout(90); await p.mouse.down(); await p.waitForTimeout(70); await p.mouse.up(); };
-const press = async (p, words) => { const b = await box(p, `button:text-is("${words}")`); if (!b) { console.log('  NO BUTTON', words); return false; } await p.waitForTimeout(550); await clickAt(p, b); return true; };
-const ring = async (p, place) => { const b = await box(p, `.ring[data-place="${place}"]`); if (!b) { console.log('  NO RING', place); return false; } await clickAt(p, b); await p.waitForTimeout(500); return true; };
+// on a slow computer (SLOW above 1) a thing is waited for before the script looks for it
+const seen = async (p, sel) => { if (SLOW > 1) { await p.locator(sel).first().waitFor({ state: 'visible', timeout: 20000 }).catch(() => {}); await p.waitForTimeout(600); } };
+const press = async (p, words) => { await seen(p, `button:text-is("${words}")`); const b = await box(p, `button:text-is("${words}")`); if (!b) { console.log('  NO BUTTON', words); return false; } await p.waitForTimeout(550); await clickAt(p, b); return true; };
+const ring = async (p, place) => { if (SLOW > 1) { await p.waitForFunction((k) => { const e = document.querySelector(`.ring[data-place="${k}"]`); return e && !e.hidden && e.getBoundingClientRect().width; }, place, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1200); } const b = await box(p, `.ring[data-place="${place}"]`); if (!b) { console.log('  NO RING', place); return false; } await clickAt(p, b); await p.waitForTimeout(500); return true; };
 const jar = async (p, k) => { const b = await box(p, `.ring[data-jar="${k}"]`); if (!b) { console.log('  NO JAR RING', k); return false; } await clickAt(p, b); await p.waitForTimeout(600); return true; };
-const waitStep = (p, st, ms = 90000) => p.waitForFunction((s) => [].concat(s).includes(window.pc.step), st, { timeout: ms });
-const waitCam = (p, m, ms = 30000) => p.waitForFunction((s) => window.pc.cam === s, m, { timeout: ms });
-const turnTo = async (p, side) => { const ok = await press(p, side === 'west' ? 'Look out of the west window' : 'Look out of the east window'); if (!ok) return; await p.waitForFunction((s) => window.pc.view === s && window.pc.cam === 'window', side, { timeout: 30000 }); await p.waitForTimeout(500); };
+const waitStep = (p, st, ms = 90000) => p.waitForFunction((s) => [].concat(s).includes(window.pc.step), st, { timeout: ms * SLOW });
+// SLOW (for example SLOW=6) makes every wait that many times longer on a slow computer. A short cut lasts two seconds, and a slow computer can draw no picture in that time, so a cut that was not seen is said and the play goes on
+const SLOW = +process.env.SLOW || 1;
+const waitCam = (p, m, ms = 30000) => p.waitForFunction((s) => window.pc.cam === s, m, { timeout: ms, polling: 50 }).catch((e) => { if (m !== 'cut') throw e; console.log('  the short cut was not seen'); });
+const turnTo = async (p, side) => { const ok = await press(p, side === 'west' ? 'Look out of the west window' : 'Look out of the east window'); if (!ok) return; await p.waitForFunction((s) => window.pc.view === s && window.pc.cam === 'window', side, { timeout: 30000 * SLOW }); await p.waitForTimeout(500); };
 // the instruction pages (BACKLOG-PLAN section 8): presses "Next" (or the last button of a run, or the one "Next" under a held sentence)
-const insNext = async (p) => { const b = await box(p, '.tray button[data-instruct="next"], .tray button[data-instruct="last"], .tray button[data-instruct="hold"]'); if (!b) { console.log('  NO INSTRUCTION BUTTON'); return false; } await p.waitForTimeout(550); await clickAt(p, b); await p.waitForTimeout(700); return true; };
+const insNext = async (p) => { await seen(p, '.tray button[data-instruct]'); const b = await box(p, '.tray button[data-instruct="next"], .tray button[data-instruct="last"], .tray button[data-instruct="hold"]'); if (!b) { console.log('  NO INSTRUCTION BUTTON'); return false; } await p.waitForTimeout(550); await clickAt(p, b); await p.waitForTimeout(700); return true; };
 // presses through instruction pages until the step is one of those given
 const insUntil = async (p, st, max = 6) => { for (let i = 0; i < max; i++) { if ([].concat(st).includes(await p.evaluate(() => window.pc.step))) return; if (!(await insNext(p))) await p.waitForTimeout(1500); } await waitStep(p, st); };
 // the practice part after the asking: one press of "Try this part" with nothing changed (the jars run out), then "Next", then the two aim pages
-const practiceAndAim = async (p, dir) => { await insNext(p); await press(p, 'Try this part'); await p.waitForFunction(() => window.pc.step === 'prdone', null, { timeout: 60000 }); await p.waitForTimeout(600); if (dir) await shot(p, dir, 'the-practice-jars-ran-out');
+const practiceAndAim = async (p, dir) => { await insNext(p); await press(p, 'Try this part'); await p.waitForFunction(() => window.pc.step === 'prdone', null, { timeout: 60000 * SLOW }); await p.waitForTimeout(600); if (dir) await shot(p, dir, 'the-practice-jars-ran-out');
   await press(p, 'Next'); await p.waitForTimeout(1500); await insNext(p); if (dir) await shot(p, dir, 'the-first-tram-needs-one-charge'); await press(p, 'Begin the night'); };
 const counts = async (p) => { const c = await p.evaluate(() => ({ ...window.pc.counts, decisions_log: window.pc.log, record: window.pc.record() })); console.log('COUNTS: presses that only move the story on', c.moveOn, '| real decisions', c.decisions, '| longest wait', c.longestWait, 's | first action', c.firstAction, 's'); console.log('DECISIONS', c.decisions_log.join('; '));
   console.log('RECORD', c.record.replace(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g, '<picture>').slice(0, 1500)); return c; };
@@ -103,7 +108,7 @@ async function samplePath(dir) {
   await waitStep(p, 'dawn'); await p.waitForTimeout(600); await shot(p, dir, 'bring-the-city-back'); await fitCheck(p, 'dawn');
   await ring(p, 'glasshouses'); await p.waitForTimeout(500); await shot(p, dir, 'nell-cheers'); await ring(p, 'wheel');
   await waitCam(p, 'cut', 30000); await p.waitForTimeout(800); await shot(p, dir, 'cut-tilly-at-the-tram-stop');
-  await waitStep(p, 'result'); await p.waitForTimeout(1200); await shot(p, dir, 'the-strip-of-the-night');
+  await waitStep(p, ['result', 'choose']); await p.waitForTimeout(1200); await shot(p, dir, 'the-strip-of-the-night');
   await waitStep(p, 'choose', 30000); await p.waitForTimeout(800); await shot(p, dir, 'the-result'); await fitCheck(p, 'result');
   console.log('FIRST TRY took', Math.round((Date.now() - t0) / 1000), 's of script time');
   // a second try at double speed: everything on at 23:00, the Old Engine at 1:00, so that the jars run out

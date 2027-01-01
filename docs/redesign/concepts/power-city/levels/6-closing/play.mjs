@@ -2,10 +2,11 @@
 // It never calls the level's functions: it moves the mouse and clicks at pixel positions, and only reads window.pc to know where things are and what happened.
 // node play.mjs test | sample | segs | questions | empty | careless | sizes | toys | sheet   [--out=<folder>] [--size=1366x768]
 // (27 Dec 2026) segs plays the two halves as the game opens them: ?seg=debrief to the end of the questions, ?seg=debrief&at=q1, and ?seg=farewell
+import { easier } from '../../game/easier.mjs';   // GAP=600 and PLAIN=1 help a slow machine
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const ARG = (n) => (process.argv.find((a) => a.startsWith('--' + n + '=')) || '').split('=')[1], [SW, SH] = (ARG('size') || '1280x720').split('x').map(Number);
-const PORT = 8837, MODE = process.argv[2] || 'sample', OUT = ARG('out') || path.join(here, 'pictures/play'), URL0 = `http://localhost:${PORT}/concepts/power-city/levels/6-closing/index.html`;
+const PORT = +process.env.PORT || 8837, MODE = process.argv[2] || 'sample', OUT = ARG('out') || path.join(here, 'pictures/play'), URL0 = `http://localhost:${PORT}/concepts/power-city/levels/6-closing/index.html`;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -26,7 +27,7 @@ async function open(w = 1280, h = 720, q = '', rec = null) {
     window.__snd = 0; const P = window.AudioScheduledSourceNode && AudioScheduledSourceNode.prototype; if (P) { const st = P.start; P.start = function (...a) { window.__snd++; return st.apply(this, a); }; }
     const B = window.AudioBufferSourceNode && AudioBufferSourceNode.prototype; if (B && Object.prototype.hasOwnProperty.call(B, 'start')) { const st = B.start; B.start = function (...a) { window.__snd++; return st.apply(this, a); }; }
     const A = window.HTMLMediaElement && HTMLMediaElement.prototype; if (A) { const pl = A.play; A.play = function (...a) { window.__snd++; return pl.apply(this, a); }; } }, rec ? JSON.stringify(rec) : null);
-  const p = await ctx.newPage(); p.on('pageerror', (e) => { errors.push(e.message); log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') log('CONSOLE', m.text()); });
+  const p = await ctx.newPage(); await easier(p); p.on('pageerror', (e) => { errors.push(e.message); log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') log('CONSOLE', m.text()); });
   await p.goto(URL0 + q); await p.waitForFunction(() => window.pc && window.pc.ready, null, { timeout: 120000 }); await p.waitForTimeout(800);
   p.__ctx = ctx; CUR = p; return p; }
 let CUR = null;
@@ -36,9 +37,9 @@ const close = async (p) => { await p.__ctx.close(); };
 const shot = async (p, name) => { await p.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 84 }); log('picture', name); };
 async function clickAt(p, x, y) { await p.mouse.move(x - 30, y + 20); await p.mouse.move(x, y, { steps: 8 }); await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); }
 // a ring that is hidden is only see-through, so a ring is waited for until it has lost its "gone" class (a child sees it then)
-async function clickSel(p, sel) { if (sel.startsWith('.ring')) sel += ':not(.gone)'; const loc = p.locator(sel).first(); await loc.waitFor({ state: 'visible', timeout: 60000 }); await p.waitForTimeout(150); const b = await loc.boundingBox(); if (!b) throw new Error('not on screen: ' + sel); await clickAt(p, b.x + b.width / 2, b.y + b.height / 2); }
-async function clickText(p, text) { const loc = p.locator('button', { hasText: text }).first(); await loc.waitFor({ state: 'visible', timeout: 60000 }); await p.waitForTimeout(150); const b = await loc.boundingBox(); await clickAt(p, b.x + b.width / 2, b.y + b.height / 2); }
-const waitStep = (p, s) => p.waitForFunction((s) => [].concat(s).includes(pc.step), s, { timeout: 90000, polling: 100 });
+async function clickSel(p, sel) { if (sel.startsWith('.ring')) sel += ':not(.gone)'; const loc = p.locator(sel).first(); await loc.waitFor({ state: 'visible', timeout: 300000 }); await p.waitForTimeout(150); const b = await loc.boundingBox(); if (!b) throw new Error('not on screen: ' + sel); await clickAt(p, b.x + b.width / 2, b.y + b.height / 2); }
+async function clickText(p, text) { const loc = p.locator('button', { hasText: text }).first(); await loc.waitFor({ state: 'visible', timeout: 300000 }); await p.waitForTimeout(150); const b = await loc.boundingBox(); await clickAt(p, b.x + b.width / 2, b.y + b.height / 2); }
+const waitStep = (p, s) => p.waitForFunction((s) => [].concat(s).includes(pc.step), s, { timeout: 300000, polling: 100 });
 // a watcher that only reads the page: is any face covered by a ring, a name, a round picture or the band, and is anything cut at the edges?
 async function watch(p) { await p.evaluate(() => { window.__ov = { frames: 0, faceFrames: 0, faceWho: {}, cut: {} }; const vis = (e) => { const s = getComputedStyle(e); return s.visibility !== 'hidden' && +s.opacity > 0.2 && s.display !== 'none' && !e.classList.contains('gone'); };
   const loop = () => { const o = window.__ov; o.frames++; const cover = [...document.querySelectorAll('.ring, .rname, .port, .band, .count, .chapter')].filter(vis).map((e) => e.getBoundingClientRect());

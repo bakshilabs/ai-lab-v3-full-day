@@ -6,6 +6,9 @@
 import { $, ui, btn, says, setStep, setTray, setPlace, esc } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, tw, wait } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { reduced } from '../../../engage/base.js';   // the engagement round (docs/redesign/engagement/BUILD-PLAN.md, 2.6, PC-7): the guess stands in the street during the test
+import { sfx } from '../../../engage/sound.js';
+import { heldBreath, bright } from '../../city/tune.js';
 import { pages, hold } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../city/discoveries.js';
@@ -246,6 +249,12 @@ function lanternGroup(mat, pale) {
   const cord = new THREE.Mesh(new THREE.BoxGeometry(0.012, 1, 0.012), pale ? mat : wireMat); cord.geometry.translate(0, 0.5, 0); cord.position.y = 0.19; g.add(cord);
   return { g, body, cord };
 }
+// (PC-7) the dashed edge of a pale lantern while the day is tested: twelve short white dashes round its outline, each on a slightly larger dark one. One shape for all of them
+const DASH = (() => { const W2 = 0.235, H2 = 0.27, pts = []; const side = (x0, y0, x1, y1, n) => { for (let k = 0; k < n; k++) { const f = (k + 0.5) / n; pts.push([x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, Math.atan2(y1 - y0, x1 - x0)]); } };
+  side(-W2, H2, W2, H2, 3); side(W2, H2, W2, -H2, 3); side(W2, -H2, -W2, -H2, 3); side(-W2, -H2, -W2, H2, 3);
+  const make = (l, h) => { const one = new THREE.PlaneGeometry(l, h), all = [], idx = []; pts.forEach(([x, y, a], n) => { const g = one.clone().rotateZ(a).translate(x, y, 0), p = g.attributes.position; for (let k = 0; k < p.count; k++) all.push(p.getX(k), p.getY(k), p.getZ(k)); for (const q of g.index.array) idx.push(q + n * p.count); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(all, 3)); g.setIndex(idx); return g; };
+  return { light: make(0.1, 0.034), dark: make(0.125, 0.06) }; })();
 for (let i = 0; i < 24; i++) {
   const mat = new THREE.MeshBasicMaterial({ color: paperOff.clone() }), L = lanternGroup(mat, false); s.g.add(L.g);
   // the flag in the child's colour, on a short pole above the lantern
@@ -256,7 +265,9 @@ for (let i = 0; i < 24; i++) {
   // proud test round 1: the guess is pale paper (DIRECTION section 2), a cool paper-white that stays apart from the cream walls; the slate-blue
   // of round 3 read as a dark shadow behind the bright lanterns, not as a pale guess
   const pm = new THREE.MeshBasicMaterial({ color: '#dde4f2', transparent: true, opacity: 0.0, depthWrite: false });
-  const PL = lanternGroup(pm, true); s.g.add(PL.g); PALE.push({ ...PL, mat: pm, h: 0, want: 0, op: 0, opWant: 0, x: 0, low: 0, unit: 0.1 });
+  const PL = lanternGroup(pm, true); s.g.add(PL.g);
+  const dashM = ['#ffffff', '#1f2a44'].map((c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false })), dashG = new THREE.Group(); [DASH.light, DASH.dark].forEach((g, k) => { const m = new THREE.Mesh(g, dashM[k]); m.position.z = 0.19 - k * 0.005; m.renderOrder = 2 - k; dashG.add(m); }); PL.g.add(dashG);
+  PALE.push({ ...PL, mat: pm, dashM, dashG, dash: 0, dashWant: 0, stay: false, lean: 0, h: 0, want: 0, op: 0, opWant: 0, x: 0, low: 0, unit: 0.1 });
   // the bracket that joins a pale lantern and a bright one when they are 2 or more apart
   // (proud plan item 9) it is drawn in white with a thin dark edge, so that it shows against the wall (it was dark blue)
   const bm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }), em = new THREE.MeshBasicMaterial({ color: '#1f2a44', transparent: true, opacity: 0, depthWrite: false });
@@ -288,7 +299,8 @@ function playLanterns(t, dt) {
     L.cord.scale.y = Math.max(0.01, L.wireY - y - 0.19);
     L.mat.color.copy(paperOff).multiplyScalar(0.92 - 0.55 * night).lerp(tmpC.copy(childC()).multiplyScalar(1.45), L.k);   // proud test round 1: 2.3 burnt the lanterns white in the glow; 1.45 keeps the child's colour
     const Pl = PALE[i]; Pl.h += (Pl.want - Pl.h) * Math.min(1, dt * 3.5); Pl.op += (Pl.opWant - Pl.op) * Math.min(1, dt * 3); Pl.mat.opacity = 0.6 * Pl.op; Pl.g.visible = Pl.op > 0.01;
-    const py = Pl.low + Pl.h * Pl.unit; Pl.g.position.set(Pl.x, py, PZ); Pl.g.rotation.z = Math.sin(t * 0.8 + i) * 0.025; Pl.cord.scale.y = Math.max(0.01, Pl.wireY - py - 0.19);
+    const py = Pl.low + Pl.h * Pl.unit; Pl.g.position.set(Pl.x, py, PZ); Pl.dash += (Pl.dashWant - Pl.dash) * Math.min(1, dt * 5); Pl.dashG.visible = Pl.dash > 0.02; for (const m of Pl.dashM) m.opacity = Pl.dash * Pl.op; Pl.lean += ((Pl.stay && !reduced() ? 1 : 0) - Pl.lean) * Math.min(1, dt * 4);
+    Pl.g.rotation.z = Math.sin(t * 0.8 + i) * 0.025 * (1 - Pl.lean) + Math.sin(t * 3.4 + i * 0.9) * 6 * Math.PI / 180 * Pl.lean; Pl.cord.scale.y = Math.max(0.01, Pl.wireY - py - 0.19);
     const Bk = BRK[i]; Bk.op += ((Bk.on ? 1 : 0) - Bk.op) * Math.min(1, dt * 4); Bk.mat.opacity = Bk.op; Bk.edgeMat.opacity = Bk.op; Bk.g.visible = Bk.op > 0.01;
     if (Bk.g.visible) { const ya = y, yb = L.low + Pl.h * L.unit, lo = Math.min(ya, yb), hi = Math.max(ya, yb);
       Bk.g.position.set(L.x + 0.27, lo, LZ - 0.05); Bk.bar.scale.y = Math.max(0.01, hi - lo); Bk.t1.position.set(-0.05, 0, 0); Bk.t2.position.set(-0.05, hi - lo, 0); } }
@@ -395,7 +407,7 @@ function miniSvg(v, w = 132, h = 46, pale = null) { const dx = w / 24; let out =
 const CARDS = {}; const CARDROW = document.createElement('div'); CARDROW.className = 'cards';
 for (const key of ORDER) { const d = DAYS[key], b = document.createElement('button'); b.className = 'day'; b.dataset.day = key; b.innerHTML = `${miniSvg(d.v)}<span>${esc(d.name)}</span>`; b.addEventListener('pointerdown', (e) => cardDown(e, b, key)); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCard(key); } }); CARDS[key] = b; CARDROW.append(b); }
 async function cardsStep() { step = 'cards'; cardsOn = false; onTray = []; picked = null; setRail(false); for (const k of ORDER) CARDS[k].classList.remove('used', 'sel', 'drag', 'back');
-  TRAY.classList.remove('off'); for (let i = 0; i < 24; i++) { PALE[i].opWant = 0; BRK[i].on = false; }
+  TRAY.classList.remove('off'); for (let i = 0; i < 24; i++) { PALE[i].opWant = 0; PALE[i].dashWant = 0; PALE[i].stay = false; BRK[i].on = false; }
   if (!cardsStep.told) { ui({ step: W.s4T, say: [], tray: [] }); await showPages([W.s4p], 'powercity.demand.cards', 'Next'); cardsStep.told = true; if (step !== 'cards') return; }
   cardsOn = true; drawTray(); ui({ step: W.s4T, say: W.s4, tray: [CARDROW] });
   if (!cardsStep.wheeled) { cardsStep.wheeled = true; busy(true); trayMark.show = false; ttagMark.show = false;
@@ -427,14 +439,16 @@ async function guessStep() { step = 'guess'; cardsOn = false; TRAY.classList.add
   ui({ step: W.s5T, say: W.s5, tray: [CARDROW] }); F.print(0.9, 1.3); snd.tick(); setTimeout(() => snd.tick(), 500);
   await wait(1.2); for (let i = 0; i < 24; i++) { PALE[i].want = guessV[i]; PALE[i].opWant = 1; } snd.sparkle(); await wait(1.0);
   busy(false); const go = btn(W.testB, 'sun big', () => testStep(pair)); ui({ step: W.s5T, say: [...W.s5, ...W.s6], tray: [go] }); }
+// (PC-7) an hour of the real day has come. Where the guess was close, by the level's own measure, a clink sounds and its pale copy goes; where it was not, the copy stays and swings, with the bracket that shows the distance
+function meetGuess(i) { const P0 = PALE[i]; if (Math.abs(guessV[i] - FRI[i]) >= 2) { BRK[i].on = true; P0.stay = true; } else { sfx('clink', { gain: 0.6 }); P0.opWant = 0; } }
 async function testStep(pair) { if (step !== 'guess') return; step = 'test'; C.moveOn++; acted(); busy(true); F.tear();
   ui({ step: W.s6T, say: [...W.s5, ...W.s6], tray: [CLOCK] }); dCount.textContent = DAYS[pair[0]].short + ' and ' + DAYS[pair[1]].short;
-  for (let i = 0; i < 24; i++) { LANT[i].want = 0; LANT[i].kWant = 0; BRK[i].on = false; } snd.lightsOut(); await glideHour(0, 0.7);
+  for (let i = 0; i < 24; i++) { LANT[i].want = 0; LANT[i].kWant = 0; BRK[i].on = false; PALE[i].dashWant = 1; PALE[i].stay = false; } snd.lightsOut(); heldBreath(); await glideHour(0, 0.7);
   // the real Friday's lanterns appear one by one as its hours pass, so that nothing stands beside the pale guess until it is tested
   for (let i = 0; i < 24; i++) { LANT[i].show = false; LANT[i].h = 0; }
   const dur = tries.length ? 4 : 8; let done = -1; tries.push(pair.slice()); writeRec((r) => { r.demand = { ...(r.demand || {}), tries: tries.map((p) => p.slice()) }; });
-  await tw(dur, (k) => { hour = k * 23.999; live.hourMoved = true; drawBead(); const i = Math.floor(hour); while (done < i) { done++; LANT[done].show = true; LANT[done].want = FRI[done]; LANT[done].kWant = 1; LANT[done].swing = 0.5; note(FRI[done]); if (Math.abs(guessV[done] - FRI[done]) >= 2) BRK[done].on = true; } });
-  while (done < 23) { done++; LANT[done].show = true; LANT[done].want = FRI[done]; LANT[done].kWant = 1; if (Math.abs(guessV[done] - FRI[done]) >= 2) BRK[done].on = true; }
+  await tw(dur, (k) => { hour = k * 23.999; live.hourMoved = true; drawBead(); const i = Math.floor(hour); while (done < i) { done++; LANT[done].show = true; LANT[done].want = FRI[done]; LANT[done].kWant = 1; LANT[done].swing = 0.5; note(FRI[done]); meetGuess(done); } });
+  while (done < 23) { done++; LANT[done].show = true; LANT[done].want = FRI[done]; LANT[done].kWant = 1; meetGuess(done); }
   await wait(0.6); busy(false); resultStep(pair); }
 function resultsOf(pair) { const g = avg2(pair[0], pair[1]); const m = FRI[7] - g[7], a = FRI[15] - g[15], e = Math.max(...[18, 19, 20, 21, 22].map((h) => g[h] - FRI[h]));
   return [m >= 2 ? { text: W.r.mLow, mark: 'f' } : { text: W.r.mClose, mark: 'g' }, a >= 2 ? { text: W.r.aLow, mark: 'f' } : { text: W.r.aClose, mark: 'g' }, e >= 2 ? { text: W.r.eHigh, mark: 'p' } : { text: W.r.eClose, mark: 'g' }]; }
@@ -445,7 +459,7 @@ const animsDone = (el, cap = 8) => Promise.race([Promise.all(el.getAnimations({ 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 function resultStep(pair) { step = 'result'; const rows = resultsOf(pair), paper = document.createElement('div'); paper.className = 'paper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${r.mark === 'g' ? 'close' : r.mark === 'f' ? 'too low' : 'far too high'}">${MARKS[r.mark]}</i></div>`).join('');
-  resBand(true); ui({ step: W.s7T, say: W.s7, tray: [paper] }); speakable(paper); chime();
+  resBand(true); ui({ step: W.s7T, say: W.s7, tray: [paper] }); speakable(paper); chime(); if (rows.every((r) => r.mark === 'g')) bright();   // (MU-c) the whole day close
   Promise.all([delay(1500), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'keep';
     paper.classList.add('done'); found(DISCOVERIES, 'demand.test', { at: paper }); if (rows.every((r) => r.mark === 'g')) found(DISCOVERIES, 'demand.fit', { at: lanternAt(12) });
     const col = document.createElement('div'); col.className = 'col'; col.append(btn(W.keepB, 'sun', () => keep(pair)), btn(W.tryB, 'sun', () => tryOther(pair)));

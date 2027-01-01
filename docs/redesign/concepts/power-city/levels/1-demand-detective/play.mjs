@@ -9,9 +9,10 @@
 // It serves docs/redesign on port 8832 with its own small server, uses the pre-installed Playwright Chromium, prints every page error,
 // the four counts and the record powercity.v1, and stops the server at the end. It never calls the level's functions: it reads where
 // things are (window.pc) and acts with the mouse.
+import { easier } from '../../game/easier.mjs';   // GAP=600 and PLAIN=1 help a slow machine
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = 8832;
+const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = +process.env.PORT || 8832;
 const OUT_AT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${here}`).slice(6);   // --out=<folder> writes the pictures there and leaves the kept ones as they are
 // the discoveries that this path has earned (game/PART-2-PLAN.md section 11)
 const discoveries = async (p) => { const got = await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('powercity.discovery.v1') || '{}').got || {}); } catch (e) { return []; } }); console.log('DISCOVERIES', got.length, got.join(', ') || 'none'); return got; };
@@ -21,7 +22,7 @@ await new Promise((r) => srv.once('listening', r));
 const URL = `http://localhost:${PORT}/concepts/power-city/levels/1-demand-detective/index.html`;
 const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 let errors = 0;
-const open = async (W, H, query = '', keep = false) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(120000);
+const open = async (W, H, query = '', keep = false) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); await easier(p); p.setDefaultTimeout(120000);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE', m.text().slice(0, 300)); } });
   if (!keep) await p.addInitScript(() => { try { localStorage.removeItem('powercity.v1'); } catch (e) { /* none */ } });
   // counts every sound the page starts, so that the toy check can tell whether a rest or a click made a sound
@@ -53,14 +54,14 @@ const place = (p, name) => box(p, `.pring[aria-label="${name}"]`);
 // "Next" with the real mouse; a step counts as reached only when no run of pages is showing
 const INS = '[data-instruct="next"], [data-instruct="last"], [data-instruct="hold"], #tray button.sun:text-is("Next")';
 async function insAll(p) { for (let k = 0; k < 10; k++) { const l = p.locator(INS).first(); if (!(await l.count()) || !(await l.isVisible().catch(() => false))) return; const b = await l.boundingBox(); if (!b) return; await clickAt(p, [b.x + b.width / 2, b.y + b.height / 2]); await p.waitForTimeout(500); } }
-const waitStep = async (p, st, ms = 60000) => { const end = Date.now() + ms; for (;;) { if (await p.evaluate((s) => window.pc.step === s && !document.body.dataset.instruct, st)) return; if (Date.now() > end) throw new Error(`step ${st} not reached`); await insAll(p); await p.waitForTimeout(300); } };
+const waitStep = async (p, st, ms = 300000) => { const end = Date.now() + ms; for (;;) { if (await p.evaluate((s) => window.pc.step === s && !document.body.dataset.instruct, st)) return; if (Date.now() > end) throw new Error(`step ${st} not reached`); await insAll(p); await p.waitForTimeout(300); } };
 async function dragCard(p, key, toTray = true) { const c = await box(p, `.day[data-day="${key}"]`), t = await box(p, '.trayplate'); const to = toTray ? t : [t[0] + 330, t[1] - 120];
   await p.mouse.move(c[0], c[1], { steps: 4 }); await p.mouse.down(); for (let k = 1; k <= 24; k++) { await p.mouse.move(c[0] + (to[0] - c[0]) * k / 24, c[1] + (to[1] - c[1]) * k / 24); await p.waitForTimeout(16); } await p.waitForTimeout(150); await p.mouse.up(); await p.waitForTimeout(500); }
 const counts = async (p) => { const c = await p.evaluate(() => ({ ...window.pc.counts, decisions_log: window.pc.log, record: window.pc.record() })); console.log('COUNTS: presses that only move the story on', c.moveOn, '| real decisions', c.decisions, '| longest wait', c.longestWait, 's | first action', c.firstAction, 's'); console.log('DECISIONS', c.decisions_log.join('; ')); console.log('RECORD', c.record); return c; };
 
 async function samplePath(dir) {
   const p = await open(1280, 720); await shot(p, dir, 'start-6am'); await fitCheck(p, 'start');
-  await dragBead(p, 23.9, 220, [{ h: 7.1, dir, name: 'drag-7am-trams-and-queue' }, { h: 8.15, dir, name: 'drag-8am-children-arrive' }, { h: 12.05, dir, name: 'drag-noon-bakery-queue' }, { h: 15.05, dir, name: 'drag-3pm-school-out' }, { h: 19.2, dir, name: 'drag-7pm-evening' }]);
+  await dragBead(p, 23.9, process.env.GAP ? 60 : 220, [{ h: 7.1, dir, name: 'drag-7am-trams-and-queue' }, { h: 8.15, dir, name: 'drag-8am-children-arrive' }, { h: 12.05, dir, name: 'drag-noon-bakery-queue' }, { h: 15.05, dir, name: 'drag-3pm-school-out' }, { h: 19.2, dir, name: 'drag-7pm-evening' }]);
   await p.waitForTimeout(600); await shot(p, dir, 'drag-midnight-lit-18');
   await dragBead(p, 0.5, 60); await p.waitForTimeout(400); await shot(p, dir, 'drag-back-to-start');
   await waitStep(p, 'flags'); await p.waitForTimeout(700); await shot(p, dir, 'three-busy-times'); await fitCheck(p, 'flags');
@@ -79,7 +80,7 @@ async function samplePath(dir) {
   await waitStep(p, 'keep'); await p.waitForTimeout(800); await shot(p, dir, 'keep-or-change'); await fitCheck(p, 'keep');
   await press(p, 'Try other days'); await waitStep(p, 'cards'); await p.waitForTimeout(900); await shot(p, dir, 'second-try-earlier-pair-kept');
   await dragCard(p, 'monday'); await dragCard(p, 'thursday'); await waitStep(p, 'guess'); await p.waitForTimeout(2600); await shot(p, dir, 'second-guess');
-  await press(p, 'Test the guess on a real Friday'); await waitStep(p, 'keep', 30000); await p.waitForTimeout(800); await shot(p, dir, 'second-result-all-close');
+  await press(p, 'Test the guess on a real Friday'); await waitStep(p, 'keep', 300000); await p.waitForTimeout(800); await shot(p, dir, 'second-result-all-close');
   await press(p, 'Keep these days'); await p.waitForTimeout(1400); await shot(p, dir, 'kept'); await fitCheck(p, 'end');
   await counts(p); await discoveries(p); await p.close(); }
 
@@ -104,7 +105,7 @@ async function carelessPath(dir) {
   await dragCard(p, 'parade'); await clickAt(p, await box(p, '.day[data-day="parade"]')); await p.waitForTimeout(300);
   await dragCard(p, 'sunday'); await waitStep(p, 'guess'); await p.waitForTimeout(2600);
   const tb = await box(p, 'button:text-is("Test the guess on a real Friday")'); await clickAt(p, tb); await p.waitForTimeout(60); await clickAt(p, tb);
-  await waitStep(p, 'keep', 30000); await p.waitForTimeout(800); await shot(p, dir, 'sunday-and-parade-result');
+  await waitStep(p, 'keep', 300000); await p.waitForTimeout(800); await shot(p, dir, 'sunday-and-parade-result');
   const kb = await box(p, 'button:text-is("Keep these days")'); await clickAt(p, kb); await p.waitForTimeout(100); await clickAt(p, kb); await p.waitForTimeout(300); await shot(p, dir, 'no-new-button-under-the-pointer');
   await p.waitForTimeout(1200); await shot(p, dir, 'kept-loose'); await counts(p); await p.close(); }
 

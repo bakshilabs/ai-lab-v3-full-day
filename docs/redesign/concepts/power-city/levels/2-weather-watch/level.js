@@ -15,6 +15,12 @@ import { speakable } from '../../../explorer/speak.js';   // reading aloud, star
 import { jar, beads, puffCloud } from '../../city/things.js';
 import { M, G, U } from '../../city/mats.js';
 import { toWorld } from '../../city/layout.js';
+// the engagement round (docs/redesign/engagement/BUILD-PLAN.md, 2.6, PC-5 and PC-6): the cloud is heavy and soft, and light runs from the hill to the jars
+import { reduced, unitFor } from '../../../engage/base.js';
+import { carry3d } from '../../../engage/carry.js';
+import { pulse } from '../../../engage/wave.js';
+import { sfx } from '../../../engage/sound.js';
+import { heldBreath, bright } from '../../city/tune.js';
 
 const PART = '2-weather-watch', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 6, town: 'Power City,', level: 'Weather Watch', label: '' });   // owner, 8 Dec 2026: nothing says "trial" or "placeholder"; the kit's label is left empty (and click.css hides it)
@@ -282,7 +288,20 @@ function layoutOverlay() {
 // ---- dragging, and the same as two clicks --------------------------------------------------------------------------------------------------
 let drag = null, armed = null, swallow = false;
 const viewXY = (e) => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-function setCloudPx(x, y) { const Wd = view.clientWidth, Hd = view.clientHeight; cu = clamp(x / Wd, SKYBOX.u0, SKYBOX.u1); cv = clamp(y / Hd, SKYBOX.v0, SKYBOX.v1); changed('cloud'); }
+function setCloudPx(x, y) { const Wd = view.clientWidth, Hd = view.clientHeight; cu = clamp(x / Wd, SKYBOX.u0, SKYBOX.u1); cv = clamp(y / Hd, SKYBOX.v0, SKYBOX.v1); lastShade = shadeAt(cu, cv); changed('cloud'); }   // (the place is kept at once: the band may grow before the next picture, and the cloud would go back to where it was)
+// (PC-5) the cloud follows the hand as a heavy thing, a little behind it, and goes on to the place the hand gave it after it is let go. Its middle as it is seen is what setCloudPx is given, in every picture, so the shadow,
+// the sums and the cloud always agree. It stretches by up to 15 per cent along the way it moves. Anything else that moves the cloud, or ends the child's turn, first puts it at its place (cloudHome)
+let lug = null, soft = 0; const lugWas = new THREE.Vector3(), lugV = new THREE.Vector3(), lugQ = new THREE.Quaternion();
+const CLOUD_S = 0.8, cloudSpot = (u, v) => { const p = cloudPos(u, v); p.y -= CLOUD_LIFT; return p; };
+function carryCloud(x, y) { const u = clamp(x / view.clientWidth, SKYBOX.u0, SKYBOX.u1), v = clamp(y / view.clientHeight, SKYBOX.v0, SKYBOX.v1);
+  if (!lug) { lug = { c: carry3d(THREE, cloud.root, { weight: 'heavy', flat: false }), u, v }; lugWas.copy(cloud.root.position); } lug.u = u; lug.v = v; lug.c.to(cloudSpot(u, v)); }
+function cloudHome() { if (!lug) return; const { c, u, v } = lug; lug = null; c.stop(); setCloudPx(u * view.clientWidth, v * view.clientHeight); }
+function tickCloud(dt) { if (lug && dt > 0) { lug.c.tick(dt); const p = cloud.root.position, q = toPx(lugV.copy(p).setY(p.y + CLOUD_LIFT)); lugV.copy(p).sub(lugWas); lugWas.copy(p); const fast = lugV.length() / dt; soft += ((reduced() ? 0 : Math.min(1, fast / 22)) - soft) * Math.min(1, dt * 12);
+    setCloudPx(q[0], q[1]); if (!drag && p.distanceTo(cloudSpot(lug.u, lug.v)) < 0.03) { cloudHome(); snd.puff(); } }
+  else soft += (0 - soft) * Math.min(1, dt * 9);
+  if (soft < 0.005) { cloud.root.scale.setScalar(CLOUD_S); return; } if (lug && lugV.lengthSq() > 1e-8) lugDir.copy(lugV).normalize().applyQuaternion(lugQ.copy(cloud.root.quaternion).invert());
+  cloud.root.scale.set(...['x', 'y', 'z'].map((n) => CLOUD_S * (1 + 0.15 * soft * lugDir[n] ** 2))); }
+const lugDir = new THREE.Vector3(1, 0, 0);
 function nearestRail(x, y) { let best = null; for (const p of railPts) { const d = Math.hypot(p[1] - x, p[2] - y); if (!best || d < best.d) best = { t: p[0], d }; } return best; }
 function disarm() { armed = null; cRing.classList.remove('armed'); wRing.classList.remove('armed'); }
 function grab(kind, e) {
@@ -291,17 +310,17 @@ function grab(kind, e) {
   el.classList.add('held'); if (armed && armed !== kind) disarm(); snd.click(); }
 function move(e) { if (!drag) return; const [x, y] = viewXY(e); if (!drag.moved && Math.hypot(x - drag.x0, y - drag.y0) > 6) { drag.moved = true; disarm(); }
   if (!drag.moved) return;
-  if (drag.kind === 'cloud') setCloudPx(x + drag.dx, y + drag.dy);
+  if (drag.kind === 'cloud') carryCloud(x + drag.dx, y + drag.dy);
   else { const n = nearestRail(x, y); drag.far = n.d > 90; if (!drag.far) { windT = n.t; const st = Math.round(windT); if (st !== windStop) { windStop = st; changed('wind'); } } } }
 function drop(e) { if (!drag) return; const d = drag; drag = null; d.el.classList.remove('held');
   if (!d.moved) { if (armed === d.kind) { disarm(); return; } armed = d.kind; d.el.classList.add('armed'); reply(W.armed); return; }
   if (d.kind === 'wind') { if (d.far) { windStop = d.from; snd.rustle(); reply(W.windBack); } snapWind(windStop); changed('wind'); }
-  else { snd.puff(); } }
+}
 for (const [el, kind] of [[cRing, 'cloud'], [wRing, 'wind']]) el.addEventListener('pointerdown', (e) => grab(kind, e));
 window.addEventListener('pointermove', move); window.addEventListener('pointerup', drop); window.addEventListener('pointercancel', drop);
 // a click on the picture while a ring is armed moves its thing there
 view.addEventListener('pointerdown', (e) => { if (!armed || !handlesOn || e.target === cRing || e.target === wRing || e.target === dn) return; const [x, y] = viewXY(e); e.stopPropagation(); swallow = true; acted();
-  if (armed === 'cloud') { setCloudPx(x + (cloudPx[0] - cRingPx[0]), y + (cloudPx[1] - cRingPx[1])); snd.puff(); disarm(); }
+  if (armed === 'cloud') { cloudHome(); setCloudPx(x + (cloudPx[0] - cRingPx[0]), y + (cloudPx[1] - cRingPx[1])); snd.puff(); disarm(); }
   else { const n = nearestRail(x, y); if (n.d < 90) { snapWind(Math.round(n.t)); changed('wind'); } else { snd.rustle(); reply(W.windBack); } disarm(); } }, true);
 view.addEventListener('click', (e) => { if (swallow) { swallow = false; e.stopPropagation(); } }, true);
 let snapTw = 0; function snapWind(st) { windStop = st; const from = windT, id = ++snapTw; tw(0.3, (k) => { if (id === snapTw) windT = mix(from, st, k * k * (3 - 2 * k)); }); }
@@ -317,6 +336,11 @@ function changed(what) {
   if (ch && rackOverride == null) { snd.jarTone(total / 10); clearTimeout(changed.t); changed.t = setTimeout(() => snd.jarTone(null), 900); }
   countView(); triedLess(); if (step === 'play' || step === 'play0') checkTasks(before); }
 let stepT = 0;
+// (PC-6) every 1.5 seconds, while power is being made, one pulse of light runs down a cable to the jar that is filled last, from the turbines or from the solar roofs, in turn when both are making it. At night none runs
+let runT = 1.2, runFrom = 'terraces'; const PATH = Object.fromEntries(Object.entries(LINES).map(([n, pts]) => [n, pts.map(([x, z, y]) => new THREE.Vector3(x, y, z))]));
+function tickPulse(dt) { runT += dt * SPEED; if (runT < 1.5) return; const from = ['ridge', 'terraces'].filter((n) => (n === 'ridge' ? windJ : sunJ) > 0); if (night || !from.length) { runT = 1.2; return; } runT = 0;
+  runFrom = from.find((n) => n !== runFrom) || from[0]; const show = rackOverride != null ? rackOverride : total, path = [...PATH[runFrom], rackW(clamp(show, 1, 10) - 1)];
+  pc.pulses = (pc.pulses || 0) + 1; pulse({ THREE, scene: s.scene, path, sec: 1, colour: COL, unit: unitFor(cam, path[2], view, { pulse: true }), onPass: [{ at: 1, fn: () => sfx('plink', { gain: 0.5 }) }] }); }
 function tickPlace(t, dt) {
   // the hour moves towards day or night over about a second, forwards through dusk or dawn
   if (Math.abs(hourWant - hourNow) > 0.01) { const fwd = ((hourWant - hourNow) % 24 + 24) % 24; const stepH = Math.min(fwd, dt * 13 * SPEED); hourNow = (hourNow + stepH) % 24; if (fwd - stepH < 0.01) hourNow = hourWant; city.setHour(hourNow); }
@@ -404,7 +428,7 @@ function cardsStep() {
   if (cardsStep.told) { after(); return; } cardsStep.told = true;
   pages([{ say: [W.cards1, W.cardsSway], show: () => point(row), hide: () => point(null) }], { say: says, tray: (els) => setTray([row, ...els]), button: (l, c, f) => btnEl(l, c, f), last: INS.next }).then(after); }
 // (section 5.2, point 5) a way back: the cloud, the windsock and the sun and moon go back to the level's starting sky
-function putSkyBack() { if (step !== 'cards' || !handlesOn) return; acted(); snd.rustle(); disarm(); if (night !== START_SKY.night) setNight(START_SKY.night);
+function putSkyBack() { if (step !== 'cards' || !handlesOn) return; acted(); snd.rustle(); disarm(); cloudHome(); if (night !== START_SKY.night) setNight(START_SKY.night);
   snapWind(START_SKY.windStop); changed('wind'); const c0 = [cu, cv]; tw(0.8, (k) => { cu = mix(c0[0], START_SKY.cu, k); cv = mix(c0[1], START_SKY.cv, k); }).then(() => changed('cloud')); }
 // a click in the gap between two jars counts for the nearest jar
 const nearestJar = (rack, e) => { let best = null; for (const el of rack.querySelectorAll('.j')) { const r = el.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); if (!best || d < best.d) best = { el, d }; } return best && best.d < 30 ? best.el : null; };
@@ -420,7 +444,7 @@ const btnEl = (label, cls, fn) => { const b = document.createElement('button'); 
 // ---- tomorrow comes ------------------------------------------------------------------------------------------------------------------------
 let saved = null;
 async function tomorrow() {
-  if (step !== 'cards') return; step = 'tomorrow'; C.moveOn++; acted(); setAct([]); disarm(); setHandles(false); says([W.realDay]); busy(true);
+  if (step !== 'cards') return; step = 'tomorrow'; C.moveOn++; acted(); setAct([]); disarm(); setHandles(false); cloudHome(); says([W.realDay]); busy(true); await heldBreath();
   CARDS.forEach((c) => c.querySelector('.rack').classList.add('off'));
   saved = { cu, cv, windT, windStop, night, cloudState }; const D = DAYS[dayIdx], fast = plays >= 2, dur = 2.8 / (fast ? 2 : 1), real = [];
   for (let p = 0; p < 4; p++) { const R = D.real[p], [h0, h1] = PART_H[p], a = CLOUD_AT[['clear', 'half', 'over'][R.from.cloud]], b = CLOUD_AT[['clear', 'half', 'over'][R.to.cloud]];
@@ -455,7 +479,8 @@ function result(real) {
   // arriving, as well as for its usual moment, so that the mark can never come before the evidence; Florence's words wait for the last sentence.
   const lines = CARDS.map((c, i) => Promise.all([new Promise((r) => later(1.3 + i * 0.55, r)), animsDone(c.querySelector('.trio'))]).then(() => {
     const el = document.createElement('div'); el.className = 'sline'; el.innerHTML = `<span>${esc(W.line(said[i], D.parts[i].name, real[i]))}</span><i class="mark ${marks[i]}">${MARK[marks[i]]}</i>`; c.querySelector('.slot').append(el); beep(marks[i] === 'g' ? 760 : marks[i] === 'f' ? 560 : 420, 0.08); return animsDone(el); }));
-  Promise.all(lines).then(() => { const row = CARDS[0].parentElement; found(DISCOVERIES, 'weather.day', { at: row }); const less = [0, 1, 2, 3].find((i) => lessCard(i) && tried[i] && said[i] < jarsOf(D.parts[i].sky)); if (less != null) found(DISCOVERIES, 'weather.less', { at: CARDS[less] }); }).then(() => later(0.4, () => { says([D.say]); busy(false); step = 'keep';
+  Promise.all(lines).then(() => { const row = CARDS[0].parentElement; found(DISCOVERIES, 'weather.day', { at: row }); const less = [0, 1, 2, 3].find((i) => lessCard(i) && tried[i] && said[i] < jarsOf(D.parts[i].sky)); if (less != null) found(DISCOVERIES, 'weather.less', { at: CARDS[less] }); }).then(() => later(0.4, () => { says([D.say]); busy(false); step = 'keep'; if (marks.every((m) => m === 'g')) bright();   // (MU-c) every card close
+   
     later(0.6, () => setAct([btnEl(W.tryB, 'sun', tryAnother), btnEl(W.keepB, 'sun', keepDay)])); })); }
 // the arrival of a piece of the result: its own finite animations; 8 seconds is only a safety limit
 function animsDone(el, cap = 8) { if (!el) return Promise.resolve(); return Promise.race([Promise.all(el.getAnimations({ subtree: true }).filter((a) => !a.effect || a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, cap * 1000))]); }
@@ -504,8 +529,8 @@ let frames = 0, laidW = 0, laidH = 0, lastShade = null;
 s.tick = (t, dt) => {
   // when the picture changes shape (the band grows for the sky cards), the cloud's shadow keeps its place on the land, and so the jars stay as they were
   if (view.clientWidth !== laidW || view.clientHeight !== laidH) { if (laidW && laidH && lastShade) { cam.updateMatrixWorld(); [cu, cv] = uvOfShade(lastShade); } laidW = view.clientWidth; laidH = view.clientHeight; }
-  lastShade = shadeAt(cu, cv);
-  tickPlace(t, dt);
+  tickCloud(dt); lastShade = shadeAt(cu, cv);
+  tickPlace(t, dt); tickPulse(dt);
   if (sockBoost > 0) { sockBoost = Math.max(0, sockBoost - dt * 1.2); sockSegs.forEach((g, k) => { if (k) g.rotation.x += Math.sin(t * 22 + k) * 0.25 * sockBoost; }); }
   const gk = performance.now() / 1000 - glintT; glint.material.opacity = gk < 0.6 ? 1 - gk / 0.6 : 0; glint.scale.setScalar(1 + gk * 2);
   city.tick(t, dt); for (const j of RJ) j.tick(t, dt);

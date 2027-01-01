@@ -44,6 +44,10 @@
   .tapb.chosen { transform: translateY(4px); box-shadow: 0 1px 0 var(--ui-ink), 0 0 0 4px var(--child), 0 0 22px 4px var(--child); }
   .tapb.chosen.off { box-shadow: 0 0 0 3px color-mix(in srgb, var(--child) 70%, transparent); }
   .tapb.clunk { animation: clunk .5s ease; } @keyframes clunk { 20% { transform: translateY(6px) rotate(-2deg); } 50% { transform: translateY(1px) rotate(1.5deg); } }
+  /* the engagement round, PC-3: the round end of the tap's handle, which can be turned round the hub */
+  .tapk { position: absolute; left: 0; top: 0; width: 40px; height: 40px; padding: 0; appearance: none; border-radius: 50%; background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 4px 0 var(--ui-ink); pointer-events: auto; cursor: grab; z-index: 4; touch-action: none; }
+  .tapk:hover:not(.off) { background: #ffdc78; } .tapk.held { cursor: grabbing; box-shadow: 0 1px 0 var(--ui-ink); } .tapk.off { visibility: hidden; pointer-events: none; }
+  #ov.fin .tapk { visibility: hidden; pointer-events: none; } body.gb-paused .tapk { opacity: .55; }
   .tapb.lift, .ring.lift { animation: liftA .3s ease; }
   .gauge { display: flex; align-items: center; gap: 6px; transform: translateX(-50%); padding: 3px 7px 3px 5px; background: rgba(28, 24, 40, .78); border: 2px solid #c8963e; border-radius: 12px; pointer-events: auto; z-index: 2; }
   .gauge .gt { position: relative; display: flex; width: 120px; height: 18px; border: 2px solid #eaf6f8; border-radius: 9px; overflow: hidden; background: rgba(14, 30, 42, .8); }
@@ -174,7 +178,7 @@
 <script type="module">
   import { clickLevel } from '../../city/click.js';
   // the rings on the Big Wheel, the lamps and the signs, and the tap plates of the jars, are the most likely next press while an evening runs
-  clickLevel({ press: '.ring, .tapb', pick: '.ring, .tapb', notNext: '.pause' });
+  clickLevel({ press: '.ring, .tapb, .tapk', pick: '.ring, .tapb', notNext: '.pause' });
 </script>
 </body>
 </html>

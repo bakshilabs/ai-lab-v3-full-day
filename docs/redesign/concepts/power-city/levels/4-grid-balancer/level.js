@@ -10,6 +10,8 @@ import { DISCOVERIES } from '../../city/discoveries.js';
 import { speakable } from '../../../explorer/speak.js';   // reading aloud, started by the child (Part 2)
 import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, SPEED, tw } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { turn } from '../../../engage/hand.js';   // the engagement round (docs/redesign/engagement/BUILD-PLAN.md, 2.6, PC-3): the tap's handle can be turned by hand
+import { heldBreath, layer, bright } from '../../city/tune.js';
 import { buildCity, COLOURS, PLACES } from '../../city/city.js';
 import { U } from '../../city/mats.js';
 import * as S from './sums.js';
@@ -188,6 +190,8 @@ for (const n of ['wheel', 'lamps', 'signs']) { const b = el('ring', '', 'button'
   const nm = el('rname'); nm.textContent = W.thing[n]; RNAMES[n] = nm; const w = el('wtag', `<i></i><span>${esc(W.waiting)}</span>`); WAITS[n] = w; }
 const LEAVES = el('leaves', [0, 1, 2].map(() => `<i>${LEAF}</i>`).join(''));
 const PLATES = {}; for (const t of ['pour', 'rest', 'fill']) { const b = el('tapb', esc(W.tap[t]), 'button'); b.dataset.tap = t; PLATES[t] = b; }
+// (PC-3) the round end of the tap's handle is a yellow button while the tap can be moved; it is turned round the hub, or clicked to go to the next of the three places. The plates below do the same by a click
+const KNOB = el('tapk', '', 'button'); KNOB.tabIndex = -1; KNOB.setAttribute('aria-hidden', 'true');
 const GAUGE = el('gauge', `<span class="gt">${'<i></i>'.repeat(10)}<em></em></span><b></b>`); const gFill = GAUGE.querySelector('em'), gNum = GAUGE.querySelector('b');
 const PNAME = [el('pname'), el('pname')]; PNAME[0].textContent = W.made; PNAME[1].textContent = W.used;
 const PAPER = el('paper', '', 'canvas'); const pctx = PAPER.getContext('2d');
@@ -207,7 +211,8 @@ function layout() {
   // the three plates of the tap, in a row above the rail: pour under the Made side, rest in the middle, fill under the Used side
   const pw = narrow ? 112 : 122, gap = narrow ? 8 : 10;
   ['pour', 'rest', 'fill'].forEach((t, i) => { const b = PLATES[t]; b.style.width = `${pw}px`; b.style.left = `${c + (i - 1) * (pw + gap) - pw / 2}px`; b.style.top = `${L.plateY}px`; });
-  GAUGE.style.left = `${c}px`; GAUGE.style.top = `${beamY + 30}px`; STATE.style.left = `${c}px`; STATE.style.top = `${beamY + 66}px`;
+  GAUGE.style.left = `${c}px`; GAUGE.style.top = `${beamY + 16}px`; STATE.style.left = `${c}px`; STATE.style.top = `${L.plateY - 29}px`;   // (PC-3) a little lower than before, between the plates and the round end of the handle, which would cover it
+ 
   PAPER.width = Wv * 2; PAPER.height = L.paperH * 2; PAPER.style.cssText = `left:0;top:${L.paperY}px;width:${Wv}px;height:${L.paperH}px`;
   // PROUD-PLAN item 19: the cards lie on a strip of pale paper from the Forecaster's slot to 8 pixels short of the "now" line
   // (backlog plan section 7.3) the six cards stand in one fixed row from the Forecaster's slot to the right edge of the picture, one slot each
@@ -284,8 +289,18 @@ function showThings() { for (const n of Object.keys(RINGS)) { const on = R.thing
   city.light('wheel', R.things.wheel ? 1 : 0.05); city.wheel.spin(R.things.wheel ? 0.22 : 0.05); city.light('shops', R.things.signs ? 1 : 0.06); city.light('glasshouses', R.things.lamps ? 1 : 0.05);
   city.flow('wheel', R.things.wheel ? 4 : 0); city.flow('shops', R.things.signs ? 4 : 0); city.flow('glasshouses', R.things.lamps ? 6 : 0); }
 function showTap() { for (const t of Object.keys(PLATES)) PLATES[t].classList.toggle('chosen', R.tap === t); handleWant = R.tap === 'pour' ? 0.55 : R.tap === 'fill' ? -0.55 : 0;
-  city.flow('jars', R.tap === 'pour' ? 7 : 0); }
+  city.flow('jars', R.tap === 'pour' ? 7 : 0); handSync(); }
 let handleWant = 0;
+// (PC-3) the handle follows the hand round its hub, settles on the nearest of its three places, and then says the same as a click on that plate. Degrees, 0 at the top, clockwise; they are the handle's own three leans
+const TAPS = ['pour', 'rest', 'fill'], LEAN = 0.55 * 180 / Math.PI, STOPS = [-LEAN, 0, LEAN]; let wheelT = null, inHand = false;
+const hubPage = () => { const r = OV.getBoundingClientRect(); return [r.left + L.c, r.top + L.plateY - 2]; };
+const knobFree = (e) => e.target === KNOB && canChange() && document.body.dataset.instruct !== 'on';
+function makeWheel() { if (wheelT) wheelT.stop(); inHand = false; wheelT = turn({ view: OV, hit: knobFree, centre: () => hubPage(), stops: STOPS, at: STOPS[TAPS.indexOf(R.tap)], next: () => false,
+  onAngle: (deg, { held }) => { if (held) { inHand = true; KNOB.classList.add('held'); acted(); } else KNOB.classList.remove('held'); inHand = true; HANDLE.rotation.z = -clamp((deg + 540) % 360 - 180, -62, 62) * Math.PI / 180; },
+  onStop: (at, i) => { const t = TAPS[i]; inHand = false; if (t !== R.tap) tapClick(t); if (R.tap !== t) makeWheel(); } }); }
+// the tap was moved by a plate, by Florence's example or by itself: the next turn starts from where the handle now is
+function handSync() { if (wheelT && !KNOB.classList.contains('held') && Math.abs(wheelT.k() - STOPS[TAPS.indexOf(R.tap)]) > 1) makeWheel(); }
+function placeKnob() { const q = knob.getWorldPosition(tmpV).project(cam); KNOB.style.transform = `translate(${((q.x + 1) / 2 * L.W - 20).toFixed(1)}px, ${((1 - q.y) / 2 * L.H - 20).toFixed(1)}px)`; }
 const clockText = () => { const m = Math.min(359, Math.floor((clockOn ? R.t : 0) / S.HOUR_S * 60)); return `${S.FIRST_HOUR + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 
 // ---- Florence's words ---------------------------------------------------------------------------------------------------------------------------
@@ -364,11 +379,15 @@ function resetRun(evName, withRibbon) { ev = evName; ribbon = withRibbon; R = S.
   showThings(); showTap(); city.setJars(R.jars, true); dClock.textContent = '17:00'; city.setHour(17); lastSetHour = 17;
   RIB.classList.toggle('on', ribbon); NOWM.classList.toggle('on', true); if (ribbon) makeRibbon(); else { RIB.innerHTML = ''; CARDS.length = 0; } F.eyeOn(ribbon ? 1 : 0); nowAt = -2; placeNow(); drawPaper(); }
 function startRun(evName, withRibbon) { busy(false); kindsSeen.tap = kindsSeen.thing = false; resetRun(evName, withRibbon); runN++; resBand(false);
-  setBase([eveSay()]); runBand(); step = 'run'; clockOn = true; lastHour = 0; F.print && F.print(0.6, 1.2); snd.tick(); }
+  setBase([eveSay()]); runBand(); step = 'run'; clockOn = true; lastHour = 0; heldBreath(); F.print && F.print(0.6, 1.2); snd.tick(); }
 // (section 7.3, point 6) Florence's sentence no longer changes with the hour; on the first evening with the forecast, once 20:00 has passed,
 // the 20:00 card carries a second, bright line of what really happened (point 5), and it stays for the rest of the evening
 function hourChanged(i) { if (i === 0) return; if (ribbon && ev === 'first' && i >= S.EVENINGS.first.notSure + 1) realLine(); snd.tick(); }
 function realLine() { const c = CARDS[S.EVENINGS.first.notSure]; if (!c || c.querySelector('.real')) return; const e = document.createElement('b'); e.className = 'real'; e.textContent = W.real20; c.append(e); }
+// (2.19) two parts are added to the music while the balance is level. As it tips, the shaker goes first, and the pulse goes too when it is far from level; both come back when it is level again
+const beat = { shaker: null, pulse: null };
+function beatOn(name, on) { if (beat[name] === on) return; beat[name] = on; layer(name, on); }
+function gridMusic(diff, lv) { if (step !== 'run' || !clockOn) { if (step !== 'run') { beatOn('shaker', null); beatOn('pulse', null); } return; } beatOn('shaker', lv); beatOn('pulse', lv || Math.abs(diff) < 2.5); }
 function endRun() { step = 'ending'; busy(true); clockOn = true; snd.tinkle(0);
   const run = { ev, ribbon, line: R.line.slice(0, RUN_S), fine: fine.slice(), level: S.levelHours(R), lamps: S.lampHours(R), wasted: Math.floor(R.wasted + 1e-6), dip20: R.levelS[3] < S.LEVEL_S && dip20, kept: false };
   runs.push(run); writeRec((r) => { r.balance = { ...(r.balance || {}), runs: runs.map(slim) }; });
@@ -384,7 +403,7 @@ function delay(ms) { return new Promise((r) => setTimeout(r, ms)); }
 const slim = (r) => ({ evening: r.ev, ribbon: r.ribbon, line: r.line, level: r.level, lamps: r.lamps, wasted: r.wasted, kept: r.kept });
 let dip20 = false;
 const MARKS = { g: '✓', f: '–' };
-function resultStep(run) { step = 'result'; busy(false);
+function resultStep(run) { step = 'result'; busy(false); if (run.level === 6 && run.lamps >= S.PLANTS_NEED) bright();   // (MU-c) the best evening only
   const rows = [{ text: W.levelRes(run.level), mark: run.level === 6 ? 'g' : 'f' }, { text: W.lampRes(run.lamps), mark: run.lamps >= S.PLANTS_NEED ? 'g' : 'f' }];
   const paper = document.createElement('div'); paper.className = 'respaper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${r.mark === 'g' ? 'good' : 'some'}">${MARKS[r.mark]}</i></div>`).join('');
@@ -420,7 +439,7 @@ const SPK = pxGroup(FG); for (let k = 0; k < 140; k++) { const sp = new THREE.Sp
 let spN = 0; const emitSpark = () => { const sp = SPARKS[spN++ % SPARKS.length]; sp.position.set((Math.random() - 0.5) * L.W * 0.7, L.H / 2 + 10, 0); sp.userData.v.set((Math.random() - 0.5) * 120, -60 - Math.random() * 80, 0); sp.userData.life = 1; };
 // yellow means clickable: the rings and the tap plates are yellow only while the evening can be changed
 let activeShown = null;
-function setActive(on) { if (on === activeShown) return; activeShown = on; for (const b of [...Object.values(RINGS), ...Object.values(PLATES)]) { b.classList.toggle('off', !on); b.setAttribute('aria-disabled', on ? 'false' : 'true'); } }
+function setActive(on) { if (on === activeShown) return; activeShown = on; for (const b of [...Object.values(RINGS), ...Object.values(PLATES), KNOB]) { b.classList.toggle('off', !on); b.setAttribute('aria-disabled', on ? 'false' : 'true'); } }
 function tick(t, dt) {
   if (!L) return; const sdt = dt * SPEED; setActive(canChange() || step === 'pages');
   if (step === 'run' && clockOn && !DEV_HOLD && !paused) { S.step(R, sdt); const i = Math.min(S.HOURS - 1, Math.floor(R.t / S.HOUR_S)); if (i !== lastHour) { lastHour = i; hourChanged(i); }
@@ -441,10 +460,11 @@ function tick(t, dt) {
   BEAM.rotation.z = shown.angle; POINTER.rotation.z = shown.angle;
   PANS.forEach((P, i) => { const sx = i ? 1 : -1; P.position.set(sx * HALF * Math.cos(shown.angle), sx * HALF * Math.sin(shown.angle) - HANG, 0); const n = Math.round(i ? shown.used : shown.made); BALLS[i].forEach((b, k) => { b.visible = k < n; }); });
   ballMat[0].emissiveIntensity = 0.9 + 0.25 * Math.sin(t * 3); ballMat[1].emissiveIntensity = 0.85 + 0.2 * Math.sin(t * 2.4 + 1);
-  HANDLE.rotation.z += (handleWant - HANDLE.rotation.z) * Math.min(1, dt * 10);
+  if (!wheelT) makeWheel(); if (!inHand) HANDLE.rotation.z += (handleWant - HANDLE.rotation.z) * Math.min(1, dt * 10); placeKnob();
   // level, too much used, or too much made
   const lv = S.isLevel(sd.diff), st = lv ? 'level' : sd.diff < 0 ? 'under' : 'over';
   // the family react to the balance: pleased when it comes level, looking up at their flickering windows when it is not
+  gridMusic(sd.diff, lv);
   if (st !== state) { const live = step === 'run' || step === 'hold' || step === 'starting' || step === 'example';
     if (st === 'level' && live) { beep(1046, 0.45, 'sine', 0.04); for (const p of FAM) { p.face(0); p.cheer(1.4); } }
     if (st !== 'level' && live) for (const [i, p] of FAM.entries()) p.face((p.root.userData.side || 1) * 0.35); // they half turn towards their flickering window, faces still to be seen
@@ -499,7 +519,7 @@ s.tick = (t, dt) => { const key = `${view.clientWidth}x${view.clientHeight}x${ca
   tick(t, dt); if (++frames === 8) { $('fade').classList.add('gone'); pc.ready = true; } };
 
 // ---- for the play script: what has happened and where things are (it never calls the level's functions) ---------------------------------------------
-const pc = window.pc = { ready: false, log: [], counts: C, get step() { return step; },
+const pc = window.pc = { ready: false, log: [], counts: C, get step() { return step; }, hub: () => hubPage(),
   state: () => { const sd = sidesNow(); return { t: +R.t.toFixed(2), clock: clockOn, hour: S.FIRST_HOUR + Math.min(5, Math.floor(R.t / S.HOUR_S)), made: sd.made, used: sd.used, diff: sd.diff, jars: +R.jars.toFixed(2), tap: R.tap, things: { ...R.things }, ev, ribbon, levelHours: S.levelHours(R), lampHours: S.lampHours(R) }; },
   runs: () => runs.map(slim), record: () => { try { return localStorage.getItem(REC) || ''; } catch (e) { return ''; } }, say: () => baseSay.join(' '),
   where: (name, k = 0) => { const r = canvas.getBoundingClientRect(); const T = { amara: [AM.root, 1.7], forecaster: [F.root, 2.5], family: [FAM[k] && FAM[k].root, 1.55], panL: [PANS[0], 30], panR: [PANS[1], 30], nell: [city.people.nell && city.people.nell.root, 1.2] }; const o = T[name];
@@ -509,7 +529,7 @@ const pc = window.pc = { ready: false, log: [], counts: C, get step() { return s
 // ---- the worked example, the aim and the forecast pages (backlog plan sections 7.2 and 9.4; shared instruction pages, concepts/instruct/) ----------
 // The words change only when the child presses "Next", or does what the words asked; the evening never starts by itself.
 const IO = { say: (ps) => setBase(ps), tray: (els) => setTray(els), button: btn };
-const tryOn = (els) => { for (const e of [...Object.values(RINGS), ...Object.values(PLATES)]) { if (els.includes(e)) e.dataset.instructTry = ''; else delete e.dataset.instructTry; } };
+const tryOn = (els) => { if (els.some((e) => e.matches('.tapb'))) KNOB.dataset.instructTry = ''; else delete KNOB.dataset.instructTry; for (const e of [...Object.values(RINGS), ...Object.values(PLATES)]) { if (els.includes(e)) e.dataset.instructTry = ''; else delete e.dataset.instructTry; } };
 const EX = { dropped: false, dropping: false, levelSaid: false };
 function sunDown() { if (EX.dropped || EX.dropping) return; EX.dropping = true; snd.tick();
   // (page 4) the light of the scene sinks a little and Made falls from 8 to 4 over two seconds

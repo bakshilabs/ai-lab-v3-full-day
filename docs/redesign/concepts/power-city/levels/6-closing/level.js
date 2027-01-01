@@ -9,6 +9,14 @@ import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, render
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity } from '../../city/city.js';
 import { U } from '../../city/mats.js';
+// the engagement round (docs/redesign/engagement/BUILD-PLAN.md, 2.6, PC-4 and PC-8): the lantern is carried up by hand, and the six towns answer together
+import { unitFor } from '../../../engage/base.js';
+import { carry3d } from '../../../engage/carry.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { wave, pulse } from '../../../engage/wave.js';
+import { breath } from '../../../engage/breath.js';
+import { chord } from '../../../engage/sound.js';
+import '../../city/tune.js';   // the pieces follow the level's ?speed=
 import { buildTowns } from './towns.js';
 import { readShift } from './shift.js';
 import { runDebrief, recordFor } from './debrief-pc.js';
@@ -152,14 +160,16 @@ const LAN = new THREE.Group(); city.root.add(LAN); LAN.visible = false;
 { const cu = new THREE.MeshLambertMaterial({ color: '#b8683a' }), core = new THREE.MeshBasicMaterial({ color: new THREE.Color(COL).multiplyScalar(2.6) });
   const b = (x, y, z, w, h, d, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); LAN.add(o); return o; };
   b(0, 0.2, 0, 0.22, 0.04, 0.22, cu); b(0, -0.12, 0, 0.24, 0.05, 0.24, cu); b(0, 0.04, 0, 0.16, 0.26, 0.16, core); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b(x * 0.1, 0.04, z * 0.1, 0.025, 0.3, 0.025, cu); b(0, 0.27, 0, 0.03, 0.1, 0.03, cu);
-  const h = new THREE.Sprite(new THREE.SpriteMaterial({ color: COL, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })); h.scale.set(0.9, 0.9, 1); LAN.add(h); LAN.userData.halo = h; }
+  // (PC-4) the lantern is now held still in the hand, so its light is a round glow; it was a plain square before
+  const gc = document.createElement('canvas'); gc.width = gc.height = 64; { const x = gc.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }
+  const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), color: COL, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })); h.scale.set(0.9, 0.9, 1); LAN.add(h); LAN.userData.halo = h; }
 // the keeper's lantern is the one Amara carries in her left hand: the ring sits on it, and when it is clicked hers is hidden and this one, in its place,
 // rises to the beacon (QUESTIONS.md)
 const AML = AM.lantern;
 // (joined game, 7 Dec 2026) her lantern glared white at the bottom left of the first view: it is drawn a little smaller and its glass a little less bright
 if (AML) { AML.scale.setScalar(1.15); AML.traverse((o) => { if (o.isMesh && o.material && o.material.color && Math.max(o.material.color.r, o.material.color.g, o.material.color.b) > 1) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.42); } }); }
 const lanAt =() => { const b = new THREE.Box3().setFromObject(AML); return b.getCenter(new THREE.Vector3()); };
-LAN.scale.setScalar(1.6); LAN.userData.halo.scale.set(0.55, 0.55, 1);
+LAN.scale.setScalar(1.6); LAN.userData.halo.scale.set(0.8, 0.8, 1);
 
 // ---- the five towns, their light lines and their beads --------------------------------------------------------------------------------------------------
 const TW = buildTowns(city.root, { eye: EYE2, colour: COL });
@@ -269,12 +279,26 @@ function debriefPart(first = 0, withBoard = true) { const which = QS.get('record
     reward: () => { ring1K = 0; beaconK = Math.max(beaconK, 1.6); snd.chime(1); } }); }
 
 // ---- step 3: the keeper's lantern -------------------------------------------------------------------------------------------------------------------
-const LRING = mkRing(false, () => takeLantern()); LRING.dataset.thing = 'lantern';
+const LRING = mkRing(false, () => { if (!carried) takeLantern(); }); LRING.dataset.thing = 'lantern';
 let lanFly = -1; const LAN_FROM = new THREE.Vector3(), LAN_TO = new THREE.Vector3(city.beacon.position.x, ROOF + 2.9, city.beacon.position.z);
 function lanternReady() { step = 'lantern'; AM.pose('hold'); snd.lightOn(); say(W.lantern); setTimeout(() => { if (step === 'lantern') { LRING.classList.remove('gone'); busy(false); } }, 500 / SPEED); }
-async function takeLantern() { if (step !== 'lantern') return; step = 'lanternGo'; moveOn('take the lantern'); LRING.classList.add('gone'); busy(true); snd.lightOn();
+// (PC-4) a press on the lantern and a movement of the hand picks it up. It is carried at its own distance from the camera, with its light. The beacon itself stands behind the camera, so its place in the picture is
+// where the lantern's own flight to it leaves the picture at the top: let go within 1.2 units of that point, the lantern flies the rest of the way and everything goes on as after a click. Let go anywhere else it glides back to Amara
+const CARRY = 1.2; let carried = false, lanCarry = null, lanGate = null;
+const flightAt = (from, e, out = new THREE.Vector3()) => { out.copy(from).lerp(LAN_TO, e); out.y += Math.sin(Math.PI * e) * 2.2; return out; };
+const atDepth = (px, py, z) => new THREE.Vector3(px / view.clientWidth * 2 - 1, 1 - py / view.clientHeight * 2, z).unproject(cam);
+function gateOf(from) { let q = null; for (let e = 0; e <= 1; e += 0.01) { const p = toPx(flightAt(from, e)); if (p[2] > 1 || p[1] < 110 || p[0] < 80 || p[0] > view.clientWidth - 80) break; q = p; } return q ? atDepth(q[0], q[1], from.clone().project(cam).z) : from.clone(); }
+LRING.addEventListener('pointerdown', (e) => { if (step !== 'lantern' || carried || lanCarry || e.button) return; e.preventDefault(); LRING.setPointerCapture(e.pointerId); const x0 = e.clientX, y0 = e.clientY, from = lanAt(), z = from.clone().project(cam).z, c0 = toPx(from);
+  const put = (ev) => { const p = atDepth(c0[0] + ev.clientX - x0, c0[1] + ev.clientY - y0, z); lanCarry.to(p); };
+  const mv = (ev) => { if (!carried) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return; carried = true; acted(); LAN.position.copy(from); LAN.scale.setScalar(1.6); LAN.rotation.set(0, 0, 0); AML.visible = false; LAN.visible = true; lanGate = gateOf(from); snd.click();
+      lanCarry = carry3d(THREE, LAN, { weight: 'normal', places: [lanGate], pullWithin: CARRY, flat: false }); LRING.classList.add('held'); } put(ev); };
+  const up = async (ev) => { for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) LRING.removeEventListener(n, f); if (!carried) return; LRING.classList.remove('held');
+    const near = ev.type === 'pointerup' && LAN.position.distanceTo(lanGate) <= CARRY; if (near) { const at = LAN.position.clone(); lanCarry.stop(); lanCarry = null; setTimeout(() => { carried = false; }, 60); takeLantern(at); return; }
+    await lanCarry.miss(from); lanCarry.stop(); lanCarry = null; carried = false; if (step === 'lantern') { LAN.visible = false; AML.visible = true; } };
+  LRING.addEventListener('pointermove', mv); LRING.addEventListener('pointerup', up); LRING.addEventListener('pointercancel', up); });
+async function takeLantern(from = null) { if (step !== 'lantern') return; step = 'lanternGo'; moveOn('take the lantern'); LRING.classList.add('gone'); busy(true); snd.lightOn();
   // the lantern rises to the beacon behind the camera; the beacon doubles in brightness and sends one slow ring of light out over the city
-  LAN_FROM.copy(lanAt()); LAN.position.copy(LAN_FROM); AML.visible = false; LAN.visible = true; lanFly = 0; await tw(1.8, (k) => { lanFly = k; }); LAN.visible = false; lanFly = -1;
+  LAN_FROM.copy(from || lanAt()); LAN.rotation.set(0, 0, 0); LAN.position.copy(LAN_FROM); AML.visible = false; LAN.visible = true; lanFly = 0; await tw(1.8, (k) => { lanFly = k; }); LAN.visible = false; lanFly = -1;
   jingle(); snd.chime(1); beaconK = 2; ring1K = 0; tw(1.2, (k) => { beaconLight.intensity = 30 * Math.sin(Math.PI * Math.min(1, k * 1.2)) + 6 * k; });
   for (const p of [FAM.a, FAM.b, FAM.o, FAM.y]) p.cheer(3); AM.smile(4);
   await wait(1.0); turnEast(); }
@@ -302,9 +326,17 @@ async function lightTown(T) { if (step !== 'towns' || T.order >= 0) return; deci
   await wait(3); T.port.size = 86; if (left === 0) sixAlight(); }
 
 // ---- step 5: six towns alight, then the button to the world map ---------------------------------------------------------------------------------------
-async function sixAlight() { if (step !== 'towns') return; step = 'six'; busy(true); TW.pulse(); beaconK = 2.6; waveK = 0; jingle(); snd.chime(1); say(W.six);
-  for (const p of [FAM.a, FAM.b, FAM.o, FAM.y, AM]) p.cheer(2.6); city.flow('homes', 8); city.flow('ridge', 8);
-  await wait(3.4); step = 'sixDone'; const b = btn(W.seeMap, 'sun', seeMap); b.dataset.go = 'map'; ui({ say: sayNow, tray: [b] }); busy(false); }
+// (PC-8) a held breath, with nothing in Florence's band; then one pulse runs along every light line at the same time, a wash of light crosses the land from the beacon, sparks in the child's colour rise over each town, and a
+// large chord sounds before the tune. The words come back after these four seconds, and the button a little later
+const bursts = makeBursts(THREE, s.scene);
+async function sixAlight() { if (step !== 'towns') return; step = 'six'; busy(true); ui({ say: [], tray: [] });
+  await breath({ sec: 0.8 }); TW.pulse(); beaconK = 2.6; waveK = 0; city.flow('homes', 8); city.flow('ridge', 8);
+  for (const p of [FAM.a, FAM.b, FAM.o, FAM.y, AM]) p.cheer(2.6);
+  const B = city.beacon.position, over = (T) => T.beacon.b.getWorldPosition(new THREE.Vector3());
+  await Promise.all([...TW.list.map((T) => { const L0 = LINES[T.id], mid = L0.S0.clone().lerp(L0.S1, 0.5); return pulse({ THREE, scene: s.scene, path: [L0.S0, L0.S1], sec: 1.2, colour: COL, unit: unitFor(cam, mid, view, { pulse: true }) }); }),
+    wave({ from: [B.x, 0.5, B.z], sec: 1.2, notes: false, wash: { scene: s.scene, THREE, colour: COL, radius: 260 }, things: TW.list.map((T) => ({ at: T.g.position, on: () => { const q = over(T); T.shimmer(); bursts.burst('sparks', q, { size: 'l', colour: [COL, '#fff3d6'], unit: unitFor(cam, q, view, { person: 12 }) }); } })) })]);
+  chord({ size: 'l' }); await wait(0.9); jingle(); snd.chime(1); await wait(1.1); say(W.six); ui({ say: sayNow, tray: [] });
+  await wait(1.6); step = 'sixDone'; const b = btn(W.seeMap, 'sun', seeMap); b.dataset.go = 'map'; ui({ say: sayNow, tray: [b] }); busy(false); }
 
 // ---- step 7: the chapter ends on the world map ------------------------------------------------------------------------------------------------------------
 let MAP = null;
@@ -342,7 +374,7 @@ function buildMap() { const ms = newScene(320, { sunColour: '#ffc89a', sunPower:
 
 // ---- every picture -----------------------------------------------------------------------------------------------------------------------------------------
 let frame = 0;
-s.tick = (t, dt) => { city.tick(t, dt); TW.tick(t, dt); tickLines(t, dt); tickRings(dt); frame++;
+s.tick = (t, dt) => { city.tick(t, dt); TW.tick(t, dt); bursts.tick(dt); if (lanCarry) lanCarry.tick(dt); tickLines(t, dt); tickRings(dt); frame++;
   // the beacon behind the camera: doubled once the keeper's lantern reaches it
   // (in the east view the beacon stands just outside the picture, so its glow is kept soft there and does not wash over Amara)
   const east = ['towns', 'six', 'sixDone'].includes(step); city.beacon.visible = !east;
@@ -395,7 +427,7 @@ async function begin() { T0 = performance.now(); step = 'print'; busy(true); say
   step = 'reasons'; for (const R of REASONS) R.ring.classList.remove('gone'); busy(false); }
 
 // ---- for the play script only: where things are and what happened (it never calls the level's functions) ----------------------------------------------------------
-const pc = window.pc = { ready: false, log: [], counts: C, get step() { return step; }, say: () => sayNow.join(' '), record: () => { try { return localStorage.getItem(REC) || ''; } catch (e) { return ''; } }, shift: SH,
+const pc = window.pc = { ready: false, log: [], counts: C, get step() { return step; }, gate: () => { const r = canvas.getBoundingClientRect(), p = toPx(gateOf(lanAt())); return [r.left + p[0], r.top + p[1]]; }, say: () => sayNow.join(' '), record: () => { try { return localStorage.getItem(REC) || ''; } catch (e) { return ''; } }, shift: SH,
   lit: () => TW.list.filter((T) => T.lit).map((T) => T.id), order: () => TW.list.filter((T) => T.order >= 0).sort((a, b) => a.order - b.order).map((T) => T.id),
   opened: () => REASONS.filter((R) => R.opened).map((R) => R.id),
   pick(x, y) { const r = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1), cam); ray.camera = cam; ray.params.Points = { threshold: 3 }; ray.params.Line = { threshold: 1 };

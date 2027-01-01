@@ -10,10 +10,17 @@ import { glass, found as award } from '../../../discovery/discovery.js';   // "f
 import { DISCOVERIES } from '../../city/discoveries.js';
 import { speakable } from '../../../explorer/speak.js';   // reading aloud, started by the child (Part 2)
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
-import { COLOURS, PLACES } from '../../city/city.js';
+import { COLOURS, PLACES, DISTRICTS } from '../../city/city.js';
 import { U } from '../../city/mats.js';
 import * as N from './night.js';
 import { makeScene } from './scene.js';
+// the engagement round (docs/redesign/engagement/BUILD-PLAN.md, 2.6, PC-1 and PC-2): the city goes dark as a wave, a held breath with only the rain, and the lights come back on a rising scale
+import { unitFor } from '../../../engage/base.js';
+import { scale } from '../../../engage/sound.js';
+import { breath, after } from '../../../engage/breath.js';
+import { wave } from '../../../engage/wave.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { tellMusic, mood, layer, heldBreath, bright as brightMusic } from '../../city/tune.js';
 
 const PART = '5-blackout-challenge', LEVEL = 5, NEXT = QS.get('next'), FRAMED = window.parent !== window, SPEED = +QS.get('speed') || 1;
 setPlace({ number: 6, town: 'Power City,', level: 'Blackout Challenge', label: '' });
@@ -228,9 +235,11 @@ setSky(21, 0.35); setClock(21);
 // whether a place is on: at first light a place is on once the child has brought it back; before that, a place that can wait is on unless it waits
 // or the jars have run out, the homes are on unless the jars have run out, and the hospital is on the city's power unless it uses its own battery
 const isOn = (id) => { if (step === 'dawn' || step === 'dawnrun') return !backOn.has(id); if (id === 'homes') return !darkNow; if (id === 'hospital') return !hospitalBattery; if (id === 'stadium') return part <= 1 && !waits.stadium && !darkNow; return !waits[id] && !darkNow; };
+// (PC-1) a place that has just been asked to wait first sinks to a low light, still tagged "Waiting". It goes dark when the night goes on, in the wave of runPart. A place that is dark from an earlier part stays dark
+const low = new Set(), LOW = 0.4, dimTo = (id, dark) => (isOn(id) ? 1 : low.has(id) && !darkNow ? LOW : dark);
 function lights(now = false) {
-  city.light('trams', isOn('trams') ? 1 : 0.06, now); city.light('glasshouses', isOn('glasshouses') ? 1 : 0.04, now); city.light('wheel', isOn('wheel') ? 1 : 0.05, now); city.light('stadium', isOn('stadium') ? 1 : 0, now);
-  SC.setFloods(isOn('stadium'));   // (proud plan round 2, item 1, part 5) the floodlight heads are dark while the stadium waits or is dark
+  city.light('trams', dimTo('trams', 0.06), now); city.light('glasshouses', dimTo('glasshouses', 0.04), now); city.light('wheel', dimTo('wheel', 0.05), now); city.light('stadium', dimTo('stadium', 0), now);
+  SC.setFloods(isOn('stadium') || low.has('stadium'));   // (proud plan round 2, item 1, part 5) the floodlight heads are dark while the stadium waits or is dark
   const homes = isOn('homes'); city.light('homes', homes ? 1 : 0.03, now); city.light('bakery', homes ? 0.7 : 0.05, now); city.light('school', homes ? 0.25 : 0.02, now); SC.setBay(homes ? 1 : 0);
   // in a dark part the whole city goes dark, the blocks of homes and workshops, the shops and the square's lamps too, all but the hospital (QUESTIONS.md)
   city.light('workshops', homes ? 1 : 0.04, now); city.light('shops', homes ? 1 : 0.05, now); city.light('square', homes ? 1 : 0.05, now);
@@ -345,7 +354,7 @@ FCB.addEventListener('click', async () => { if (step !== 'newguess' || camMode !
 // Florence's words while the child decides: the step's own sentence first, then how to decide, or the warning when the jars would run out
 let lead = '';
 function decideStep(first) { step = 'decide'; lead = first; const ids = ['trams', 'glasshouses', 'wheel'].concat(part === 1 ? ['stadium'] : []); setRings(ids); canTurn = true; counter = ''; updateSum(); refreshButtons(); }
-function toggleWait(id) { if (!(id in waits)) return; waits[id] = !waits[id]; decide(`${id} ${waits[id] ? 'waits' : 'comes back'} at ${N.hourText(N.HOURS[part])}`);
+function toggleWait(id) { if (!(id in waits)) return; waits[id] = !waits[id]; decide(`${id} ${waits[id] ? 'waits' : 'comes back'} at ${N.hourText(N.HOURS[part])}`); if (step === 'decide') { if (waits[id]) low.add(id); else low.delete(id); }
   if (waits[id]) { snd.lightsOut(); nudge(RING[id].tag, 'pop', 400); } else { snd.lightOn(); } beep(waits[id] ? 440 : 620, 0.1); lights(); flows(); updateSum(); }
 function updateSum() { if (step === 'practice') { const use = pracUse(); sumLine = W.sum(J, use); say(W.pr2, use > J ? W.runOut : null); return; }
   const use = N.netUse(part, waits, engineOn); sumLine = W.sum(J, use); say(lead, use > J ? W.runOut : W.decide); }
@@ -355,11 +364,18 @@ function drawEngine() { ENG.textContent = engineOn ? W.engStop : W.engStart; ENG
 
 // ---- step 6: a part runs --------------------------------------------------------------------------------------------------------------------
 let cutting = null;
+// (PC-1) the places that are to wait go dark one after another, outwards from the harbour end of the city to the hills, half a second apart, each with a low thud. The wave asks how far along each place is,
+// so the places are given evenly spaced points in their order from the harbour. Then one second in which only the rain is heard. The hospital and every place that stays on are never touched
+const SEAWARD = ['glasshouses', 'stadium', 'trams', 'wheel'];
+let onlyRain = false; const hum = () => snd.hum(0.25 + 0.75 * U.uLit.value.reduce((a, b) => a + b, 0) / U.uLit.value.length * Math.max(0.3, U.uLampK.value));   // the city's own sum (city.js)
+async function goDark() { const going = SEAWARD.filter((id) => low.has(id)), sec = going.length * 0.5;
+  if (going.length) { tellMusic({ dip: 0, sec }); await wave({ from: [0, 0, 0], things: going.map((id, k) => ({ at: [k + 1, 0, 0], on: () => { low.delete(id); lights(); flows(); nudge(RING[id].tag, 'pop', 400); } })), sec, notes: false, out: true }); }
+  const long = going.length ? 1 : 0.4; onlyRain = true; snd.hum(0); snd.wind(0); snd.tinkle(0); await breath({ sec: long, music: !going.length }); onlyRain = false; hum(); snd.wind(0.6 + 0.4 * stormK); if (going.length) tellMusic({ rise: 1 }); }
 async function runPart() {
   if (step !== 'decide') return; moveOn(`let the night go on at ${N.hourText(N.HOURS[part])}`); step = 'run'; busy(true); setRings([]); canTurn = false; guessOn = false; applyGuess(); refreshButtons();
   const i = part, w = { ...waits }, e = engineOn, R = N.runPart(i, J, w, e), dur = (tryNo ? 4 : 8), start = J;
   tryWaits[i] = w; tryEngine[i] = e; sumLine = '';
-  say(W.storm(R.use) + (e ? ' ' + W.engineRun : '')); flows(true, R.use); snd.jarTone(J / 10);
+  say(W.storm(R.use) + (e ? ' ' + W.engineRun : '')); await goDark(); flows(true, R.use); snd.jarTone(J / 10);
   if (e) { city.setEngine(1); snd.engine(true); city.flow('engine', 5, 'engine'); }
   const h0 = N.HOURS[i], t0 = performance.now(), d = dur * 1000 / SPEED; let wentDark = false, cutDone = false;
   await until(() => { const k = Math.min(1, (performance.now() - t0) / d); const h = h0 + 2 * k; setClock(h); setSky(h, stormK);
@@ -401,11 +417,20 @@ function notYetStep() { nextPart(); guessOn = true; applyGuess(); decideStep(W.n
 
 // ---- step 9: first light ----------------------------------------------------------------------------------------------------------------------
 let backOn = new Set();
+// (PC-2) each place the child brings back plays the next note of one scale and throws a few sparks from its roof; the last is followed by a wave through every lit window of the city and a large chord
+// (2.19) the music of the dawn begins low, and each place that comes back adds one part to it: the pulse, the shaker, the full piece, the bright piece. With fewer than four places the last one still reaches the bright piece
+const bursts = makeBursts(THREE, s.scene), LIT = [...new Set(DISTRICTS)]; let backSteps = 0, backScale = null, dawnAt = 0;
+const DAWN = [() => layer('pulse', true), () => layer('shaker', true), () => mood('full'), () => brightMusic()];
+function dawnMusic(k) { const to = Math.ceil(k * DAWN.length - 1e-6); while (dawnAt < to) DAWN[dawnAt++](); }
+const placeOf = { homes: 'lanternStreet', square: 'canalSquare', shops: 'neonRowEast', trams: 'tramDepot', water: 'waterTower', wheel: 'bigWheel', workshops: 'lanternQuarter', ridge: 'windyRidge', terraces: 'sunTerraces' };
+const spotOf = (d) => { if (ANCHOR[d]) return ANCHOR[d].at; const p = PLACES[placeOf[d] || d]; return p ? [p.x, 6, p.z] : [0, 6, 0]; };
+async function allAlight(id) { await wave({ from: ANCHOR[id].at, sec: 1.6, size: 'l', things: LIT.map((d, i) => ({ at: spotOf(d), on: () => { U.uLit.value[i] = Math.max(U.uLit.value[i], 1.6); } })) }); }
 async function dawnStep() {
   // what is waiting or dark when the storm ends: the places that waited in the 3:00 part, or everything if the jars ran out in it
   const last = tryParts[3] || { dark: false }; backOn = new Set();
   for (const k of ['trams', 'glasshouses', 'wheel']) if (waits[k] || last.dark) backOn.add(k);
   if (last.dark) { backOn.add('homes'); backOn.add('hospital'); }
+  low.clear(); backSteps = backOn.size; backScale = scale({ steps: Math.max(1, backSteps) }); dawnAt = 0; mood('low'); layer('pulse', false); layer('shaker', false);
   part = 4; darkNow = false; hospitalBattery = false; step = 'dawnrun'; lights(); flows(); busy(true); canTurn = false; refreshButtons(); nowPart = 4; drawRibbon();
   // the rain thins, the sky turns grey and then rose behind the ridge, and the turbines turn their blades to the wind and start, one at a time
   const t0 = performance.now(), d = (tryNo ? 3 : 6) * 1000 / SPEED; let started = 0; featherWant = 0;
@@ -425,12 +450,12 @@ let clearN = 0;
 async function clearSky() { const me = ++clearN, s0 = stormK, h0 = skyHour, t0 = performance.now(), d = 4 * 1000 / SPEED; city.setWet(1);
   await until(() => { if (me !== clearN) return true; const k = Math.min(1, (performance.now() - t0) / d), e = k * k * (3 - 2 * k);
     setSky(h0 + (6 - h0) * e, s0 * (1 - e)); city.setRain(0.15 * (1 - e)); snd.rain(0.3 * (1 - e)); return k >= 1; }); }
-function bringBack(id) { if (!backOn.has(id)) return; backOn.delete(id); decide(`brought back ${id}`); snd.lightOn(); beep(660, 0.12, 'triangle', 0.07);
+function bringBack(id) { if (!backOn.has(id)) return; backOn.delete(id); decide(`brought back ${id}`); snd.lightOn(); backScale.next(); const at = ANCHOR[id].at; bursts.burst('sparks', { x: at[0], y: at[1], z: at[2] }, { size: 'l', colour: [COL, '#fff3d6', '#ffffff'], unit: unitFor(cam, at, view, { person: 3.6 }) }); dawnMusic((backSteps - backOn.size) / backSteps);
   if (id in waits) waits[id] = false; lights(); flows(); RING[id].on = false; showPic(PERSON[id], id, 4, 'cheer'); setRings([...backOn]);
-  if (!backOn.size) { step = 'tram'; setTimeout(firstTram, 900 / SPEED); } }
+  if (!backOn.size) { step = 'tram'; after(0.5, () => allAlight(id).then(() => after(0.6, firstTram))); } }
 // the trams charged in 21:00, in each storm part in which they ran, and at 5:00
 async function firstTram() {
-  step = 'tram'; busy(true); canTurn = false; refreshButtons(); backOn = new Set(); lights(); flows();
+  step = 'tram'; busy(true); canTurn = false; refreshButtons(); backOn = new Set(); lights(); flows(); if (!backSteps) dawnMusic(1);
   const Nn = N.night(tryWaits, tryEngine), onTime = Nn.tramHour === 6;
   clearN++; setClock(onTime ? 6 : 7); SC.setTram(onTime); city.stopClock.set(onTime ? 6 : 7, 0); setSky(6, 0); city.setRain(0); city.setWet(1); snd.rain(0);   // PROUD-PLAN round 2, item 9: clear at 6:00, roofs still wet (it was storm 0.15, rain 0.1)
   await cut('tilly', tryNo ? 1.2 : 2, () => { SC.tilly.pose(onTime ? 'stand' : 'arms').smile(onTime ? 3 : 0); if (onTime) { SC.tilly.wave(2); city.runners[0].t.ring(); snd.bell(); } });
@@ -476,6 +501,7 @@ async function resultStep(Nn) {
   await animsDone(paper); say(...people, changed ? W.last : W.lastKept);
   const t = { waits: tryWaits.slice(1, 4).map((w) => ({ ...w })), engine: tryEngine.slice(1, 4).map(Boolean), jars: Nn.jars, dark: Nn.dark.map((i) => N.HOURS[i]), tram: Nn.tramHour, engineParts: Nn.engineParts, pics: curStrip.slice() };
   tries.push(t); writeRec((r) => { r.night = { ...(r.night || {}), tries: tries.map(slim) }; });
+  if (Nn.dark.length === 0 && Nn.engineParts === 0) brightMusic();   // (MU-c) the best night: no part dark, and the Old Engine never needed
   if (Nn.dark.length === 0 && Nn.engineParts === 0) award(DISCOVERIES, 'blackout.night', { at: STRIP });
   await sleep(0.6); step = 'choose'; paper.classList.add('done'); setButtons([B(W.tryB, tryAgain), B(W.keepB, keepNight)]);
 }
@@ -540,7 +566,7 @@ async function practice() {
 // the practice part runs for four seconds, as a storm part does; then "Try the practice again" and "Next"
 async function prRun(done) {
   if (step !== 'practice') return; moveOn('try the practice part'); step = 'prrun'; drawEngine(); setRings([]); setButtons([]); sumLine = '';
-  const use = pracUse(), dark = use > J, start = J, e = engineOn; say(W.storm(use) + (e ? ' ' + W.engineRun : '')); flows(true, use);
+  const use = pracUse(), dark = use > J, start = J, e = engineOn; say(W.storm(use) + (e ? ' ' + W.engineRun : '')); await heldBreath(); flows(true, use);
   if (e) { city.setEngine(1); snd.engine(true); city.flow('engine', 5, 'engine'); }
   const t0 = performance.now(), d = 4000 / SPEED; let wentDark = false;
   await until(() => { const k = Math.min(1, (performance.now() - t0) / d); const v = dark ? Math.max(0, start - start * Math.min(1, k * 2)) : start - use * k; city.setJars(clamp(v, 0, 10)); setClock(20 + 2 * k);
@@ -626,7 +652,8 @@ function placeOver(t, dt) {
   if (fcOn) { const tp = SC.F.root.localToWorld(new THREE.Vector3(0, 1.5, 0.7)); const q = proj([tp.x, tp.y, tp.z]); const bw = FCB.offsetWidth, bh = FCB.offsetHeight; FCB.style.transform = `translate(${clamp(q[0] - bw / 2, 8, w - bw - 8)}px, ${clamp(q[1] - bh / 2, 90, h - bh - 8)}px)`; }
   // the jars close up
   const jOn = camMode === 'jars' && step === 'jars'; JR.forEach((r, k) => { r.hidden = !jOn; if (jOn) { const wp = new THREE.Vector3(); city.jars[k].root.getWorldPosition(wp); const q = proj([wp.x, wp.y + 3.0, wp.z]); r.style.transform = `translate(${q[0] - 32}px, ${q[1] - 32}px)`; } });
-  NONE.hidden = !jOn; if (jOn) { const wp = new THREE.Vector3(); city.jars[0].root.getWorldPosition(wp); const q = proj([wp.x - 0.2, 0.2, wp.z + 1.6]); NONE.style.transform = `translate(${clamp(q[0], 8, w - 220)}px, ${clamp(q[1] + 6, 90, h - 56)}px)`; }
+  /* on a second night the strip of the earlier night lies over this button, so the button stands to the right of it */
+  NONE.hidden = !jOn; if (jOn) { const wp = new THREE.Vector3(); city.jars[0].root.getWorldPosition(wp); const q = proj([wp.x - 0.2, 0.2, wp.z + 1.6]); NONE.style.transform = `translate(${clamp(Math.max(q[0], OLD.hidden ? 0 : OLD.offsetLeft + OLD.offsetWidth + 16), 8, w - 220)}px, ${clamp(q[1] + 6, 90, h - 56)}px)`; }
   // the round picture of the person, beside the place (or over the stadium at the left), while it lasts
   const picOn = picWho && performance.now() < picUntil && steady && RING[picAt] && RING[picAt].view === viewNow; PIC.hidden = !picOn;
   if (picOn) { SC.portrait(picWho, PICCV, t, dt, picAction); const q = proj(RING[picAt].at); const left = q[0] > w / 2; PIC.style.transform = `translate(${clamp(left ? q[0] - 200 : q[0] + 90, 8, w - 104)}px, ${clamp(q[1] - 120, 84, h - 108)}px)`; }
@@ -638,13 +665,14 @@ let frames = 0;
 s.tick = (t, dt) => {
   featherK += (featherWant - featherK) * Math.min(1, dt * 1.5); SC.feather(featherK);
   if (step !== 'ask' && step !== 'part0' && stormK > 0.5 && performance.now() > nextBolt && camMode === 'window') { bolt(false); nextBolt = performance.now() + (7000 + Math.random() * 7000) / SPEED; }
-  city.tick(t, dt); SC.tick(t, dt); placeOver(t, dt); drawBolt();
+  city.tick(t, dt); SC.tick(t, dt); bursts.tick(dt); if (onlyRain) snd.hum(0); placeOver(t, dt); drawBolt();
   if (++frames === 8) { $('fade').classList.add('gone'); pc.ready = true; }
 };
 
 // ---- for the play script: where things are, and what has happened (it never calls the level's functions) ----------------------------------------
 const pc = window.pc = { ready: false, log: [], counts: C, get step() { return step; }, get view() { return viewNow; }, get cam() { return camMode; }, get jars() { return J; }, get gauge() { return gaugeShown; },
-  get part() { return part; }, get tryNo() { return tryNo; }, waits: () => ({ ...waits, engine: engineOn }), record: () => { try { return localStorage.getItem(REC) || ''; } catch (e) { return ''; } },
+  get part() { return part; }, get tryNo() { return tryNo; }, waits: () => ({ ...waits, engine: engineOn }), lights: () => Object.fromEntries(DISTRICTS.map((d, i) => [d, +U.uLit.value[i].toFixed(2)])),   // (the proof of the engagement round reads it)
+  record: () => { try { return localStorage.getItem(REC) || ''; } catch (e) { return ''; } },
   where: (name) => { const r = canvas.getBoundingClientRect(); let p = null; if (name === 'amara') { const v = new THREE.Vector3(); SC.AM.head.getWorldPosition(v); p = [v.x, v.y, v.z]; } if (name === 'forecaster') { const v = SC.F.eye.getWorldPosition(new THREE.Vector3()); p = [v.x, v.y, v.z]; }
     if (!p && ANCHOR[name]) p = ANCHOR[name].at; if (!p) return null; const q = proj(p); return [r.left + q[0], r.top + q[1]]; } };
 
