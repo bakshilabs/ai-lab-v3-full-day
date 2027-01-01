@@ -10,7 +10,7 @@ import { COLOURS } from '../ridge/layout.js';
 import * as sets from '../ridge/sets.js';
 import { make } from '../ridge/ridge.js';
 import { alive } from '../ridge/alive.js';
-import { bead } from '../ridge/beads.js';
+import { bead, sway } from '../ridge/beads.js';
 import { sfx } from '../ridge/ridge-sound.js';
 import { marks } from './marks.js';
 export const CAMERA = { eye: [10, 54, 92], look3: [6, 0, 4], fov: 31 }, DISH = { scale: 0.36, aim: [-0.5, 1.3] };
@@ -34,7 +34,7 @@ export function ridgeMap({ view, levels, tick: TICK, onPress, onShut, busy = () 
     M.pop = (k) => { const m = all[k]; if (!m) return; for (const o of m.items) { const c = o.scale.clone(); o.visible = true; o.scale.setScalar(1e-4); run(0.6, (q) => { const z = q < 0.65 ? 1.15 * Math.sin(q / 0.65 * Math.PI / 2) : 1.15 - 0.15 * (q - 0.65) / 0.35; o.scale.copy(c).multiplyScalar(Math.max(1e-4, z)); if (q >= 1) o.scale.copy(c); }); } const [x, y] = inPic(m.at), e = document.createElement('i'); e.className = 'rm-ping'; e.style.left = `${x}px`; e.style.top = `${y}px`; pings.append(e); run(0.6, (q) => { const w = 30 + 80 * q; e.style.width = e.style.height = `${w}px`; e.style.opacity = 1 - q; if (q >= 1) e.remove(); }); };
     // one bead along one beam every three seconds, and the slow sweep of the Big Dish
     const beams = O.beams.filter((q) => q.pair), light = bead(s.g, { colour: d.includes(3) ? hex : '#ffffff', size: 0.34 }); let next = 1, turn = 0, along = null; light.root.visible = false;
-    s.tick = (t, dt) => { dt = Math.min(dt, 0.1); S.tick(t, dt); A.tick(t, dt); dish.turn.rotation.y = DISH.aim[0] + Math.sin(t * Math.PI / 8) * 0.25; light.tick(t, dt); light.face(cam); next -= dt; if (next <= 0) { next = 3; along = { b: beams[turn = (turn + 5) % beams.length], k: 0 }; light.root.visible = true; } if (along) { along.k += dt / 2; light.at(along.b.at(Math.min(1, along.k))); along.b.wake(); if (along.k >= 1) { along = null; light.root.visible = false; } } for (let i = runs.length - 1; i >= 0; i--) { const r = runs[i]; r.t += dt; r.f(Math.min(1, r.t / r.sec)); if (r.t >= r.sec) runs.splice(i, 1); } };
+    s.tick = (t, dt) => { dt = Math.min(dt, 0.1); S.tick(t, dt); A.tick(t, dt); dish.turn.rotation.y = DISH.aim[0] + Math.sin(t * Math.PI / 8) * 0.25; light.tick(t, dt); light.face(cam); next -= dt; if (next <= 0) { next = 3; along = { b: beams[turn = (turn + 5) % beams.length], k: 0 }; light.root.visible = true; } if (along) { along.k += dt / 2; const { b } = along; light.along((q) => b.at(q), Math.min(1, along.k)); b.wake(); if (along.k >= 1) { const to = O.places[b.pair[1]]; if (to && to.userData.kind === 'mast') sway(to); along = null; light.root.visible = false; } } for (let i = runs.length - 1; i >= 0; i--) { const r = runs[i]; r.t += dt; r.f(Math.min(1, r.t / r.sec)); if (r.t >= r.sec) runs.splice(i, 1); } };
     return s; };
   // the pointer over the picture: a place nods, and over the Signal House the child's plate is shown large while the pointer rests there
   const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), plate = document.createElement('canvas'); let over = null; plate.width = 880; plate.height = 500; plate.className = 'rm-plate'; pings.append(plate);

@@ -5,7 +5,7 @@ import { playerReady } from '../../explorer/player.js';
 import { says, setTray, btn, setPlace } from '../../level-kit/shell.js';
 import { newScene, setScene, start, view } from '../../level-kit/stage.js';
 import { watchPressable, cornerButton, markPressable } from '../../pressable/pressable.js';
-import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush as hidden } from '../../game/music.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush as hidden, stage, state as musicState, loudness, playing as playingNow } from '../../game/music.js';
 import { finishedChoices, askReplay } from '../../mars-chapter/shell/finished.js';
 import { gameRecord, stampEarned } from '../../mars-chapter/shell/attempt.js';
 import { howToOpen, foundButton } from '../../mars-chapter/shell/opening.js';
@@ -41,18 +41,20 @@ function press(i) { if (playing >= 0 || choices || performance.now() < guard) re
 
 // ---- playing a part in its frame ----
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
-function open(i, whole = false) { playing = i; const q = new URLSearchParams(); for (const k of ['speed']) if (QS.has(k)) q.set(k, QS.get(k)); if (i === 0 && !whole && G.has(0)) q.set('from', 'yard'); if (sample !== null) q.set('record', 'none'); q.set('next', 'Go on'); frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => { try { f.contentWindow.addEventListener('pointerdown', heardIt, true); f.contentWindow.focus(); } catch (e) { /* the music starts with the next press */ } }); frame.src = `${LEVELS[i].page}?${q}`; $('hold').replaceChildren(frame); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); tune(); }
+function open(i, whole = false) { playing = i; if (!i) begun = false; fullness(); const q = new URLSearchParams(); for (const k of ['speed']) if (QS.has(k)) q.set(k, QS.get(k)); if (i === 0 && !whole && G.has(0)) q.set('from', 'yard'); if (sample !== null) q.set('record', 'none'); q.set('next', 'Go on'); frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => { try { f.contentWindow.addEventListener('pointerdown', () => { heardIt(); begins(); }, true); f.contentWindow.focus(); } catch (e) { /* the music starts with the next press */ } }); frame.src = `${LEVELS[i].page}?${q}`; $('hold').replaceChildren(frame); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); tune(); }
 function finished(i) { if (sample !== null) return; if (!done().includes(i)) fresh = i; G.finish(i); if (i === RULE) { G.complete(); stampEarned(PREFIX, DISCOVERIES); } }
-function leave() { if (playing < 0) return; playing = -1; frame = null; showMap(); tune(); }
+function leave() { if (playing < 0) return; playing = -1; frame = null; fullness(); showMap(); tune(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object' || !e.data.marsSignal) return; const what = e.data.marsSignal, i = byKey(e.data.part); if (i !== playing) return; if (what === 'map') leave(); if (what === 'end' && i !== CLOSING) finished(i); if (what === 'next') { finished(i); if (i === CLOSING) { page.toWorld = true; location.href = WORLD; return; } leave(); } });
 function newGame() { choices = null; open(0, true); }
 
-// ---- music: the pieces the owner chose for Eco Town, until the owner chooses others (../DIRECTION.md, section 10). The rescue, the repair, the orders, the night and the dawn have ambience only ----
-let heard = false; const TUNES = [['flowerbed-fields', 0.14], ['eight-bit-medium', 0.08], null, null, null, null, null, ['eight-bit-medium', 0.08], ['summer-sunday', 0.1]], tuneFor = () => (playing < 0 ? ['flowerbed-fields', 0.14] : TUNES[playing]);
+// ---- music: the pieces the owner chose for Eco Town, until the owner chooses others (../DIRECTION.md, section 10). The repair and the orders have ambience only. In the rescue, the night and the dawn a piece is very quiet under the ambience, so that the moods of the engagement round can be heard (QUESTIONS.md, points 7 and 8) ----
+let heard = false; const TUNES = [['flowerbed-fields', 0.14], ['eight-bit-medium', 0.08], ['flowerbed-fields', 0.06], null, null, ['summer-sunday', 0.06], ['summer-sunday', 0.06], ['eight-bit-medium', 0.08], ['summer-sunday', 0.1]], tuneFor = () => (playing < 0 ? ['flowerbed-fields', 0.14] : TUNES[playing]);
+// how full the music is: the opening has the drone alone until the child's first press; then the melody, with the bass from the second finished level, and every layer from the fourth and in the closing
+let begun = false; function fullness() { const n = done().filter((i) => i > 0 && i <= RULE).length; stage(playing === CLOSING || n > 3 ? 3 : playing === 0 && !begun && !done().length ? 0 : n > 1 ? 2 : 1); } const begins = () => { if (playing !== 0 || begun) return; begun = true; fullness(); }; fullness();
 function tune() { if (!heard) return; const m = tuneFor(); if (m) playPiece(...m); else stopMusic(); } const heardIt = () => { if (heard) return; heard = true; setTimeout(tune, 50); }; addEventListener('pointerdown', heardIt, true); document.addEventListener('visibilitychange', () => hidden(document.hidden));
 
 // ---- what the play script reads, and the beginning ----
-Object.defineProperties(page, { playing: { get: () => playing }, done: { get: () => done() }, complete: { get: () => G.isComplete() }, music: { get: () => (heard ? tuneFor() : null) } });
+Object.defineProperties(page, { playing: { get: () => playing }, done: { get: () => done() }, complete: { get: () => G.isComplete() }, music: { get: () => (heard ? tuneFor() : null) }, heard: { value: () => ({ ...musicState(), loudness: loudness(), piece: playingNow() }) } });
 const three = () => { choices = finishedChoices({ ...shell(), onCreate: () => { choices = null; open(CREATIVE); }, onReplay: newGame, onMap: () => { choices = null; guard = performance.now() + 500; } }); };
 // which page a game opens with is the shared rule of all missions (../../mars-chapter/shell/opening.js); a sample writes nothing and shows its map
 await playerReady; await PICS; start(); const way = page.way = sample !== null ? (QS.has('choices') ? 'choices' : 'map') : howToOpen({ id: 'signal', done: done() });

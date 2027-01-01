@@ -5,9 +5,12 @@ import { THREE, empty } from '../../ridge/mats.js';
 import * as sets from '../../ridge/sets.js';
 import * as T from '../../ridge/things.js';
 import * as M from '../../ridge/machines.js';
-import { beam, bead } from '../../ridge/beads.js';
+import { beam, bead, sway } from '../../ridge/beads.js';
 import { panel } from '../../ridge/ridge.js';
 import { alive } from '../../ridge/alive.js';
+import { mastsOf } from '../../ridge/tune.js';
+import { carry3d } from '../../../engage/carry.js';
+import { run } from '../../../engage/base.js';
 import { say, pic } from '../../ridge/pics.js';
 import { NET } from '../../ridge/layout.js';
 import { KITE, hm, neighbours } from '../../ridge/net-model.js';
@@ -32,7 +35,7 @@ export function table({ colour, busy, table2nd = null }) {
   Z.thread = (from, to) => { const a = up(to), b = from === 'sky' ? sky(to) : up(from), k = beam(s.g, a, b, { colour, strength: 0.95, width: width(a, b, 2.1) }); const f = (t, dt) => k.tick(dt); ticks.add(f); k.wake(); return { off() { ticks.delete(f); s.g.remove(k.root); } }; };
   // the loop is a narrow lens round the straight thread: each side bulges at most 26 pixels, less if it would come within 12 pixels of another place's ring
   const bulge = (a, b, sign) => { const [x0, y0] = V.pixel(up(a)), [x1, y1] = V.pixel(up(b)); for (let d = 25; d > 6; d--) { let ok = true; for (let i = 1; i < 40 && ok; i++) { const t = i / 40, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - sign * 4 * t * (1 - t) * d; for (const id of NET) if (id !== a && id !== b) { const c = AT[id], ex = Math.max(0, Math.abs(x - c[0]) - 28), ey = Math.max(0, Math.abs(y - c[1]) - 20); if (Math.hypot(ex, ey) < 15) ok = false; } } if (ok) return d; } return 6; };
-  Z.loop = (a, b) => { const A1 = up(a), B1 = up(b), sz = V.size(A1.clone().lerp(B1, 0.5)), px = [bulge(a, b, 1), bulge(a, b, -1)], ks = [px[0], -px[1]].map((d) => beam(s.g, A1, B1, { colour, strength: 0.95, width: width(A1, B1, 2.1), sag: 2 * d / sz })), g = bead(s.g, { colour, size: size(A1, 5) }); Z.loopPx = px; let u = 0; const f = (t, dt) => { u = (u + dt * 0.7) % 2; g.at(u < 1 ? ks[0].at(u) : ks[1].at(2 - u)); g.tick(t, dt); for (const k of ks) k.tick(dt); }; ticks.add(f); return { off() { ticks.delete(f); g.dispose(); for (const k of ks) s.g.remove(k.root); } }; };
+  Z.loop = (a, b) => { const A1 = up(a), B1 = up(b), sz = V.size(A1.clone().lerp(B1, 0.5)), px = [bulge(a, b, 1), bulge(a, b, -1)], ks = [px[0], -px[1]].map((d) => beam(s.g, A1, B1, { colour, strength: 0.95, width: width(A1, B1, 2.1), sag: 2 * d / sz })), g = bead(s.g, { colour, size: size(A1, 5) }); Z.loopPx = px; let u = 0; const f = (t, dt) => { u = (u + dt * 0.7) % 2; if (u < 1) g.along((q) => ks[0].at(q), u); else g.along((q) => ks[1].at(1 - q), u - 1); g.tick(t, dt); for (const k of ks) k.tick(dt); }; ticks.add(f); return { off() { ticks.delete(f); g.dispose(); for (const k of ks) s.g.remove(k.root); } }; };
   // the thread that a tape line speaks of, in full white while the pointer is over the line
   Z.glow = (id, from) => { const a = up(id), b = from === 'sky' ? sky(id) : up(from), k = beam(s.g, a, b, { colour: '#ffffff', strength: 1, width: width(a, b, 2.4) }); k.wake(); k.tick(0); k.root.traverse((o) => { o.renderOrder = 9; }); return { off() { s.g.remove(k.root); } }; };
 
@@ -45,7 +48,15 @@ export function table({ colour, busy, table2nd = null }) {
 
   // ---- the flag on its yellow plate: it moves as one thing, and keeps nearly the same size on the screen wherever it stands -------------------
   const home = P.flagPlate.position.clone(), HOME = [1090, 456], unit = V.size(home); Z.HOME = HOME; Z.flagShown = (on) => { P.flagPlate.visible = on; };
-  Z.flagTo = (x, y, k = 1, lift = 0) => { const p = V.on(x, y, top + 0.03); P.flagPlate.position.copy(p); P.flagPlate.position.y += lift; P.flagPlate.scale.setScalar(k * unit / V.size(p)); }; Z.flagHome = () => { P.flagPlate.position.copy(home); P.flagPlate.scale.setScalar(1); };
+  Z.flagAt = (x, y, k = 1, lift = 0) => { const p = V.on(x, y, top + 0.03), scale = k * unit / V.size(p); p.y += lift; return { p, scale }; }; Z.flagTo = (...q) => { const { p, scale } = Z.flagAt(...q); P.flagPlate.position.copy(p); P.flagPlate.scale.setScalar(scale); }; Z.flagHome = () => { P.flagPlate.position.copy(home); P.flagPlate.scale.setScalar(1); };
+
+  // the flag in the hand: it follows the pointer with a little weight and lands. The level decides where from the pointer itself (../../../engage/carry.js)
+  let carry = null; const hand = (t, dt) => carry && carry.tick(dt); ticks.add(hand); Z.flagCarry = (spots) => { Z.flagRest(); const size = V.size(home), places = [home, ...spots.map((q) => Z.flagAt(...q).p)]; carry = carry3d(THREE, P.flagPlate, { weight: 'light', places, pullWithin: 52 / size, material: 'wood' }); };
+  Z.flagMove = (...q) => { const { p, scale } = Z.flagAt(...q); P.flagPlate.scale.setScalar(scale); carry.to(p); }; Z.flagRest = () => { if (carry) carry.stop(); carry = null; };
+  Z.flagLand = async (q) => { const c = carry; if (!c) return; const { p, scale } = q ? Z.flagAt(...q) : { p: home, scale: 1 }, s0 = P.flagPlate.scale.x; run(0.15, (k) => { if (carry === c) P.flagPlate.scale.setScalar(s0 + (scale - s0) * k); }); const ok = await (q ? c.drop(p) : c.miss(p)); if (carry !== c || !ok) return; Z.flagRest(); P.flagPlate.position.copy(p); P.flagPlate.scale.setScalar(scale); };
+  // the table's own light: k is how much brighter than it is
+  const lights = s.g.children.filter((o) => o.isPointLight).map((o) => [o, o.intensity]); Z.glowTable = (k) => lights.forEach(([o, n]) => { o.intensity = n * (1 + k); });
+  Z.masts = () => mastsOf(P.model, (id) => up(id));
 
   // ---- the clock, the timetable and the question mark ----------------------------------------------------------------------------------------
   let shown = ''; Z.clock = (text) => { if (text === shown) return; shown = text; P.time = text; P.clock.userData.redraw(); };
@@ -58,7 +69,8 @@ export function table({ colour, busy, table2nd = null }) {
 
   // ---- the beads of the test: one along each beam that carries a copy, at the model's own speed ------------------------------------------------
   Z.beads = (flag, run) => { const list = []; for (const id of NET) for (const c of run.tapes[id]) if (c.from !== 'flag' && c.from !== 'sky') { const k = link(id, c.from), b = bead(s.g, { size: size(up(id), 5) }); b.root.visible = false; list.push({ b, k, back: k.pair[0] !== c.from, a: run.first[c.from], z: c.at, woke: false }); } const home2 = bead(s.g, { size: size(up(flag), 7) }); home2.at(up(flag));
-    return { at(m) { for (const o of list) { const u = (m - o.a) / (o.z - o.a), on = u >= 0 && u < 1; o.b.root.visible = on; if (on) { if (!o.woke) { o.woke = true; o.k.wake(); } o.b.at(o.k.at(o.back ? 1 - u : u)); o.b.tick(time, 0); } } }, off() { for (const o of list) o.b.dispose(); home2.dispose(); } }; };
+    return { at(m) { for (const o of list) { const u = (m - o.a) / (o.z - o.a), on = u >= 0 && u < 1; o.b.root.visible = on; if (on) { if (!o.woke) { o.woke = true; o.k.wake(); } o.b.along((q) => o.k.at(o.back ? 1 - q : q), u); o.b.tick(time, 0); } } }, off() { for (const o of list) o.b.dispose(); home2.dispose(); } }; };
+  Z.sway = (id) => { if (P.model[id] && P.model[id].userData.kind === 'mast') sway(P.model[id]); if (S.O.places[id]) sway(S.O.places[id]); };   // the mast on the table and the same mast in the window take the message together
   Z.neighbours = neighbours; Z.toys = A.toys; 
   // for mouse.mjs only: a pixel of the page where each living thing can be reached by the pointer (nothing else stands before it)
   Z.reach = () => { const ray = new THREE.Raycaster(), r = canvas.getBoundingClientRect(), out = {}; ray.layers.enableAll(); for (let y = 8; y < r.height - 6; y += 9) for (let x = 8; x < r.width; x += 11) { const e = document.elementFromPoint(r.left + x, r.top + y); if (!e || e.id !== 'c') continue; ray.setFromCamera(new THREE.Vector2(x / r.width * 2 - 1, 1 - y / r.height * 2), cam); let best = -1, bd = 1e9; A.toys.forEach((t, i) => { const h = ray.intersectObject(t.obj, true)[0]; if (h && h.distance < bd) { bd = h.distance; best = i; } }); if (best >= 0) (out[best] = out[best] || []).push([r.left + x, r.top + y]); } return Object.entries(out).map(([i, p]) => { const mx = p.reduce((q, c) => q + c[0], 0) / p.length, my = p.reduce((q, c) => q + c[1], 0) / p.length; return [+i, p.slice().sort((c, d) => Math.hypot(c[0] - mx, c[1] - my) - Math.hypot(d[0] - mx, d[1] - my))[0]]; }); };

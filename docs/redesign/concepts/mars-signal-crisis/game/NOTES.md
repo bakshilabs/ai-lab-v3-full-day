@@ -127,3 +127,7 @@ The shared parts of Part 2 (`docs/redesign/PART-2-SHARED-PLAN.md`) were joined i
 - **A finished mission.** The three choices, "My Discoveries" and "Replay Mission" are the shared ones. The Future Earth Explorer badge comes by itself in the reveal of the last of the eighteen missions.
 - **Whole play at 1280 by 720.** The sheet is `game/pictures/part2-sample-1280x720-20261227-155742/sheet.jpg`. Its only report was that Florence's band is empty behind the offer of "Start here", which is meant. The check now allows for that card; the whole play was not run again after this change.
 - **At 1366 by 768.** Only the ending, the three choices, "My Discoveries" and the start of the creative play were played, without a fault. The whole game was not played at that size.
+
+## Engagement round (1 January 2027)
+
+The items MS-1 to MS-8 and the music rules of `docs/redesign/engagement/BUILD-PLAN.md` are built. What was built, how it was checked and what is not proved is in `ENGAGE-NOTES.md`. `engage.mjs` shows each item with a real mouse, and the contact sheet is `pictures/engage/sheet.jpg`.

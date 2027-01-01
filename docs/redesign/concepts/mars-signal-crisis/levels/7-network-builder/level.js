@@ -5,10 +5,11 @@ import { btn } from '../../../level-kit/shell.js';
 import { creativeFrame, invite } from '../../../mars-chapter/shell/creative.js';
 import { REWARDS } from '../../game/rewards-data.js';
 import { still } from '../../../mars-chapter/shell/slip.js';
-import { sfx, ping, ambience } from '../../ridge/ridge-sound.js';
+import { sfx, ambience } from '../../ridge/ridge-sound.js';
+import { note } from '../../../engage/sound.js';
 import { shapeOn, pic, INK } from '../../ridge/pics.js';
 import { base, QS, KEEP, REC, el, cv, setTray, SPEED } from '../../game/base.js';
-import { BLANK, FULL, SATS, links, way } from './net.js';
+import { BLANK, FULL, SATS, links, way, stepOf, few } from './net.js';
 import { studio, PAINT } from './scene.js';
 import { W } from './words.js';
 
@@ -43,7 +44,7 @@ function paint(id) { C.decisions++; sfx('brush'); if (P0.includes(id)) { world.p
 // ---- signals ----
 function send(a, b, look = world.signal) { if (beads.length > 60 || dark.has(a)) return; const W2 = way(L, a, b, (id) => (id === 'earth' ? [400, -400] : placeAt(id))); beads.push({ path: W2.path, whole: W2.whole, i: 0, k: 0, b: Z.bead(look.colour, look.shape), to: b, fade: 0, own: look === world.signal }); st.last = { path: W2.path, whole: W2.whole, done: false }; }
 let clocks = null, sounding = 0; function run(t, dt) { sounding = Math.max(0, sounding - dt * 9); let far = null; for (let j = beads.length - 1; j >= 0; j--) { const q = beads[j], a = q.path[q.i], c = q.path[q.i + 1]; if (!c) { q.fade += dt / (q.whole ? 0.5 : 1.1); const p = Z.sPos(a, t); p.y += q.whole ? 0.6 : 0.6 + q.fade * 1.4; q.b.at(p, wid(a, t)); q.b.fade(Math.max(0, 1 - q.fade)); if (!q.said) { q.said = true; if (st.last) st.last.done = true; if (!q.whole && q.own && sounding < 7) { sounding++; sfx('spark'); } } if (q.fade >= 1) { q.b.off(); beads.splice(j, 1); } continue; } if ((dark.has(c) && c !== 'earth') || !L.some(([x, y]) => (x === a && y === c) || (x === c && y === a))) { const w2 = way(L, a, q.to, placeAt); q.path = w2.path; q.whole = w2.whole; q.i = 0; q.k = 0; continue; }
-    const P = Z.sPos(a, t), Q = Z.sPos(c, t), sec = c === 'earth' ? 20 / SPEED : Math.max(0.45, Math.min(1.8, P.distanceTo(Q) / 30)); q.k += dt / sec; if (c === 'earth') far = q.k; q.b.at(P.clone().lerp(Q, Math.min(1, q.k)), wid(a, t) || wid(c, t) ? Z.wPos(a, t).lerp(Z.wPos(c, t), Math.min(1, q.k)) : null); if (q.k >= 1) { Z.wake(a, c); q.i++; q.k = 0; if (sounding < 8) { sounding++; ping(Math.min(8, q.i)); } } } showClocks(far); }
+    const P = Z.sPos(a, t), Q = Z.sPos(c, t), sec = c === 'earth' ? 20 / SPEED : Math.max(0.45, Math.min(1.8, P.distanceTo(Q) / 30)); q.k += dt / sec; if (c === 'earth') far = q.k; q.b.at(P.clone().lerp(Q, Math.min(1, q.k)), wid(a, t) || wid(c, t) ? Z.wPos(a, t).lerp(Z.wPos(c, t), Math.min(1, q.k)) : null, P); if (q.k >= 1) { Z.wake(a, c); q.i++; q.k = 0; Z.sway(c); if (few(performance.now() / 1000)) { const n = stepOf(world, c); st.notes = [...(st.notes || []).slice(-19), n]; note(n); } } } showClocks(far); }
 const wid = (id, t) => (id === 'earth' || Z.sats[id] ? Z.wPos(id, t) : null), hm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`; function showClocks(k) { if (!Z.wide) { if (clocks) clocks.forEach((c) => c.remove()); clocks = null; return; } if (!clocks) { const a = el('div', 'nb-clock', layer), b = el('div', 'nb-clock', layer), c = B.told(W.each, 1072, 262); a.style.left = '350px'; a.style.top = '20px'; b.style.left = '1072px'; b.style.top = '226px'; clocks = [a, b, c]; } const m = 420 + (k === null ? 0 : k * 20); clocks[0].textContent = clocks[1].textContent = hm(m); }
 
 // ---- the things that can be pressed on the plain and in the sky: an unseen button follows each ----

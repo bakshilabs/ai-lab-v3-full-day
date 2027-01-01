@@ -7,6 +7,7 @@ import { pages, hold } from '../../../instruct/instruct.js';
 import { mark as chapterMark } from '../../../mars-chapter/shell/marks.js';
 import { COLOURS } from '../../ridge/layout.js';
 import { READY as PICS, crestOn, shapeOn, rr, say as write, INK } from '../../ridge/pics.js';
+import { note } from '../../../engage/sound.js';
 import { sfx, ping, ambience } from '../../ridge/ridge-sound.js';
 import { base, QS, KEEP, REC, el, cv, setTray, SPEED, drawShape } from '../../game/base.js';
 import { arrival } from './ride.js';
@@ -26,7 +27,7 @@ const potEl = {}, tileEl = {}, live = () => ['colour', 'shapes', 'card'].include
 SHAPES.forEach((n, i) => { const b = tileEl[n] = el('button', 'op-tile', layer); b.type = 'button'; b.dataset.sc = `shape-${n}`; b.dataset.pressShine = 'no'; b.dataset.sound = '1'; b.setAttribute('aria-label', n); b.style.left = `${80 + i * 85}px`; b.style.top = '497px'; b.append(cv(48, 48, (x) => shapeOn(x, n, 24, 24, 38, INK))); b.addEventListener('click', () => shape(n)); });
 const wipeBtn = B.pbtn(W.w6, 614, 497, 'wipe', () => wipe(), { w: 142, cls: 'small' }), cardBtn = el('button', 'op-order', layer); cardBtn.type = 'button'; cardBtn.dataset.sc = 'card'; cardBtn.dataset.sound = '1'; cardBtn.addEventListener('click', () => order()); let sign = null, falseCard = null; const lidBtn = el('button', 'op-ring', layer); lidBtn.type = 'button'; lidBtn.dataset.sc = 'lid'; lidBtn.addEventListener('click', () => lift());
 function colour(id) { if (!live()) return; C.decisions++; B.act('pot'); st.colour = id; Z.paint(COLOURS[id]); sfx('pot'); const p = Z.pots.find((q) => q.id === id).pot, y = p.position.y; Z.play(0.4, (k) => { p.position.y = y + Math.sin(k * Math.PI) * 0.07; }); if (st.phase === 'colour') { st.phase = 'shapes'; step('shapes'); tell(W.w5b); } if (st.shapes.length === 3 && st.phase === 'shapes') ready(); keep(); paint(); }
-function shape(n) { if (st.phase !== 'shapes' || st.shapes.length > 2) return; C.decisions++; st.shapes.push(n); Z.shapes(st.shapes); sfx('pen'); if (st.shapes.length === 3) ready(); keep(); paint(); }
+function shape(n) { if (st.phase !== 'shapes' || st.shapes.length > 2) return; C.decisions++; st.shapes.push(n); Z.shapes(st.shapes); sfx('pen'); note([0, 2, 4][st.shapes.length - 1]); if (st.shapes.length === 3) ready(); keep(); paint(); }
 function ready() { st.phase = 'card'; step('card'); tell(W.w7); setTimeout(() => { Z.rafi.pose('stand'); }, 800); }
 function wipe() { C.decisions++; st.shapes = []; Z.shapes([]); sfx('brush'); st.phase = 'shapes'; step('shapes'); tell(W.w5b); paint(); }
 async function order() { if (st.phase !== 'card') return; C.decisions++; st.phase = 'sent'; st.sent = true; keep(); step('sent'); paint(); sfx('card'); ping(2); await Z.flyBead(COLOURS[st.colour], 'roof', 1 / SPEED); sfx('brush'); await Z.sweep(); await wait(0.7 / SPEED); strange(); }

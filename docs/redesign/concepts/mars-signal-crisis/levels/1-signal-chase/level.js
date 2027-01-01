@@ -19,6 +19,9 @@ import { READY as PICS, pic, say as write, rr } from '../../ridge/pics.js';
 import * as T from '../../ridge/things.js';
 import { table, view } from './scene.js';
 import { W, fill, inSentence } from './words.js';
+import { scale, chord } from '../../../engage/sound.js';
+import { run as moves } from '../../../engage/base.js';
+import { heldBreath, success } from '../../ridge/tune.js';
 
 const ORDER = ['told-1', 'told-2', 'try', 'tape', 'two-copies', 'loop', 'sky', 'house-tape', 'flag', 'test', 'result', 'result-all', 'end'];
 const AT = QS.get('at') || '', KEEP = QS.get('record') !== 'none', stored = KEEP ? REC.read().chase : null;
@@ -101,22 +104,22 @@ function follow(id, i) { if (st.phase !== 'trace' || st.held || st.holding || st
   if (to === 'sky') { if (!st.pins.some((p) => p.at === 'sky')) addPin('sky', id); st.sky = true; Z.timetable(true); sfx('card'); step('sky'); tell(PLAY === 2 ? W.w7.replace('14:30', hm(M.minute)) : W.w7); keep(); paint(); return; }
   if (!been) addPin(to, id); open(to, { keepPair: seen.size > 1 }); }
 function lastPin() { if (!st.pins.length || st.phase !== 'trace' || st.held) return; C.decisions++; endLoop(); dropPin(st.pins.pop()); sfx('sink'); if (!st.pins.length) st.off = null; tell(W.w4); keep(); paint(); }
-function allPins() { if (st.phase !== 'trace' || st.held) return; C.decisions++; endLoop(); st.pins.splice(0).forEach(dropPin); st.off = null; st.picked = {}; pair(null); st.flag = null; Z.flagHome(); sfx('sink'); tell(W.w4); keep(); paint(); }
+function allPins() { if (st.phase !== 'trace' || st.held) return; C.decisions++; endLoop(); st.pins.splice(0).forEach(dropPin); st.off = null; st.picked = {}; pair(null); st.flag = null; Z.flagRest(); Z.flagHome(); sfx('sink'); tell(W.w4); keep(); paint(); }
 
 // ---- the flag ------------------------------------------------------------------------------------------------------------------------------------------------
 const flagBtn = el('button', 'sc-flag'); flagBtn.type = 'button'; flagBtn.dataset.sc = 'flag'; flagBtn.dataset.pressShine = 'no'; flagBtn.dataset.sound = '1'; flagBtn.style.display = 'none';
 const flagSpot = (id) => [AT0[id][0] - 22, AT0[id][1] + 4], FK = 0.62;
-function layFlag() { if (st.flag) Z.flagTo(...flagSpot(st.flag), FK); else Z.flagHome(); }
+function layFlag() { Z.flagRest(); if (st.flag) Z.flagTo(...flagSpot(st.flag), FK); else Z.flagHome(); }
 flagBtn.addEventListener('pointerdown', (e) => { if (e.button || !st.flagOut || st.phase !== 'trace' || st.held || st.holding) return; e.preventDefault(); pick(e); });
-function pick(e) { firstAct('flag'); endLoop(); C.decisions++; const c = el('div', 'sc-catch'), h = { from: st.flag, x0: e.clientX, y0: e.clientY, moved: false, up: false, c }; st.held = h; sfx('flag'); step('flag');
+function pick(e) { firstAct('flag'); endLoop(); C.decisions++; const c = el('div', 'sc-catch'), h = { from: st.flag, x0: e.clientX, y0: e.clientY, moved: false, up: false, c }; st.held = h; sfx('flag'); step('flag'); layFlag(); Z.flagCarry(Object.keys(AT0).map((id) => [...flagSpot(id), FK]));
   if (!st.told9) { st.told9 = true; st.holding = true; hold([W.w9a], { say: tell, tray: setTray, button: btn }).then(() => { C.next++; st.holding = false; if (st.after) { tell(st.after); st.after = null; } paint(); }); }
-  const move = (q) => { const [x, y] = inPic(q); if (Math.hypot(q.clientX - h.x0, q.clientY - h.y0) > 7) h.moved = true; Z.flagTo(Math.max(30, Math.min(1250, x)), Math.max(150, Math.min(520, y)) + 14, 0.85, 0.02); };
+  const move = (q) => { const [x, y] = inPic(q); if (Math.hypot(q.clientX - h.x0, q.clientY - h.y0) > 7) h.moved = true; Z.flagMove(Math.max(30, Math.min(1250, x)), Math.max(150, Math.min(520, y)) + 14, 0.85, 0.02); };
   const over = (q) => { const r = view.getBoundingClientRect(); return q.clientX >= r.left && q.clientX <= r.right && q.clientY >= r.top && q.clientY <= r.bottom; };
   const end = (q) => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); c.remove(); st.held = null; const [x, y] = inPic(q); drop(h, x, y, over(q)); };
   // press, move and let go is a drag; a press that does not move leaves the flag in the hand until the next click in the picture
   const up = (q) => { if (!h.up) { h.up = true; if (h.moved) end(q); return; } }; c.addEventListener('click', (q) => { if (h.up && !h.moved0) end(q); }); addEventListener('pointermove', move); addEventListener('pointerup', up); move(e); h.moved = false; paint(); }
 function drop(h, x, y, inside) { let best = null, bd = 52; for (const id of Object.keys(AT0)) { const d = Math.min(Math.hypot(AT0[id][0] - x, AT0[id][1] - y), Math.hypot(AT0[id][0] - x, (AT0[id][1] - 34 - y) * 0.9)); if (d < bd) { bd = d; best = id; } }
-  if (inside && best) { st.flag = best; layFlag(); sfx('stamp'); if (!st.holding) tell(W.w9a); } else { st.flag = h.from && !inside ? h.from : null; layFlag(); sfx('sink'); if (st.holding) st.after = W.w18; else tell(W.w18); }
+  if (inside && best) { st.flag = best; Z.flagLand([...flagSpot(best), FK]); if (!st.holding) tell(W.w9a); } else { st.flag = h.from && !inside ? h.from : null; Z.flagLand(st.flag ? [...flagSpot(st.flag), FK] : null); if (st.holding) st.after = W.w18; else tell(W.w18); }
   keep(); paint(); }
 
 // ---- the test ------------------------------------------------------------------------------------------------------------------------------------------------
@@ -128,16 +131,18 @@ const words10 = (n) => (n === 11 ? W.w10a : fill(W.w10b, { n }));
 function board(r, mark) { boardEl.style.display = r ? 'flex' : 'none'; if (!r) return; boardEl.replaceChildren(); const s = document.createElement('span'); s.textContent = words10(r.matched); boardEl.append(s); if (mark) { const i = document.createElement('i'); i.className = r.matched === 11 ? 'g' : 'f'; i.textContent = r.matched === 11 ? '✓' : '–'; boardEl.append(i); } }
 const talk = (r) => [words10(r.matched), ...(r.arrivedElsewhere ? [W.w11] : [])].join(' ');
 async function play() { if (st.phase !== 'trace' || !st.flag || st.held || st.holding) return; firstAct('play'); C.decisions++; C.runs = (C.runs || 0) + 1; const fast = C.runs > 1, flag = st.flag, r = test(PLAY, flag), run = spread(flag, r.start, { sky: false }), sec = fast ? 2.75 : 5.5, B = Z.beads(flag, run), done = new Set(); if (fast) C.repeats++;
-  st.phase = 'test'; st.tested = flag; step('test'); endLoop(); pair(null); hover(null); drawTape(flag); st.open = null; Z.strange(false); Z.lamps('wait'); clearLookers(); if (fast) tell(W.w13); paint(); const t0 = performance.now();
-  let k = 0; const span = r.end - r.start + 0.55, arrive = (id) => { done.add(id); const p = r.places[id]; if (p.same) { Z.lamp(id, 'on'); ping(k++); } else { Z.lamp(id, null); lookAgain(id); ping(k++, { sour: true }); } twoTimes(id, p, AT === 'test' || !p.same ? 6e5 : fast ? 1000 : 1700); };
+  st.phase = 'test'; st.tested = flag; step('test'); endLoop(); pair(null); hover(null); drawTape(flag); st.open = null; Z.strange(false); Z.lamps('wait'); clearLookers(); if (fast) tell(W.w13); paint(); heldBreath(); const t0 = performance.now();
+  // the right places answer with the rising notes of one scale; the last place of all waits half a second longer before it answers
+  const latest = Object.keys(r.places).reduce((a, b) => (r.places[b].bead >= r.places[a].bead ? b : a)), row = scale({ steps: 11 }); let late = null; st.notes = [];
+  let k = 0; const span = r.end - r.start + 0.55, arrive = (id) => { done.add(id); const p = r.places[id]; Z.sway(id); st.notes.push([id, Math.round(performance.now() - t0)]); if (p.same) { Z.lamp(id, 'on'); k++; row.next(); } else { Z.lamp(id, null); lookAgain(id); ping(k++, { sour: true }); } twoTimes(id, p, AT === 'test' || !p.same ? 6e5 : fast ? 1000 : 1700); };
   if (AT === 'test' && !st.jumped) { st.jumped = true; const m = r.start + 3.4; B.at(m); Z.clock(hm(Math.floor(m))); for (const id in r.places) if (r.places[id].bead <= m) arrive(id); window.ready = true; await wait(600); }
-  await tw(sec, (q) => { const m = r.start + q * span; B.at(m); Z.clock(hm(Math.floor(m + 1e-6))); for (const id in r.places) if (!done.has(id) && r.places[id].bead <= m + 1e-6) arrive(id); });
-  B.off(); for (const id in r.places) if (!done.has(id)) arrive(id); st.tries = st.tries.filter((t) => t.flag !== flag); st.tries.push({ flag, r }); const now = record().last; st.first = st.first || now; keep(); if (KEEP) REC.putFirst('chase', 'first', now); C.longestWait = Math.max(C.longestWait, Math.round(performance.now() - t0) + 450);
+  await tw(sec, (q) => { const m = r.start + q * span; B.at(m); Z.clock(hm(Math.floor(m + 1e-6))); for (const id in r.places) if (!done.has(id) && r.places[id].bead <= m + 1e-6) { if (id !== latest) arrive(id); else if (!late) late = wait(0.5).then(() => arrive(id)); } });
+  B.off(); for (const id in r.places) if (!done.has(id) && id !== latest) arrive(id); if (!done.has(latest)) await (late || wait(0.5).then(() => arrive(latest))); if (r.matched === 11) { row.finish(false); chord({ size: 'm' }); moves(1, (q) => Z.glowTable(0.1 * Math.sin(q * Math.PI))); } st.tries = st.tries.filter((t) => t.flag !== flag); st.tries.push({ flag, r }); const now = record().last; st.first = st.first || now; keep(); if (KEEP) REC.putFirst('chase', 'first', now); C.longestWait = Math.max(C.longestWait, Math.round(performance.now() - t0) + 450);
   await wait(0.45); for (const id in marks) marks[id].filter((e) => e.classList.contains('sc-two')).forEach((e) => e.remove()); await result(r, true); }
 const clearLookers = () => { Z.rafi.look([0.2, 1, -3.6]); Z.noor.look([-1.2, 1.1, -3.4]); };
 // the evidence stands first (lamps and rings), then the board's sentence, and the mark comes last
 async function result(r, live = false) { if (!live) { clearMarks(); st.tested = r.flag; Z.flagTo(...flagSpot(r.flag), FK); for (const id in r.places) { if (r.places[id].same) Z.lamp(id, 'on'); else lookAgain(id); } } st.show = r; st.phase = 'result'; Z.strange(false); if (!live) { if (st.tape !== r.flag) drawTape(r.flag, r.flag !== st.flag || !!st.tape); Z.clock(hm(r.end)); } step(r.matched === 11 ? 'result-all' : 'result'); board(r, !live); tell(talk(r)); paint(true);
-  if (live) { await wait(0.7); if (st.show !== r) return; board(r, true); if (r.matched === 11) { beep(880, 0.12); setTimeout(() => beep(1175, 0.22), 110); Z.rafi.poke(); found(DISCOVERIES, 'chase.trace', { at: flagBtn, slip: 'top' }); } else beep(440, 0.12); } paint(); }
+  if (live) { await wait(0.7); if (st.show !== r) return; if (r.matched === 11) { await new Promise((go) => success({ ok: () => { if (st.show !== r) go(); return st.show === r; }, tick: () => { board(r, true); beep(880, 0.12); setTimeout(() => beep(1175, 0.22), 110); Z.rafi.poke(); found(DISCOVERIES, 'chase.trace', { at: flagBtn, slip: 'top' }); go(); }, scene: Z.s.g, from: Z.P.model[r.flag].position, masts: Z.masts(), radius: 3.4, V: Z.V, notes: false })); } else { board(r, true); beep(440, 0.12); } } paint(); }
 function again() { if (st.phase !== 'result') return; C.decisions++; firstAct('again'); leaveResult(); if (st.tape !== st.flag) drawTape(st.flag); st.open = st.tape; if (st.open) Z.lamp(st.open, 'open'); tell(W.w13); paint(); }
 function leaveResult() { st.phase = 'trace'; st.show = null; step('trace'); board(null); clearMarks(); Z.clock(NOW); Z.strange(true); layFlag(); }
 function showTry(t) { if (st.phase === 'result' && st.show === t.r) return; if (st.phase !== 'result' && st.phase !== 'trace') return; if (st.held || st.holding) return; endLoop(); pair(null); hover(null); if (st.open) Z.lamp(st.open, null); st.open = null; result(t.r); }

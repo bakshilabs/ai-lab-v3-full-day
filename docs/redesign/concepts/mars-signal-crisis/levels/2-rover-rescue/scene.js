@@ -7,10 +7,13 @@ import { lens, outside, places, panel, slab, road, rocks, lamp, SAND } from '../
 import * as T from '../../ridge/things.js';
 import * as M from '../../ridge/machines.js';
 import { crew, settle } from '../../ridge/folk.js';
-import { bead, beam } from '../../ridge/beads.js';
+import { bead, beam, sway } from '../../ridge/beads.js';
 import { say, INK } from '../../ridge/pics.js';
 import { alive } from '../../ridge/alive.js';
 import { reach } from '../../game/base.js';
+import { mastsOf } from '../../ridge/tune.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { unitFor } from '../../../engage/base.js';
 export { view, canvas };
 const TEAL = COL.teal, RD = '#b98a6c';
 export function ride({ hex, round = 1, busy }) {
@@ -63,7 +66,10 @@ export function ride({ hex, round = 1, busy }) {
 
   // ---- the message in the air, and the gust --------------------------------------------------------------------------------------------------------------------
   const mb = bead(g, { colour: hex, size: 1 }); mb.root.visible = false; const p0 = V.near(1180, 392, 2.6), pm = O.top(round === 1 ? 'crater' : 'north'), pk = V.near(1010, 26, 46), pr = V.near(740, 126, 6.5), px = (q, k) => k / V.size(q); const kt = M.kite(g, 1); kt.root.position.copy(pk); kt.root.scale.setScalar(1.5); kt.root.visible = false; Z.kite = (on) => { kt.root.visible = on; }; Z.kt = kt;
-  Z.bead = (k, by = 'beam') => { mb.root.visible = k !== null && k >= 0 && k < 1; if (!mb.root.visible) return; const mid = by === 'kite' ? pk : pm, q = k < 0.5 ? p0.clone().lerp(mid, k * 2) : mid.clone().lerp(pr, k * 2 - 1); mb.at(q); mb.root.scale.setScalar(px(q, 7)); }; Z.beadFade = (k) => { mb.root.visible = k < 1; mb.at(pm); mb.root.scale.setScalar(px(pm, 7 * (1 - k) + 0.01)); };
+  let halfway = false; Z.bead = (k, by = 'beam') => { mb.root.visible = k !== null && k >= 0 && k < 1; if (!mb.root.visible) { halfway = false; return; } const mid = by === 'kite' ? pk : pm, way = (u) => (u < 0.5 ? p0.clone().lerp(mid, u * 2) : mid.clone().lerp(pr, u * 2 - 1)); mb.root.scale.setScalar(px(way(k), 7)); mb.along(way, k); if (k < 0.5) halfway = false; else if (!halfway) { halfway = true; if (by !== 'kite') sway(O.places[round === 1 ? 'crater' : 'north']); } }; Z.beadFade = (k) => { mb.root.visible = k < 1; mb.at(pm); mb.root.scale.setScalar(px(pm, 7 * (1 - k) + 0.01)); };
+  // the rover takes the message: a little dust in front of its wheels. The camera stands behind it, so the dust comes up at the two sides of the front wheels, where it can be seen
+  const bursts = makeBursts(THREE, g); ticks.add((t, dt) => bursts.tick(dt)); Z.dust = () => { for (const q of [-1, 1]) { const p = new THREE.Vector3(at.x + q * 1.85, 0.12, at.z - 0.35); bursts.burst('dust', p, { size: 's', dir: [q * 0.7, 0.45, 0.1], colour: ['#f2cdaa', '#e6b78e', '#f8dcc0'], unit: unitFor(cam, p) }); } };
+  Z.masts = () => mastsOf(O.places, O.top); Z.rover = () => new THREE.Vector3(at.x, 0.02, at.z);
   const cloud = []; for (let i = 0; i < 26; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: dt0, color: i % 3 ? '#e2a878' : '#c98a5c', transparent: true, opacity: 0, depthWrite: false })); m.renderOrder = 8; m.userData = { y: ((i * 53) % 100) / 100, x: ((i * 37) % 100) / 100 }; g.add(m); cloud.push(m); } Z.gust = (k) => { cloud.forEach((m) => { const on1 = k > 0 && k < 1; m.visible = on1; if (!on1) return; const x = -500 + k * 2300 + m.userData.x * 520 - 200, q = V.near(x, 90 + m.userData.y * 280, 15); m.position.copy(q); m.scale.setScalar(4.6 + m.userData.y * 4); m.material.opacity = 0.75 * Math.min(1, k * 6, (1 - k) * 6); }); }; Z.gust(0); Z.dark = (id2) => { const o = O.places[id2]; if (o) o.userData.lamp.visible = false; };
   // ---- going home behind both rovers -------------------------------------------------------------------------------------------------------------------------------
   Z.home = () => { bp.visible = false; const tops = [[0, V.near(70, 118, 150)], [1, V.near(850, 110, 150)], [2, V.near(1240, 96, 120)]].map((q) => q[1]), A0 = O.top('crater'); Z.beams = tops.map((q) => { const k = beam(g, A0, q, { colour: '#ffffff', strength: 0.95, width: 1.5 / V.size(A0) }); ticks.add((t, dt) => k.tick(dt)); return k; }); for (const m of [tilt, tl, ask, sand]) m.visible = false; const o2 = M.rover(g, round === 1 ? 'tumble' : 'pebble', { colour: hex }), q = V.near(1010, 330, 11); o2.root.position.set(q.x, 0, q.z); o2.root.rotation.y = Math.PI - 0.5; Z.other = o2; rv.look(0, 0); return o2; };

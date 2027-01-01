@@ -2,6 +2,10 @@
 //   world = { pieces: [{ id, kind, x, z, colour, pattern }], paint: { place: { colour, pattern } }, sats: [{ id, ring, ph, colour, pattern }], signal: { colour, shape }, sending: [ids] }
 //   nodes(world) every piece, place and satellite;  links(world, dark, t) the pairs that see each other now;  way(links, a, b) the way with the fewest beams, or the way as far as it goes: { path, whole }
 export const REACH = 30, FULL = 12, SATS = 5, RING = [{ r: 188, sec: 24, sees: 0.62 }, { r: 246, sec: 48, sees: 1.0 }, { r: 306, sec: 90, sees: 1.57 }], KINDS = ['mast', 'dish', 'big', 'bowl', 'relay'];
+// the music of a network: each kind of piece has one step of the same five-note scale, and plays it as a signal passes through it. At most three notes sound at once; a fourth is left out.
+//   stepOf(world, id) the step of whatever stands at id;  few(now) true when one more note may begin at now (seconds)
+export const STEP = { mast: 0, dish: 1, big: 2, bowl: 3, relay: 4, place: 5, sat: 6, earth: 7 }, LONG = 0.45; export const stepOf = (w, id) => (id === 'earth' ? STEP.earth : w.sats.some((s) => s.id === id) ? STEP.sat : STEP[(w.pieces.find((p) => p.id === id) || { kind: 'place' }).kind]);
+let on = []; export const few = (now) => { on = on.filter((t) => now - t < LONG && now >= t); if (on.length > 2) return false; on.push(now); return true; };
 export const BLANK = { pieces: [], paint: {}, sats: [], signal: { colour: 'sky', shape: 'round' }, sending: ['green'] };
 export const angle = (s, t) => s.ph + t / RING[s.ring].sec * Math.PI * 2;                                       // 0 is over the child's plain; a satellite sees the plain while it is near enough to it
 export const over = (s, t) => { const a = Math.atan2(Math.sin(angle(s, t)), Math.cos(angle(s, t))); return Math.abs(a) < RING[s.ring].sees; };
