@@ -33,3 +33,7 @@ A person must still judge these things, because the cloud machine has no loudspe
 - Whether the four seconds of waiting after the barrel, and the six seconds in the dark town, feel too long for a child who does nothing.
 - Whether the falling stone in Getting around can be seen at all. The camera looks down from high above, and in the pictures a stone that falls 0.3 units hardly moves.
 - The sway of the trees and the smoothness of all movement.
+
+## What was run at the end
+
+Each level's `engage.mjs` and the game's passed, in normal motion and with reduced motion. The results, the town's sentence and the record of each level were the same before and after the change. Each level's own `play.mjs` passed at 1280 by 720 without a repair, and so did `check.mjs join 1280 720` on the whole game. That check jumps from the opening of each level to its end, so the levels' own scripts are the proof of what lies between. The routes "again", "careless" and "sandbox" of `check.mjs` were not run.
