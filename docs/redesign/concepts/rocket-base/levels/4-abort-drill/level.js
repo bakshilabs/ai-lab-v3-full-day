@@ -13,6 +13,9 @@ import * as REC from '../../base/record.js';
 import { drill as outcomeOf, reason as reasonOf, SOCKETS, RESPONSES } from '../../base/abort-model.js';
 import { THREE, view, QS, SPEED, sfx as sfx0, AT, B, K, imani, zara, tomas, flop, flump, tick, layer, el, scr, track, tickers, go, at4, DS, dsk, PAUSE, probe, what, FRAME,
   VIEW, beacon, escapeAt, escapeEnd, liftShake, amb } from './scene.js';
+import { setSpeed } from '../../../engage/base.js';
+import { breath, music, after } from '../../../engage/breath.js';
+setSpeed(SPEED);
 import { troublePic, POST_PIC, goesOn, parachute, octagon, PLAY, miniBoard, FLOP_INSET, BADGE_SVG } from './draw.js';
 
 // ---- the words (BRIEF.md and WORDS-WRITTEN.md) ------------------------------------------------------------------------------------------------
@@ -299,6 +302,7 @@ async function propUp() { tomas.lean(0.6); tomas.pose('hold'); await pwait(0.25)
 // short: the full drill's form of about two seconds. Every wait runs on the picture's tick, so "Pause" stops it where it is.
 async function runDrill(s, { short = false } = {}) {
   const [t, w] = s.split('.'), resp = S.wiring[s], out = outcomeOf(t, w, resp);
+  if (!short) await breath({ sec: 0.4 });   // (engagement round) the held breath before a test
   const spark = WIRE[s].sp, path = WIRE[s].a; S.once = [w === 'pad' ? WD.drillPad : WD.drillAir]; florence(); setInset(false); S.lit = null; drawLamps(); for (const p of Object.values(POSTS)) p.classList.remove('lit');
   // the start: the clock runs to its moment; after lift-off a soft rumble and a shake stand for a pretend lift-off
   const from = w === 'pad' ? -32 : -1, to = w === 'pad' ? -30 : 5;
@@ -400,7 +404,7 @@ async function play() {
 async function fullDrill() {
   S.phase = 'full'; S.running = true; layer.dataset.adBusy = ''; setStep('full-drill'); closeCard(); bubbleOff(); mainB.hidden = true; resetB.hidden = true; drawLook(new Set()); strip.hidden = true;
   for (const s of SOCKETS) { delete S.results[s]; drawResult(s); } drawEnabled(); S.once = []; florence();
-  imani.pose('point'); sfx('whistle'); await pwait(0.6); imani.pose('stand');
+  await breath({ sec: 0.4 }); imani.pose('point'); sfx('whistle'); await pwait(0.6); imani.pose('stand');
   for (const s of SOCKETS) { const d = await runDrill(s, { short: true }); S.drills.push(d); await pwait(0.2); if (flop.flopK > 0.5) await propUp(); else dummies(0.15); }
   setClock(null); for (const p of Object.values(POSTS)) p.classList.remove('lit'); S.lit = null; drawLamps(); S.undrilled.clear();
   S.running = false; delete layer.dataset.adBusy; }
@@ -417,7 +421,7 @@ async function result() {
   // (item A3: the strip's two lines are shown in the strip only; the band keeps one sentence and never grows)
   S.once = []; florence([extra]); drawLook(new Set(none)); await pwait(1.2);
   // the mark comes last, for safety only
-  strip.innerHTML = stripHTML(f, true); speakable(strip); sfx(f.mark === 'g' ? 'ding' : 'note'); imani.pose('stand');
+  strip.innerHTML = stripHTML(f, true); speakable(strip); sfx(f.mark === 'g' ? 'ding' : 'note'); if (f.mark === 'g') { music({ mood: 'bright' }); after(6, () => music({ mood: null })); } imani.pose('stand');
   addChip(); writeRecord();
   if (safe === 6 && S.movedAfterDrill) found(DISCOVERIES, 'abort.safest', { at: centreOf(board) });
   S.phase = 'result'; setStep('result-done');

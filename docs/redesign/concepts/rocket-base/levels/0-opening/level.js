@@ -8,7 +8,12 @@
 // "Replay Mission"); ?next=<words> names the last button inside the joined game; ?record=none never writes to the device.
 import { says, setTray, btn, setPlace } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, QS, cam, view, plate, drawSky, tw, wait, SPEED } from '../../../level-kit/stage.js';
-import { beep, jingle } from '../../../level-kit/sound.js';
+import { beep } from '../../../level-kit/sound.js';
+import { setSpeed, reduced, unitFor } from '../../../engage/base.js';
+import { hold as holdDown } from '../../../engage/hand.js';
+import { chord } from '../../../engage/sound.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { breath } from '../../../engage/breath.js';
 import { pages, hold, point } from '../../../instruct/instruct.js';
 import { glass } from '../../../discovery/discovery.js';
 import { showTitle } from '../../../pressable/pressable.js';
@@ -155,7 +160,20 @@ function skipRide() { if (ST.phase !== 'ride') return; C.moveOn++; ST.skipped = 
 // =====================================================================================================================================================
 let L = null, CAM0 = null;
 const bub = el('div', 'rb-bubble'); bub.hidden = true; let bubWho = null;
-const plungerZone = zone('the plunger', () => pressPlunger());
+// (engagement round, item RB-1) the plunger is pushed down and held: it sinks as the hold fills over one second, and the foam rocket trembles on its stand. A plain
+// click does the same in 0.6 seconds. At the bottom the launch is the one that it always was. The held half second of silence falls at the end of the push
+setSpeed(SPEED);
+const plungerZone = zone('the plunger', () => PL.h.auto());
+const canPress = () => !!L && !ST.busy && !L.flying && !plungerZone.hidden && ['ordinary', 'armed', 'more'].includes(ST.phase);
+const PL = { h: null, hushed: false, k: 0 };
+function sink(k) { if (!L) return; PL.k = k; L.foam.plunger.scale.y = 1 - 0.45 * k; if (L.flying) return; if (k > 0 && ST.phase === 'more' && L.lie) L.resetModel();
+  L.foam.model.rotation.z = k > 0 && !reduced() ? Math.sin(performance.now() * 0.06) * 0.05 * k : 0; }
+function armPlunger() { PL.hushed = false; PL.h = holdDown({ view, sec: 1, hit: (e) => canPress() && plungerZone.contains(e.target), next: () => canPress() && plungerZone.classList.contains('next'), onHint: (k) => { if (L) L.foam.plunger.scale.y = 1 - 0.45 * k; },
+  onProgress: (k) => { sink(k); if (k > 0.6 && !PL.hushed) { PL.hushed = true; breath({ sec: 0.4 }); } }, onRelease: (k) => { PL.hushed = false; L.foam.model.rotation.z = 0; PL.k = k; },
+  onFull: () => { if (L) L.foam.model.rotation.z = 0; armPlunger(); if (canPress()) pressPlunger(); else sink(0); } }); }
+armPlunger();
+let bursts = null;
+function dustRing() { bursts = bursts || makeBursts(THREE, L.s.scene); const f = L.foam.root.position, at2 = new THREE.Vector3(f.x, f.y + 0.06, f.z), u = unitFor(cam, at2, view, { person: 2 }); bursts.ring('dust', at2, { radius: 2.6, sec: 0.7, unit: u }); }
 // the three things stand close together, so their click boxes overlap: a click goes to the open thing whose middle is nearest to the pointer
 const thingPx = (k) => { if (!L) return null; const v = L.things[k].g.getWorldPosition(new THREE.Vector3()); v.y += 0.4; const [x, y] = scr(v); return { x, y }; };
 const nearestThing = (e, k) => { if (!e || (!e.clientX && !e.clientY)) return k; const vr = view.getBoundingClientRect(), px = e.clientX - vr.left, py = e.clientY - vr.top; let best = k, bd = 1e9;
@@ -187,7 +205,7 @@ function layout() { if (!L) return; placeBubble(); cover(plungerZone, L.foam.plu
   Object.assign(patchRow.style, { right: '14px', left: 'auto', bottom: '228px', gap: '8px', width: '210px', flexWrap: 'wrap', justifyContent: 'flex-end' }); }
 
 function ensureLawn() { if (ST.lawnBuilt) return; ST.lawnBuilt = true;
-  L = buildLawn(); CAM0 = { eye: L.CAM.eye.slice(), at: L.CAM.at.slice() }; L.tickers.push(() => layout());
+  L = buildLawn(); CAM0 = { eye: L.CAM.eye.slice(), at: L.CAM.at.slice() }; L.tickers.push((_, dt) => { layout(); if (bursts) bursts.tick(dt); });
   // the toys: the model, the three things and the people answer the mouse (alive.js); the band's yellow things are the only presses
 }
 function toLawn() { ensureLawn(); setScene(L.s); cam.near = 0.1; cam.far = 900; start(); }
@@ -264,7 +282,7 @@ async function calmLaunch(o = {}) { ST.phase = 'flying'; busyFrom(); firstActed(
   readyAgain(); ST.phase = 'passed'; setStep('passed'); bubble('tick', W.tick2); if (!o.fast || at !== 'asked') await H([W.W2]);
   ST.phase = 'asked'; setStep('asked'); L.imani.face(L.imani.root.rotation.y - 0.9); L.imani.look(L.zara.head.getWorldPosition(new THREE.Vector3()).toArray()); bubble('imani', W.imani2); await H([W.W3]);
   L.imani.face(L.imani.root.rotation.y + 0.9); L.imani.look(L.CAM.eye); toUnusual(); }
-function pressDown() { const p = L.foam.plunger; p.scale.y = 0.55; setTimeout(() => { p.scale.y = 1; }, 220 / SPEED); }
+function pressDown() { const p = L.foam.plunger; p.scale.y = 0.55; dustRing(); setTimeout(() => { p.scale.y = 1; }, 220 / SPEED); }
 
 // ---- step 9: the answer to Imani's question; the cloth comes off the three things --------------------------------------------------------------------------
 async function toUnusual(o = {}) { ST.phase = 'unusual-set'; setStep('unusual'); busyFrom(); bubble('zara', W.zara); L.zara.nod(0.8);
@@ -326,7 +344,7 @@ async function theEnd(o = {}) { ST.phase = 'end'; setStep('end'); busyFrom(); fo
   L.imani.face(toRocket + 2.4); L.imani.look(L.CAM.eye);
   saveRecord(); sayNow([W.end]); tell('end'); readyAgain();
   const last = btn(NEXT || W.playAgain, 'sun', () => { C.moveOn++; ST.phase = 'left'; tell('next'); try { if (!(FRAMED && NEXT)) location.href = location.pathname; } catch (e) { location.href = location.pathname; } });
-  last.dataset.rb = 'last'; setTray([sp(), last]); setNext(last); if (!o.fast) { sfx('tune'); try { jingle(); } catch (e) { /* sound is a nicety */ } } }
+  last.dataset.rb = 'last'; setTray([sp(), last]); setNext(last); if (!o.fast) { sfx('tune'); chord({ size: 'm' }); } /* (engagement round) the recorded tune is kept for the reward at the end of the game */ }
 
 // =====================================================================================================================================================
 // STARTING THE LEVEL, OR OPENING IT AT ONE STEP (?at=)

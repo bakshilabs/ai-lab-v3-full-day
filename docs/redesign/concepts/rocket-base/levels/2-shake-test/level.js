@@ -13,7 +13,12 @@ import { DISCOVERIES } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
 import { shake as runModel, launchShake, weight, MEASURE, MAX_BRACES, BRACES } from '../../base/shake-model.js';
 import { view, QS, SPEED, tw, ease, sfx as sfx0, PARTS, AT, B, K, SH, DUST, layer, el, scr, track, tickers, go, AT_PART, AT_PRIYA, AT_TICK, AT_ZARA, AT_ROCKET, AT_TABLE_FRONT,
-  priya, zara, tick, liftTo, liftDown, torchOn, gaugeOn, priyaPoint, showState, brace as braceIn3D, resetParts, dropBolts, boosterLeaves, boosterBack, hallQuiet } from './scene.js';
+  priya, zara, tick, liftTo, liftDown, torchOn, gaugeOn, priyaPoint, showState, brace as braceIn3D, resetParts, dropBolts, boosterLeaves, boosterBack, hallQuiet, washerSpin, washerAway } from './scene.js';
+import { setSpeed, reduced } from '../../../engage/base.js';
+import { sfx as made } from '../../../engage/sound.js';
+import { breath, jolt, music, after } from '../../../engage/breath.js';
+import { cam } from '../../../level-kit/stage.js';
+setSpeed(SPEED);
 import { waySVG, lineSVG, GAUGE_SVG, BRACE_SVG, closeSVG, weighSVG, needleAngle, WARN_SVG, miniSVG, BADGE_SVG } from './draw.js';
 
 // ---- the words (BRIEF.md and WORDS-WRITTEN.md) ------------------------------------------------------------------------------------------------
@@ -71,7 +76,7 @@ const sleep = (sec) => wait(sec);
 const call = (o, f, ...a) => { try { if (o && typeof o[f] === 'function') return o[f](...a); } catch (e) { /* the base may not have this movement */ } return undefined; };
 const H = (words, next = WD.next) => hold([].concat(words), { say: says, tray: setTray, button: btn, next });
 const pagePt = (p) => { const q = Array.isArray(p) ? p : scr(p); if (!q) return null; const r = view.getBoundingClientRect(); return { x: r.left + q[0], y: r.top + q[1] }; };
-const base = window.base = { step: '', counts: null, record: () => recordValue(), targets: () => targets(), state: () => ({ phase: S.phase, own: S.own.length, braces: [...S.braces], held: !!S.held, board: boardEl.textContent }) };
+const base = window.base = { step: '', counts: null, record: () => recordValue(), targets: () => targets(), shaking: () => SH.on, state: () => ({ phase: S.phase, own: S.own.length, braces: [...S.braces], held: !!S.held, board: boardEl.textContent }) };
 const setStep = (n) => { base.step = n; document.body.dataset.stStep = n; };
 
 // ---- the counts (BRIEF.md, "The counts expected") ---------------------------------------------------------------------------------------------
@@ -322,19 +327,26 @@ tickers.push(() => { shakeB.disabled = S.busy || S.held || !(S.phase === 'explor
 async function putBack() { const loose = PARTS.filter((p) => K.parts[p].state === 'loose'); closeOff(); bubbleOff(); for (const p of PARTS) rings[p].classList.remove('again');
   if (loose.length) { await liftTo(loose[0], 0.5); priyaPoint(loose[0]); sfx('squeak'); await sleep(0.5); }
   resetParts(); priyaPoint(null); }
+// (engagement round, item RB-4) the rings for looking are away while the table shakes; the shake grows in three steps, with a jolt of 1, 2 and 3 pixels at the strongest
+// setting only; and after the last beat there is a breath of one second in which one washer spins and settles. The music is at 20 per cent while the table runs.
+// What breaks and what holds is decided by the shake model, as before
+const STEPS = [[0, 0.5], [1 / 3, 0.75], [2 / 3, 1]], JOLTS = [0.06, 0.47, 0.88];
 async function runShake(strength, way, o = {}) {
+  const ringed = ringsOn; showRings(false); washerAway(); await breath({ sec: 0.4 });
   const sec = (o.sec || 5) / (S.twice && !o.first ? 2 : 1);
   const res = o.launch ? launchShake(S.braces) : runModel(strength, way, S.braces);
-  Object.assign(SH, { strength, way, t: 0, rate: S.twice && !o.first ? 2 : 1, tremble: o.launch ? 1 : 0 }); SH.on = true;
+  Object.assign(SH, { strength, way, t: 0, rate: S.twice && !o.first ? 2 : 1, tremble: o.launch ? 1 : 0 }); SH.on = true; SH.step = SH.grown = STEPS[0][1]; music({ mood: 'alone', much: 0.8, sec: 0.4 });
   if (strength >= 2) DUST.k = strength === 3 ? 2.2 : o.launch ? 2.6 : 0.9;
   if (strength >= 2) zara.pose('mug');
   // what comes loose does so in view, one part after another; the long launch's fuel pipe bracket gives way at the end
-  const order = res.loose.slice().sort(() => Math.random() - 0.5); const timers = [];
+  const order = res.loose.slice().sort(() => Math.random() - 0.5); const timers = []; const at = (q, f) => timers.push(setTimeout(f, q * sec * 1000 / SPEED));
+  for (const [q, k] of STEPS) at(q, () => { SH.step = k; }); if (strength === 3) JOLTS.forEach((q, i) => at(q, () => { jolt(cam, { strength: i + 1 }); }));
   order.forEach((p, i) => { const late = o.launch && p === 'pipeBracket' && !runModel(2, 'B', S.braces).loose.includes(p); const at = late ? 0.82 : 0.28 + (0.45 * (i + 0.5)) / Math.max(1, order.length);
     timers.push(setTimeout(() => { if (p === 'pipeBracket' && late) showState(p, 'moved'); showState(p, 'loose'); if (p === 'boltRing') dropBolts(); sfx('thunk'); priyaPoint(p); }, at * sec * 1000 / SPEED)); });
   await sleep(sec); SH.on = false; DUST.k = 0; timers.forEach(clearTimeout);
   for (const p of PARTS) showState(p, res.states[p]); if (res.states.boltRing === 'loose' && !order.includes('boltRing')) dropBolts();
-  await sleep(0.7); priyaPoint(null);
+  const rest = breath({ sec: 1, sound: false, music: false }); await sleep(0.1); await new Promise((done) => washerSpin(() => { made('clink'); done(); }, reduced())); await rest;
+  music({ mood: null, sec: 0.8 }); SH.step = 1; priyaPoint(null); if (ringed) showRings(true);
   return res; }
 
 // ---- the steps -----------------------------------------------------------------------------------------------------------------------------------
@@ -401,7 +413,7 @@ async function result(r) {
   const extra = r.loose.includes('boltRing') && !S.bothTried ? [WD.boltOnly] : [];
   S.onceLine = ''; florence([words, ...extra]); setStep('result');
   await sleep(0.9);
-  const mark = markOf(r.held); board(words, mark, mini); sfx(mark === 'g' ? 'ding' : 'note');
+  const mark = markOf(r.held); board(words, mark, mini); sfx(mark === 'g' ? 'ding' : 'note'); if (mark === 'g') { music({ mood: 'bright' }); after(6, () => music({ mood: null })); }
   const res = { held: r.held, loose: [...r.loose] }; if (!S.first) S.first = res; S.lastRes = res; addTry(S.launches.length - 1, words, mark);
   improveAfter(r, true); writeRecord();
   S.busy = false; changeB.hidden = false; shakeB.hidden = true; launchB.hidden = true; takeAll.hidden = true; dialsEnable(false);

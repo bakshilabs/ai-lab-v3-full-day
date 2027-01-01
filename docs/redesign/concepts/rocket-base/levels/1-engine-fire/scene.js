@@ -67,6 +67,16 @@ export const heatCanvas = () => heatT.image;
 // a warm light from the slot, which the flame lights: it lights the steam, the frame and Gus's face
 const flameLight = new THREE.PointLight('#ffd2a0', 0, 7, 1.8); flameLight.position.copy(W(1.2, 1.9, -3.2)); s.scene.add(flameLight);
 
+// (engagement round, item RB-5) a small shelf on the bunker's left wall with three mugs on it, which move a little when the lever goes up. The room had no
+// shelf and no mugs, so they were added here, in this level's own picture (game/QUESTIONS.md)
+export const mugs = []; { const [sx, sy, sz] = TUNE('shelf', [-3.86, 2.2, -2.95]), sh = new THREE.Group(); sh.position.set(sx, sy, sz); g.add(sh);
+  const put = (x, y, z, w, h, d, m2, into = sh) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m2); o.position.set(x, y + h / 2, z); o.castShadow = o.receiveShadow = true; into.add(o); return o; };
+  put(0, -0.05, 0, 0.3, 0.05, 1.15, mat('#8a6238', { rough: 0.8 })); for (const z of [-0.4, 0.4]) put(-0.06, -0.2, z, 0.16, 0.15, 0.05, mat('#5a606c', { rough: 0.45, metal: 0.55 }));
+  ['#f4f4f0', '#1f9a96', '#e2572c'].forEach((c, i) => { const q = new THREE.Group(); q.position.set(0.02, 0, -0.36 + i * 0.36); sh.add(q); put(0, 0, 0, 0.17, 0.2, 0.17, mat(c, { rough: 0.5 }), q); put(0, 0.05, 0.11, 0.04, 0.1, 0.06, mat(c, { rough: 0.5 }), q); mugs.push({ q, x: 0.02, z: q.position.z, t: 9 }); }); }
+// at each step of the lever the mugs hop and slide by about two pixels, one after another, and come back
+export function rattleMugs() { mugs.forEach((m2, i) => { m2.t = -0.07 * i; }); }
+function mugTick(dt) { for (const m2 of mugs) { if (m2.t > 0.6) continue; m2.t += dt * SPEED; const t = Math.max(0, m2.t), k = Math.max(0, 1 - t / 0.6), a = 0.017 * k; m2.q.position.y = Math.abs(Math.sin(t * 34)) * a; m2.q.position.z = m2.z + Math.sin(t * 27) * a; m2.q.rotation.z = Math.sin(t * 31) * 0.05 * k; } }
+
 // ---- the people -------------------------------------------------------------------------------------------------------------------------------
 export const gus = R.people.gus, imani = R.people.imani, tick = B.tick_;
 export const GUS_HOME = new THREE.Vector3(...TUNE('gus', [2.45, 0, -0.62]));
@@ -142,6 +152,7 @@ s.tick = (t, dt) => {
   setGauges(d);
   if (!ENG.paused) { const sec = Math.floor(ENG.model.t + 1e-6); burnClock.set(['Full power:', `${sec} of 30 seconds`]); }
   buoyT -= d; if (buoyT < 0) { buoyT = 19 + Math.random() * 8; sfx('buoy'); }
+  mugTick(d);
   for (const f of tickers) f(t, d);
   for (const tr of tracked) place(tr);
   if (++frames === 30) window.ready = true;

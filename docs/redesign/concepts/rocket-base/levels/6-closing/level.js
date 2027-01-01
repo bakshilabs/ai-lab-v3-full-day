@@ -14,7 +14,8 @@ import { glass } from '../../../discovery/discovery.js';
 import { use, board, question } from '../../../debrief/debrief.js';
 import { showTitle } from '../../../pressable/pressable.js';
 import { speakable } from '../../../explorer/speak.js';
-import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { beep, chime } from '../../../level-kit/sound.js';
+import { chord } from '../../../engage/sound.js';   // (engagement round) the recorded tune is kept for the reward
 import { DISCOVERIES } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
 import { worldState } from '../../../world/state.js';
@@ -450,7 +451,7 @@ async function up() {
   space.classList.add('mars-on'); says([WD.upMars]); S.marsSaid = true; await sleep(0.8); if (my !== S.gen) return;
   endStep();
 }
-function endStep() { setStep('end'); space.classList.add('on', 'mars-on'); says(S.marsSaid ? [WD.upMars, WD.last] : [WD.last]); space.querySelector('.cl-ch3').hidden = false; jingle();
+function endStep() { setStep('end'); space.classList.add('on', 'mars-on'); says(S.marsSaid ? [WD.upMars, WD.last] : [WD.last]); space.querySelector('.cl-ch3').hidden = false; chord({ size: 'l' });
   tell('end');
   const f = mk(NEXT_WORDS || WD.finish, () => {
     if (FRAMED) { try { parent.postMessage({ rocketBase: 'next', part: PART_ID, to: '../../world/index.html?from=rock' }, '*'); } catch (e) { /* alone */ } return; }

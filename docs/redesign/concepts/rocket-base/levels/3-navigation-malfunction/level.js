@@ -12,8 +12,14 @@ import { speakable } from '../../../explorer/speak.js';
 import { DISCOVERIES } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
 import { fly, FREEZE, CULPRIT, FUEL_USUAL, SOURCES } from '../../base/compass-model.js';
-import { view, QS, SPEED, tw, ease, sfx as sfx0, AT, B, F, zara, tomas, compass, layer, el, scr, track, tickers, go, at3, DS, dsk, PAUSE, hum, probe, plainStations, sideStations } from './scene.js';
+import { view, QS, SPEED, tw, ease, sfx as sfx0, AT, B, F, zara, tomas, compass, layer, el, scr, track, tickers, go, at3, DS, dsk, PAUSE, hum, probe, plainStations, sideStations, s as scene0 } from './scene.js';
 import { instrumentSVG, screenSVG, fuelSVG, troublePic, toggleSVG, windCard, routeCard, TAPE_CROSS, TAPE_STRIP, TAPE_ROLL, BADGE_SVG, mark, DOT_COL } from './draw.js';
+import { setSpeed, unitFor } from '../../../engage/base.js';
+import { scale } from '../../../engage/sound.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { breath, music, after } from '../../../engage/breath.js';
+import { THREE, cam } from '../../../level-kit/stage.js';
+setSpeed(SPEED);
 
 // ---- the words (BRIEF.md and WORDS-WRITTEN.md) ------------------------------------------------------------------------------------------------
 const WD = {
@@ -178,10 +184,17 @@ tickers.push(() => { const tray = document.getElementById('tray'), want = S.flyi
 // rocket's sideways place, the fuel and Compass's arrow taken from the model. It can be paused, and nothing moves while it is.
 function lerpRing(res, p) { const rs = res.rings, i = Math.floor(p), f = p - i; const a = i <= 0 ? { pos: 0, fuel: 100 } : rs[Math.min(rs.length, i) - 1], b = rs[Math.min(rs.length, i + 1) - 1] || a;
   const pa = a.pos ?? 0, pb = b.pos ?? pa; return { pos: pa + (pb - pa) * f, fuel: a.fuel + (b.fuel - a.fuel) * f }; }
+// (engagement round, item RB-6) each ring that the rocket passes through plays the next note of one scale and sends a small burst of sparks up past the left and
+// the right edge of the window, far from the compass and clear of the two faces. They are less than half the size
+// that unitFor() gives, because the two heads stand so near the camera that full-sized sparks looked like scraps of paper. A whole flight through every ring ends with a medium chord; a flight that misses a ring, or that stops
+// before the last one, simply does not finish the row
+const bursts = makeBursts(THREE, scene0.scene), EDGES = [430, 838]; tickers.push((_, dt) => { if (!PAUSE.on) bursts.tick(dt); });
+const beyond = (x, y) => { const v = view, [px, py] = DS(x, y), p = new THREE.Vector3(px / v.clientWidth * 2 - 1, 1 - py / v.clientHeight * 2, 0.5).unproject(cam); return cam.position.clone().addScaledVector(p.sub(cam.position).normalize(), 3.2); };
+function gateSparks() { const c = beyond(640, 180); for (const x of EDGES) { const p = beyond(x, 200), d = p.clone().sub(c); bursts.burst('sparks', p, { size: 's', dir: [d.x * 0.35, 0.8 * Math.abs(d.x), d.z * 0.35], unit: unitFor(cam, p, view, { person: 2 }) * 0.45 }); } }
 async function flight(res, { from = 0, to = 12, secs = null, crab = false, storm = false, side = false, zaraFlies = false } = {}) {
   S.flying = true; layer.dataset.nmBusy = ''; updateNext();
   const st = side ? sideStations() : plainStations(); F.stations = st; F.side = side; const total = st.length, dur = (secs ?? (10 / (S.twice ? 2 : 1))) * (to - from) / 12;
-  let p = from, lastRing = Math.floor(from), t = 0; F.prog = from;
+  let p = from, lastRing = Math.floor(from), t = 0, through = 0; F.prog = from; const row = scale({ steps: total }); await breath({ sec: 0.4 });
   await new Promise((resolve) => {
     const fn = (tt, dt) => { if (PAUSE.on) return; t += dt * SPEED; p = Math.min(to, from + (to - from) * t / Math.max(0.01, dur)); F.prog = p; F.earth = p / 12;
       // the rocket's place: from the model, or Zara's own hand, a little uneven, back to the middle
@@ -189,10 +202,10 @@ async function flight(res, { from = 0, to = 12, secs = null, crab = false, storm
       else F.x = m.pos; F.wobble = crab && p >= 3 ? Math.sin(p * 3.4) * 0.14 : 0; S.fuel = m.fuel; if (Math.round(S.fuel) !== S.lastFuel) { S.lastFuel = Math.round(S.fuel); drawFuel(); }
       compass.point(crab && p >= 3 ? 0.42 + Math.sin(p * 3.4) * 0.12 : 0);
       if (storm) { F.storm = Math.max(0, Math.min(1, (p - 2.7) / 0.6)); if (p >= 3 && !S.notice) { S.notice = true; drawCards(); sfx('note'); } }
-      const ring = Math.floor(p + 1e-6); if (ring > lastRing) { lastRing = ring; sfx(Math.abs(F.x) < 0.15 ? 'pass' : 'passLow'); }
+      const ring = Math.floor(p + 1e-6); if (ring > lastRing) { lastRing = ring; if (Math.abs(F.x) < 0.15) { through++; row.next(); gateSparks(); } else sfx('passLow'); }
       if (p >= to) { tickers.splice(tickers.indexOf(fn), 1); resolve(); } };
     tickers.push(fn); });
-  S.flying = false; delete layer.dataset.nmBusy; updateNext(); void total; }
+  S.flying = false; delete layer.dataset.nmBusy; updateNext(); const whole = through === total; row.finish(whole); return whole; }
 
 // ---- looking at the panel during a freeze --------------------------------------------------------------------------------------------------------
 const LOOK_ORDER = ['star', 'gyro', 'radar', 'fuel', 'windMap', 'routePlan'];
@@ -298,8 +311,8 @@ const pressFly = (label) => new Promise((res) => { flyB.textContent = label; fly
 async function ordinary() {
   S.phase = 'ordinary'; setStep('ordinary'); drawSwitches(); sfx('radio'); sign(WD.tickOrdinary, WD.who.tick); florence([WD.pressFly]); updateNext();
   await pressFly(WD.fly);
-  setStep('ordinary-flight'); sign(WD.onCourse); S.fuel = 100; const res = fly({}); await flight(res, { to: 12, secs: 10 });
-  sfx('ding'); sfx('radio'); sign(WD.tickPassed, WD.who.tick); bubble('tomas', WD.tomasTidy); tomas.lean(0.4); setTimeout(() => tomas.lean(0), 1600); setStep('passed'); }
+  setStep('ordinary-flight'); sign(WD.onCourse); S.fuel = 100; const res = fly({}); if (!await flight(res, { to: 12, secs: 10 })) sfx('ding');
+  sfx('radio'); sign(WD.tickPassed, WD.who.tick); bubble('tomas', WD.tomasTidy); tomas.lean(0.4); setTimeout(() => tomas.lean(0), 1600); setStep('passed'); }
 
 // one trouble: the child flips a switch and presses Fly
 async function chooseTrouble() {
@@ -323,8 +336,8 @@ async function flyAgain() {
   S.fuel = 100; S.notice = false; S.windToday = tr !== 'wind' || S.taped.includes('windMap'); drawCards();
   if (res.finished) {
     const side = tr === 'route' && S.taped.includes('routePlan'); if (side) S.notice = true;
-    setStep('fixed'); await flight(res, { to: side ? 14 : 12, secs: 5 * (side ? 14 : 12) / 12, crab: false, storm: tr === 'route', side });
-    S.res = res; sfx('ding'); call(zara, 'nod'); setTimeout(() => call(zara, 'nod'), 420); sfx('tap');
+    setStep('fixed'); const whole = await flight(res, { to: side ? 14 : 12, secs: 5 * (side ? 14 : 12) / 12, crab: false, storm: tr === 'route', side });
+    S.res = res; if (!whole) sfx('ding'); call(zara, 'nod'); setTimeout(() => call(zara, 'nod'), 420); sfx('tap');
     const thing = S.taped[0]; found(DISCOVERIES, 'nav.diagnose', { at: centreOf(THINGS[thing]) });
     return 'solved'; }
   // not the cause: the same thing goes wrong again and the simulation freezes at the same place (Tomas's test: where the rocket leaves its path)
@@ -390,7 +403,7 @@ async function result() {
   const st = { solved: S.solved.map((x) => ({ ...x })), handedOver: !!S.double.handedOver, mark: S.double.handedOver ? 'g' : 'f' };
   bigStrip.innerHTML = stripHTML(st, false); bigStrip.hidden = false; bigStrip.classList.add('printing'); sfx('print'); await sleep(1.4);
   S.once = ''; florence([WD.lastLine]); await sleep(1.0);
-  bigStrip.innerHTML = stripHTML(st, true); sfx(st.mark === 'g' ? 'ding' : 'note');
+  bigStrip.innerHTML = stripHTML(st, true); sfx(st.mark === 'g' ? 'ding' : 'note'); if (st.mark === 'g') { music({ mood: 'bright' }); after(6, () => music({ mood: null })); }
   S.strips.push(st); if (!S.first) S.first = S.solved.length ? { trouble: S.solved[0].trouble, tries: S.solved[0].tries } : null; writeRecord();
   await sleep(1.4); bigStrip.hidden = true; bigStrip.classList.remove('printing'); addPin(S.strips.length - 1); tomas.pose('hold'); setTimeout(() => tomas.pose('hold'), 900); sfx('tap');
   S.busy = false; S.phase = 'result'; setStep('result');

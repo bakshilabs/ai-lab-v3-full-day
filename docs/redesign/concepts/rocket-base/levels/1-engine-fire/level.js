@@ -12,7 +12,12 @@ import { DISCOVERIES } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
 import { THREE, view, QS, SPEED, tw, ease, sfx as sfx0, PLUGS, USUAL, AT, R, ENG, newBurn, hum, readings, tickers, go, gaugeNames, layer, scr, track, untrack, el,
   AT_GAUGE, AT_HEAT, AT_JUNCTION, AT_GUS_HEAD, AT_GUS_BODY, AT_TICK, AT_IMANI, AT_ENGINE, AT_CLOCK, stepForward, gusOut, gusSwap, setDamage, cutPuff,
-  makeLever, leverFoot, gus, tick, beaconL, warn, gullsLift, gullsShuffle, heatCanvas } from './scene.js';
+  makeLever, leverFoot, gus, tick, beaconL, warn, gullsLift, gullsShuffle, heatCanvas, rattleMugs } from './scene.js';
+import { setSpeed, reduced } from '../../../engage/base.js';
+import { hum as rising, sfx as made } from '../../../engage/sound.js';
+import { breath, jolt, music, after } from '../../../engage/breath.js';
+import { cam } from '../../../level-kit/stage.js';
+setSpeed(SPEED);
 
 // ---- the words (BRIEF.md and WORDS-WRITTEN.md) ------------------------------------------------------------------------------------------------
 const WD = {
@@ -116,14 +121,24 @@ const writeRecord = () => { if (AT || QS.get('record') === 'none') return; try {
 gaugeNames(WD.names);
 const onMoves = new Set();
 let igniteT = 0, gullsGone = false;
+// (engagement round, item RB-5) full power is felt in the room, in the first burn only: a low tone rises with the lever, the mugs on the shelf move at each step,
+// and one jolt of two pixels plays as the engine reaches full power. It is over in a quarter of a second, long before a gauge has to be read
+const STEP_K = { stop: 0, low: 0.4, full: 1 }; let tone = null, joltDue = false, humming = false;
+const firstBurn = () => F.a && !F.b && !F.again && F.a.response === null && !ENG.warnOn;
+const toneOff = () => { if (tone) tone.stop(); tone = null; };
+function felt(n, was) { if (!firstBurn()) { toneOff(); return; } if (!reduced()) rattleMugs(); made('clink', { gain: 0.35 });
+  if (STEP_K[n] > STEP_K[was]) { if (!tone) tone = rising({ from: 90, to: 190 }); tone.set(STEP_K[n]); if (n === 'full') joltDue = true; after(1.1, () => { if (ENG.lever === n) toneOff(); }); } else toneOff(); }
+// the engine is what is heard: any music falls to 20 per cent while it burns
+const quietMusic = (on) => { if (on === humming) return; humming = on; music(on ? { mood: 'alone', much: 0.8, sec: 0.4 } : { mood: null, sec: 0.8 }); };
 const lever = makeLever(WD.lever, (n) => {
   if (ENG.paused) setPaused(false);
   const was = ENG.lever;
   if (n !== 'stop' && was === 'stop' && !ENG.model.done) {
     // half a second of silence before each ignition, then the engine lights
-    ENG.lever = n; ENG.hold = true; hum('sea', 0.0001, 0.12); clearTimeout(igniteT);
+    ENG.lever = n; ENG.hold = true; hum('sea', 0.0001, 0.12); clearTimeout(igniteT); breath({ sec: 0.5, sound: !firstBurn() });
     igniteT = setTimeout(() => { ENG.hold = false; sfx('rumble'); hum('sea', 0.12, 1.6); if (ENG.lever === 'full' && !gullsGone) { gullsGone = true; gullsLift(); } else if (!gullsGone) gullsShuffle(); }, 500 / SPEED);
   } else { if (n === 'stop') { clearTimeout(igniteT); ENG.hold = false; } ENG.lever = n; if (n === 'full' && !gullsGone && !ENG.hold) { gullsGone = true; gullsLift(); } }
+  felt(n, was);
   for (const f of [...onMoves]) f(n);
 });
 track(lever.el, leverFoot);
@@ -151,6 +166,8 @@ tickers.push((t, d) => {
   for (const k of PLUGS) { warn[k].show(out.includes(k)); warn[k].tick(t); }
   beaconL.on(out.length > 0 && !ENG.paused); call(beaconL, 'tick', t, d);
   const k = ENG.paused || !L ? 'off' : ENG.lever;
+  if (joltDue && L && ENG.lever === 'full') { joltDue = false; if (firstBurn()) jolt(cam, { strength: 2 }); }
+  if (k === 'off') toneOff(); quietMusic(k !== 'off');
   if (k !== lastHum) { lastHum = k; hum('engine', k === 'full' ? 0.5 : k === 'low' ? 0.1 : 0.0001, k === 'off' ? 0.35 : 1); hum('hum', k === 'full' ? 0.1 : 0.0001, 1); }
 });
 
@@ -390,11 +407,11 @@ async function cleanBurn(words, gusBubbleStays) {
 }
 async function resultB() {
   setStep('result'); lever.enable(false); handleNext(false); cardOff(); stopEngine(); bubbleOff(); gus.pose('hold');
-  const b = F.b, fixed = b.action === 'fix' && !b.damage, text = fixed ? WD.stripBFix(b._n ?? 16) : WD.stripBCut, mark = fixed ? 'g' : 'f';
+  const b = F.b, fixed = b.action === 'fix' && !b.damage, best = fixed && aLooked(), text = fixed ? WD.stripBFix(b._n ?? 16) : WD.stripBCut, mark = fixed ? 'g' : 'f';
   sfx('note'); const e = big(text);
   await sleep(1.4);
   if (b.response === 'low' && b.action === 'fix' && b.looked.length >= 2) found(DISCOVERIES, 'engine.safe');
-  setTimeout(() => { if (e.isConnected) { markOn(e, mark); sfx(mark === 'g' ? 'ding' : 'note'); } }, 900 / SPEED);
+  setTimeout(() => { if (e.isConnected) { markOn(e, mark); sfx(mark === 'g' ? 'ding' : 'note'); if (best) { music({ mood: 'bright' }); after(6, () => music({ mood: null })); } } }, 900 / SPEED);
   holding = true; await H(fixed ? WD.W12 : WD.W13); holding = false;
   bigOff(); const sb = pinStrip(F.tries, 'b', text, mark); gus.pose('stand');
   // the teal dashed ring that means "this deserves another look", and nothing says what was wrong

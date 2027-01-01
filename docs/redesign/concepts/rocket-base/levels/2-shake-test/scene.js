@@ -101,11 +101,11 @@ const far = [R.people.painterA, R.people.painterB].filter(Boolean); const farHom
 
 // ---- the shake: the table moves as set, a little at strength 1, strongly at 2, wildly at 3 ---------------------------------------------------------------
 // up and down bounces; side to side rocks across the picture; both together rolls in a figure of eight
-export const SH = { on: false, strength: 1, way: 'U', t: 0, k: 0, rate: 1, tremble: 0 };
+export const SH = { on: false, strength: 1, way: 'U', t: 0, k: 0, rate: 1, tremble: 0, step: 1, grown: 1 };   // step: the share of the strength, which grows in three steps (engagement round, item RB-4)
 const AMP = { 1: 0.06, 2: 0.2, 3: 0.38 }, TILT = { 1: 0.005, 2: 0.016, 3: 0.032 };
 const tilt = new THREE.Quaternion(), axis = FW.clone(), springs = R.springs || [];
 function moveTable(dt) { SH.k += ((SH.on ? 1 : 0) - SH.k) * Math.min(1, dt * (SH.on ? 3 : 2.4));
-  const k = SH.k, A = AMP[SH.strength] * k, G = TILT[SH.strength] * k, w = Math.PI * 2 * (SH.strength === 3 ? 3.3 : SH.strength === 2 ? 2.6 : 2.0) * (SH.rate || 1); SH.t += dt;
+  SH.grown += (SH.step - SH.grown) * Math.min(1, dt * 5); const k = SH.k * SH.grown, A = AMP[SH.strength] * k, G = TILT[SH.strength] * k, w = Math.PI * 2 * (SH.strength === 3 ? 3.3 : SH.strength === 2 ? 2.6 : 2.0) * (SH.rate || 1); SH.t += dt;
   let x = 0, y = 0, a = 0; const q = SH.t * w;
   if (SH.way === 'U') { y = Math.sin(q) * A; }
   else if (SH.way === 'S') { x = Math.sin(q * 0.7) * A * 1.2; a = Math.sin(q * 0.7) * G; }
@@ -122,6 +122,13 @@ export function dropBolts() { const p = K.parts.boltRing.at(); bolts.forEach((b,
 export function clearBolts() { for (const b of bolts) { b.m.visible = false; b.on = false; } }
 function fall(dt) { for (const b of bolts) { if (!b.on) continue; b.v.y -= 22 * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.x += dt * 9; b.m.rotation.z += dt * 6;
     if (b.m.position.y < 0.1) { b.m.position.y = 0.1; if (b.rings < 2) { sfx('ring'); b.rings++; b.v.y = Math.abs(b.v.y) * 0.3; b.v.x *= 0.5; b.v.z *= 0.5; } else { b.v.set(0, 0, 0); b.on = false; b.m.rotation.set(Math.PI / 2, 0, b.m.rotation.z); } } } }
+// (engagement round, item RB-4) one washer on the lit floor beside the table. After the last beat of a shake it spins on its edge like a coin and settles; done() is called as it lies down
+const washer = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.13, 10, 28), boltM); washer.castShadow = true; washer.visible = false; s.scene.add(washer); const WASH = { t: -1, done: null, p: null };
+const WASHER_AT = TUNE('washer', [0.695, 0.965]);
+export function washerSpin(done, calm = false) { const p = floorAt(cam, WASHER_AT[0], WASHER_AT[1]); if (!p) { done(); return; } WASH.p = p; WASH.t = calm ? 9 : 0; WASH.done = done; washer.visible = true; }
+export function washerAway() { washer.visible = false; WASH.t = -1; WASH.done = null; }
+function washerTick(dt) { if (WASH.t < 0 || !washer.visible) return; WASH.t += dt * SPEED; const q = Math.min(1, WASH.t / 0.75), up = 1 - q * q; washer.position.set(WASH.p.x, 0.13 + 0.36 * Math.sin(up * Math.PI / 2), WASH.p.z); washer.rotation.set(Math.PI / 2 - up * Math.PI / 2 * 0.95, 0, 0); washer.rotation.order = 'YXZ'; washer.rotation.y = WASH.t < 9 ? q * 15 : 0.4;
+  if (q >= 1 && WASH.done) { const f = WASH.done; WASH.done = null; WASH.t = -2; f(); } }
 // dust that falls from the gantries through the slab of light in a strong shake
 const DN = 520, dustG = new THREE.BufferGeometry(), dustP = new Float32Array(DN * 3), dustV = new Float32Array(DN);
 for (let i = 0; i < DN; i++) { dustP[i * 3] = TC.x - 9 + Math.random() * 16; dustP[i * 3 + 1] = -5; dustP[i * 3 + 2] = TC.z - 12 + Math.random() * 16; dustV[i] = 1.2 + Math.random() * 2.2; }
@@ -152,7 +159,7 @@ export const tickers = [];
 let T0 = 0, frames = 0;
 export const A = alive(B, { camera: cam, canvas: document.getElementById('c'), busy: () => SH.on || !!document.querySelector('[data-st-busy]') });
 s.tick = (t, dt) => {
-  T0 += dt; B.tick(T0, dt); A.tick(dt); moveTable(dt); rattle(T0); fall(dt); dustTick(dt); drum(dt); tremble(T0);
+  T0 += dt; B.tick(T0, dt); A.tick(dt); moveTable(dt); rattle(T0); fall(dt); washerTick(dt); dustTick(dt); drum(dt); tremble(T0);
   far.forEach((p, i) => { const h = farHome[i]; p.root.position.x = h.x + Math.sin(T0 * 0.11 + i * 2) * 2.2; p.face(Math.cos(T0 * 0.11 + i * 2) > 0 ? Math.PI / 2 : -Math.PI / 2); });
   if (R.sparrow) R.sparrow.position.y = 34.9 + Math.abs(Math.sin(T0 * 1.7)) * 0.08 * (SH.on ? 4 : 1);
   stepT -= dt; if (stepT < 0) { stepT = 9 + Math.random() * 9; sfx('steps'); }

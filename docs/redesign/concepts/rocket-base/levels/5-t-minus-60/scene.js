@@ -16,6 +16,7 @@ import { person, NAMED, LAUNCH_SUIT, crowd } from '../../base/folk.js';
 import { compass as makeCompass, beacon as makeBeacon } from '../../base/machines.js';
 import { ROCKET_AT } from '../../base/layout.js';
 import * as REC from '../../base/record.js';
+import { reduced } from '../../../engage/base.js';
 
 export { THREE, view, cam, QS, SPEED, sfx };
 export const AT = QS.get('at') || '';
@@ -84,7 +85,14 @@ export const lawnFolk = (() => { const spots = LAWN_SPOTS.map((o, i) => { const 
   const g = new THREE.Group(); B.g.add(g); const folk = crowd(g, spots); for (const p of folk) p.look([PX, LAWN_LOOK, PZ]); g.visible = false; return { g, folk }; })();
 // (round 3) lawnpose: what each of the five does in the crowd's view: 0 stands, 1 points up at Kestrel, 2 cheers with both arms
 const LAWN_POSE = TUNE('lawnpose', [1, 0, 2, 0, 1]); let lawnPosed = false;
-function lawnTick(t, dt) { if (!lawnFolk.g.visible || !LAWN_POSE.length) return; if (!lawnPosed) { lawnPosed = true; lawnFolk.folk.forEach((p, i) => { if (LAWN_POSE[i] === 1) p.pose('point'); if (LAWN_POSE[i] === 2) p.cheer(30); }); } for (const p of lawnFolk.folk) p.tick(t, dt); }
+function lawnTick(t, dt) { if (!lawnFolk.g.visible || !LAWN_POSE.length) return; if (!lawnPosed) { lawnPosed = true; lawnFolk.folk.forEach((p, i) => { if (LAWN_POSE[i] === 1) p.pose('point'); if (LAWN_POSE[i] === 2) p.cheer(30); }); } for (const p of lawnFolk.folk) p.tick(t, dt); flapTick(t, dt); }
+// (engagement round, item RB-3) the backs of the five people's coats: a flat piece of the same colour that hangs from the shoulders, still until the roar reaches them. gust(k) makes them flap
+const hems = lawnFolk.folk.map((p, i) => { const h = new THREE.Group(); h.position.set(0, 0.56, -0.215); p.torso.add(h); const body = p.torso.children.find((m) => m.isMesh), m = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.82, 0.05), body.material); m.position.y = -0.41; m.castShadow = true; h.add(m); return { h, i, p }; });
+const GUST = { k: 0, want: 0 }; export function gust(k) { GUST.want = k; if (!k) GUST.k = 0; }
+function flapTick(t, dt) { GUST.k += (GUST.want - GUST.k) * Math.min(1, dt * 6); const k = reduced() ? GUST.k * 0.5 : GUST.k; for (const { h, i, p } of hems) { const w = reduced() ? 0 : Math.sin(t * 17 + i * 1.9) * 0.22 + Math.sin(t * 29 + i) * 0.1; h.rotation.x = k * (0.62 + w); if (k > 0.02) p.torso.rotation.x -= k * 0.07; } }
+// the light of the engine comes before its sound: k from 0 to 1 raises the warm light on the crowd and lowers the sun, so that the shadows on the grass grow longer
+const sunY = { v: null }; export function lawnDawn(k) { lawnLamp.intensity = LAWN_LIGHT[0] * (0.12 + 0.88 * k); if (sunY.v === null) sunY.v = s.sun.position.y; s.sun.position.y = sunY.v * (1 - 0.5 * k); if (k >= 1) return; }
+export function sunBack() { if (sunY.v !== null) { s.sun.position.y = sunY.v; sunY.v = null; } }
 const beachEye = new THREE.Vector3(BEACHV[0], groundAt(BEACHV[0], BEACHV[1]) + BEACHV[2], BEACHV[1]), beachB = BEACHV[3] * Math.PI / 180;
 export const CAMS = {
   lawn: () => { const t = LAWNV[4] * Math.PI / 180; return { eye: lawnEye, at: lawnEye.clone().addScaledVector(lawnAim, 10 * Math.cos(t)).add(new THREE.Vector3(0, 10 * Math.sin(t), 0)), fov: LAWNV[5], shift: LAWNV[6] || 0 }; },
@@ -96,9 +104,9 @@ export const CAMFIT = { w: 0, h: 0 };
 let shakeT = 0;
 function fitCam(camera) {
   const a = camera.aspect;
-  if (VIEW.mode !== 'room') { const C = CAMS[VIEW.mode](); camera.position.copy(C.eye); shakeT += 0.016; if (VIEW.shake) { camera.position.x += Math.sin(shakeT * 53) * 0.03 * VIEW.shake; camera.position.y += Math.sin(shakeT * 41) * 0.03 * VIEW.shake; }
+  if (VIEW.mode !== 'room') { const C = CAMS[VIEW.mode](); camera.position.copy(C.eye); shakeT += 0.016; if (VIEW.shake && !reduced()) { camera.position.x += Math.sin(shakeT * 53) * 0.03 * VIEW.shake; camera.position.y += Math.sin(shakeT * 41) * 0.03 * VIEW.shake; }
     camera.up.set(0, 1, 0); camera.lookAt(C.at); camera.fov = C.fov; if (C.shift) camera.setViewOffset(a, 1, 0, -C.shift, a, 1); else camera.clearViewOffset(); camera.aspect = a; camera.updateProjectionMatrix(); return; }
-  shakeT += 0.016; camera.position.copy(EYE); if (VIEW.shake) { camera.position.x += Math.sin(shakeT * 61) * 0.012 * VIEW.shake; camera.position.y += Math.sin(shakeT * 47 + 1) * 0.016 * VIEW.shake; }
+  shakeT += 0.016; camera.position.copy(EYE); if (VIEW.shake && !reduced()) { camera.position.x += Math.sin(shakeT * 61) * 0.012 * VIEW.shake; camera.position.y += Math.sin(shakeT * 47 + 1) * 0.016 * VIEW.shake; }
   camera.up.set(0, 1, 0); camera.lookAt(LOOK); camera.fov = C0[6]; const lens = C0[7] + (VIEW.lens || 0); if (lens) camera.setViewOffset(a, 1, 0, -lens, a, 1); else camera.clearViewOffset(); camera.aspect = a;
   if (CAMFIT.w !== view.clientWidth || CAMFIT.h !== view.clientHeight || CAMFIT.a !== a) { CAMFIT.w = view.clientWidth; CAMFIT.h = view.clientHeight; CAMFIT.a = a; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); fitFolk(camera); }
 }

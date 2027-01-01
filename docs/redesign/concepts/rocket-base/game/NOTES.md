@@ -389,3 +389,7 @@ The last section of `PROUD-PLAN.md`, "Small faults: repair plan (30 December 202
 - The whole game at 1280 by 720, in three runs on one device record, with no page errors: the opening to Shake Test (`whole-0-3b/`), Navigation Malfunction (`whole-3/`), and Abort Drill to the world map (`whole-4-6/`). The first of these runs was stopped by hand near the end of Navigation Malfunction, because the slow machine had passed a step before the script looked for it; that level was then played again whole. The folder `whole-0-3/` holds an earlier run in which the browser crashed for want of memory during the opening.
 - `part2-check.mjs`: every check passed. Checks 3 and 6 first stopped because the browser crashed, and passed at both sizes when they were run again alone.
 - To let the plays finish on a very busy machine, the scripts' waits were made longer, and in most runs the 3D picture was drawn only while a screenshot was taken. This was done from outside; no play script was changed. Movement, glow, pace and sound were not judged, and nothing was played on the built site.
+
+## The engagement round (1 January 2027, cloud copy)
+
+What was built, the checks and the points still open are in `ENGAGE-NOTES.md` and `QUESTIONS.md` beside this file.

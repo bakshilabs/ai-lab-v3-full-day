@@ -20,7 +20,7 @@ import { playerReady } from '../../explorer/player.js';
 import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, fit, newScene, plate } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
-import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow, stage, mood, dip, rise, state as musicState } from '../../game/music.js';
 import { watchPressable, cornerButton } from '../../pressable/pressable.js';
 import { mission } from '../../explorer/record.js';
 import { closing, endingWaits } from '../../explorer/closing.js';
@@ -46,10 +46,13 @@ const mine = mission('rock');
 //   Shake Test, Abort Drill and the closing                 Summer Sunday, quietly 0.10
 //   Navigation Malfunction                                  8 bit music on medium  0.08
 //   Engine Fire and T-Minus 60                              no music, only the levels' own ambience and sound
+// (engagement round, docs/redesign/engagement/BUILD-PLAN.md section 2.19) the music grows through the hour: fullness() says how full it is when a level opens and
+// closes. T-Minus 60 is still without music until its last ten seconds: its piece is loaded but silent (the mood 'alone'), so that the level can play the pulse alone
+// before lift-off and bring the whole piece back when Kestrel has cleared the tower
 export const MUSIC = {
   map: { piece: 'flowerbed-fields', vol: 0.14 },
   levels: [{ piece: 'flowerbed-fields', vol: 0.14 }, null, { piece: 'summer-sunday', vol: 0.1 }, { piece: 'eight-bit-medium', vol: 0.08 },
-    { piece: 'summer-sunday', vol: 0.1 }, null, { piece: 'summer-sunday', vol: 0.1 }],
+    { piece: 'summer-sunday', vol: 0.1 }, { piece: 'flowerbed-fields', vol: 0.14, silent: true }, { piece: 'summer-sunday', vol: 0.1 }],
 };
 
 // ---- the levels (DIRECTION.md section 7) ---------------------------------------------------------------------------------------------------------
@@ -309,18 +312,18 @@ async function runEnding() { if (ending) return; ending = true; window.game.endi
 // the base map with nothing on it to read or to press: behind the postcard and the badge, and behind the offer of the introduction
 function bareMap(list) { playing = -1; ended = -1; clearInterval(watcher); frame = null; app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); glides++;
   busy = true; document.body.classList.add('rb-sheet'); if (map && map.life) map.life.stop(); map = makeMap(REC.record(), list); setScene(map.s); styleBoards(map); showBoards(false); quietBand(); }
-const showReveal = () => new Promise((go) => { bareMap(played); window.game.bare++; music();
+const showReveal = () => new Promise((go) => { bareMap(played); window.game.bare++; fullness(); music(); dip(0, 0.2); setTimeout(() => rise(0.8), 500);
   reveal({ ...rewardsNow(), stamped: mine.stamped(), onDone: () => { busy = false; go(); } }); });
 
 // ---- the creative play and the three choices of a finished game (PART-2-PLAN.md sections 9.7 and 10.2) ------------------------------------------
 let playFrom = 'map';   // where the playground was opened from: the ending, the three choices (or the Explorer Passport), or the map's own button
 function playground(from) { playFrom = from; document.body.classList.remove('rb-sheet'); busy = false; open(PLAY, from === 'ending' ? 'ending=1' : ''); }
-function leavePlay() { if (playFrom === 'ending') { if (waiting && waiting.what === 'left') { const w = waiting; waiting = null; w.res(); } return; } if (playFrom === 'choices') { showChoices(); return; } playing = -1; clearInterval(watcher); frame = null; showMap(); music(); }
+function leavePlay() { if (playFrom === 'ending') { if (waiting && waiting.what === 'left') { const w = waiting; waiting = null; w.res(); } return; } if (playFrom === 'choices') { showChoices(); return; } playing = -1; clearInterval(watcher); frame = null; showMap(); fullness(); music(); }
 // nothing of a new attempt has been played: this attempt is finished, or its list is empty and its briefing card has not been read
 const restful = () => mine.everComplete() && (mine.isComplete() || (!played.length && !mine.briefed()));
-function showChoices() { bareMap(played); window.game.bare++; music(); finishedChoices({ id: 'rock', D: DISCOVERIES, keys: KEYS, rewards: rewardsNow(), names: NAMES, onCreate: () => playground('choices'), onReplay: newGame,
+function showChoices() { bareMap(played); window.game.bare++; fullness(); music(); finishedChoices({ id: 'rock', D: DISCOVERIES, keys: KEYS, rewards: rewardsNow(), names: NAMES, onCreate: () => playground('choices'), onReplay: newGame,
   onMap: () => { if (!played.length) { newGame(); return; }   // an attempt that has not begun yet has no signboard to press: it begins on the launch lawn
-    quiet(false); try { ambH = loop('sea'); ambH.level(0.08, 1.5); } catch (e) { /* no sound */ } window.game.mapShown++; music(); } }); }
+    quiet(false); try { ambH = loop('sea'); ambH.level(0.08, 1.5); } catch (e) { /* no sound */ } window.game.mapShown++; fullness(); music(); } }); }
 
 // ---- clicking a signboard ----------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0, boards: 0 };
@@ -339,15 +342,16 @@ function open(i, extra = '', whole = false) { playing = i; ended = -1; try { if 
   const q = new URLSearchParams(); if (i >= 0 && i <= 5) q.set('next', i === 5 && (!mine.isComplete() || endingWaits('rock')) ? W.goOn : W.toMap); for (const k of ['speed', 'fx', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
   frame = document.createElement('iframe'); frame.title = NAME(i); const f = frame; f.addEventListener('load', () => hearPress(f));
   const qs = [q.toString(), extra].filter(Boolean).join('&'); frame.src = `${page(i)}${qs ? `?${qs}` : ''}`; $('hold').replaceChildren(frame);
-  $('play').classList.toggle('whole', whole); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music();
+  $('play').classList.toggle('whole', whole); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); if (i === 0) begun = false; fullness(); music();
   clearInterval(watcher); watcher = setInterval(watch, 250); }
 // while the opening shows its title screen, the world map or the ride, the page has no controls; the round map button comes when the base appears
 function watch() { if (playing !== 0 || !frame) return; try { const w = frame.contentWindow.base, ph = w && w.phase, st = w && w.step;
+  if (!begun && ph && ph !== 'boot' && st && st !== 'title') { begun = true; fullness(); }
   $('play').classList.toggle('whole', !ph || ['boot', 'map', 'ride', 'land', 'brief'].includes(ph) || ['title', 'map', 'ride'].includes(st)); } catch (e) { /* not yet loaded */ } }
 function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); played = readDone();
   if (i === 5) { keepColour(); if (!mine.isComplete()) mine.complete(DISCOVERIES); } }   // the final challenge is over: this attempt is complete, and the postcard, the badge and perhaps the stamp are the child's
 // back to the base map: the frame is taken away, and the map shows what the level added. After T-Minus 60 the ending comes first, once in an attempt
-function leave() { if (playing === PLAY) { leavePlay(); return; } if (playing < 0 || ending) return; if (playing === 5 && ended === 5 && endingWaits('rock')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === was ? was : -1); music(); }
+function leave() { if (playing === PLAY) { leavePlay(); return; } if (playing < 0 || ending) return; if (playing === 5 && ended === 5 && endingWaits('rock')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === was ? was : -1); fullness(); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.rocketBase) return;
   if (e.data.part === 'playground') { if (playing === PLAY && e.data.rocketBase === 'left') leavePlay(); return; }
   const i = byPart(e.data.part); if (i !== playing) return; const what = e.data.rocketBase;
@@ -358,7 +362,10 @@ addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWin
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
 
 // ---- music ------------------------------------------------------------------------------------------------------------------------------------------
-let heard = false;
+let heard = false, begun = false;
+// how full the music is (rule MU-a): nothing finished or one level 1, two or three 2, four or more and everything after the launch 3; the opening stays at 0, far away,
+// until the child's first press that starts the story. The opening does not count as a finished level
+function fullness() { const n = played.filter((i) => i > 0 && i < 6).length; stage(ending || n >= 4 || (playing !== 0 && n === 0 && mine.everComplete()) ? 3 : playing === 0 && !n && !begun ? 0 : n >= 2 ? 2 : 1); if (playing >= 0 && playing < MUSIC.levels.length && MUSIC.levels[playing] && MUSIC.levels[playing].silent) mood('alone', 0.02); }
 const tune = () => (playing < 0 || playing === PLAY ? MUSIC.map : MUSIC.levels[playing]);
 function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
@@ -391,7 +398,7 @@ window.game = { LEVELS, counts, mapShown: 0, hold: false, halfway: false, lastGl
     t.nextCount = document.querySelectorAll('[data-press="next"]').length;
     if (map && playing < 0 && !wallOpen) t.wall = wallAt();
     return t; },
-  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune(), state: musicState() }) };
 if (QS.has('holdglide')) window.game.hold = true;   // ?holdglide keeps a return glide at its mark, for checking its picture only
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------

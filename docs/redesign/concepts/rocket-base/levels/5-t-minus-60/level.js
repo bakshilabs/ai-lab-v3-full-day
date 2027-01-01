@@ -14,7 +14,13 @@ import { lines as cardLines, PART, list, cap } from '../../base/evidence.js';
 import { READINGS, NEXT_MORNING, TESTED_TO, covers } from '../../base/wind-model.js';
 import { covers as hatchCovers, isHatchRun, SHOWS, WAIT_MINUTES, WAIT_SECONDS } from '../../base/hatch-model.js';
 import { THREE, view, QS, SPEED, sfx as sfx0, AT, B, K, gus, priya, wen, imani, tick, zara, tomas, layer, el, tickers, go, DS, dsk, PAUSE, probe, VIEW, TURN, turnTick,
-  beacon, crewBeacon, hatchRun, pressHatch, padPicture, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, FLAME, CREW, crewWrap, amb, liftRoom, trailPoint, column, plume } from './scene.js';
+  beacon, crewBeacon, hatchRun, pressHatch, padPicture, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, FLAME, CREW, crewWrap, amb, liftRoom, trailPoint, column, plume, gust, lawnDawn, sunBack } from './scene.js';
+import { setSpeed } from '../../../engage/base.js';
+import { hold as holdDown } from '../../../engage/hand.js';
+import { hum as rising } from '../../../engage/sound.js';
+import { breath, jolt, music } from '../../../engage/breath.js';
+import { cam } from '../../../level-kit/stage.js';
+setSpeed(SPEED);
 
 // ---- the words (BRIEF.md and WORDS-WRITTEN.md) ------------------------------------------------------------------------------------------------
 const NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
@@ -272,6 +278,23 @@ const DEC = {};
   b.addEventListener('click', (e) => { e.stopPropagation(); choose(d); }); desk.append(b); DEC[d] = b; });
 const balloonB = el('button', 'btn tm-y tm-balloon'); balloonB.type = 'button'; balloonB.dataset.tm = 'balloon'; balloonB.textContent = WD.sendBalloon; balloonB.hidden = true; desk.append(balloonB);
 const mainB = el('button', 'btn tm-y tm-main'); mainB.type = 'button'; mainB.dataset.tm = 'main'; mainB.hidden = true; desk.append(mainB);
+// (engagement round, item RB-2) the launch key, at the right end of the desk, for the last five seconds of the count. The child presses it and holds it; a plain click keeps it
+// down; and if nobody holds it at three, Wen's hand does. The count and the lift-off do not wait for it, and nothing about it is recorded
+const KEY_WORDS = 'Come and hold the launch key with me for the last five seconds.';   // W-RB-1, said by Wen
+const keyB = el('button', 'btn tm-y tm-key'); keyB.type = 'button'; keyB.dataset.tm = 'launch-key'; keyB.hidden = true; keyB.setAttribute('aria-label', KEY_WORDS);
+keyB.innerHTML = '<svg viewBox="0 0 64 40" width="64" height="40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square"><circle cx="15" cy="20" r="10"/><path d="M26 20 H58 M48 20 V31 M57 20 V29"/></g></svg>'; desk.append(keyB);
+const wenHand = el('div', 'tm-hand'); wenHand.setAttribute('aria-hidden', 'true'); wenHand.hidden = true; wenHand.innerHTML = '<i class="sleeve"></i><i class="palm"></i><i class="thumb"></i>'; desk.append(wenHand);
+const KEY = { h: null, mine: false, wen: false, tone: null };
+function keyDraw() { keyB.classList.toggle('down', KEY.mine || KEY.wen); keyB.classList.toggle('held', KEY.wen && !KEY.mine); keyB.classList.toggle('next', !KEY.mine && !KEY.wen); if (!KEY.mine && KEY.tone) { KEY.tone.stop(); KEY.tone = null; } }
+function keyOn() { KEY.mine = KEY.wen = false; keyB.hidden = false; wenHand.hidden = true; wenHand.classList.remove('on'); const b = bubble('wen', KEY_WORDS); b.classList.add('key'); b.dataset.at = '[872, 328]'; placeAll();
+  KEY.h = holdDown({ view, sec: 5, autoSec: 5, sound: false, hit: (e) => keyB.contains(e.target) && !KEY.wen, next: () => keyB.classList.contains('next'), onHint: (k) => { keyB.style.translate = k ? `0 ${Math.round(k * 80)}px` : ''; },
+    onProgress: () => { if (!KEY.mine) { KEY.mine = true; sfx('clunk'); keyDraw(); } }, onRelease: () => { KEY.mine = false; keyDraw(); } }); keyDraw(); }
+keyB.addEventListener('click', (e) => { e.stopPropagation(); if (KEY.h && !KEY.wen) KEY.h.auto(); });
+// each frame of the count: the low tone rises with it while the child holds the key, and from three Wen's hand comes down if the key is up
+function keyCount(left) { if (!KEY.h) return; if (KEY.mine) { if (!KEY.tone) KEY.tone = rising({ from: 110, to: 330 }); KEY.tone.set(1 - left / 5); }
+  if (left <= 3 && !KEY.mine && !KEY.wen) { KEY.wen = true; wenHand.hidden = false; void wenHand.offsetWidth; wenHand.classList.add('on'); sfx('clunk'); keyDraw(); } }
+tickers.push(() => { if (PAUSE.on && KEY.tone) { KEY.tone.stop(); KEY.tone = null; } });
+function keyOff() { if (KEY.h) KEY.h.stop(); KEY.h = null; KEY.mine = KEY.wen = false; if (KEY.tone) KEY.tone.stop(); KEY.tone = null; keyB.hidden = true; keyB.classList.remove('next', 'down', 'held'); wenHand.hidden = true; if (bubbleEl && bubbleEl.classList.contains('key')) bubbleOff(); }
 // the plates on the seven things that can be pinned
 const PLATE = {};
 for (const k of ['balloon', 'tick', 'forecast', 'hpanel', 'cam', 'zara', 'shake', 'engine', 'nav', 'drill']) { const p = el('button', 'tm-plate'); p.type = 'button'; p.dataset.tm = `plate-${k}`; p.dataset.pressOwn = ''; p.dataset.press = 'quiet'; p.dataset.item = k; p.hidden = true;
@@ -298,7 +321,7 @@ function placeAll() {
     placeDesign(NAME[st], a.name[0], a.name[1]); NAME[st].style.transform += ' translateX(-50%)'; placeDesign(FIX[st], a.name[0] - 60, a.name[1] - 64); }
   placeDesign(LOOKR.window, 352, 110); placeDesign(LOOKR.tick, ...(S.hatch ? [894, 307] : [820, 296])); LOOKR.tick.style.width = S.hatch ? '170px' : '104px'; LOOKR.tick.style.height = S.hatch ? '137px' : '150px'; LOOKR.tick.classList.toggle('square', S.hatch); placeDesign(LOOKR.wen, 980, 110);
   for (const k of Object.keys(PLATE_AT)) placeDesign(PLATE[k], ...PLATE_AT[k]);
-  if (bubbleEl) { const who = [...bubbleEl.classList].find((c) => BUB_AT[c]); placeDesign(bubbleEl, ...(who === 'crew' && S.hatch && S.phase !== 'held' ? [344, 208] : BUB_AT[who] || [540, 104])); }
+  if (bubbleEl) { const who = [...bubbleEl.classList].find((c) => BUB_AT[c]); placeDesign(bubbleEl, ...(bubbleEl.dataset.at ? JSON.parse(bubbleEl.dataset.at) : who === 'crew' && S.hatch && S.phase !== 'held' ? [344, 208] : BUB_AT[who] || [540, 104])); }
   for (const g of goMarks) { const a = AT_ST[g.dataset.at]; const [x, y] = g.dataset.at === 'imani' ? [1120, 120] : g.dataset.at === 'crew' ? [720, 252] : [a.ring[0], a.ring[1] - a.ring[2] - 4]; placeDesign(g, x, y); g.style.transform += ' translate(-50%, -100%)'; }
 }
 tickers.push(() => { placeAll(); document.body.classList.toggle('tm-out', VIEW.mode !== 'room'); });
@@ -539,11 +562,11 @@ async function launch() { S.phase = 'launch'; setStep('go'); S.noPress = true; u
   const order = ['gus', 'priya', 'crew', 'wen', 'imani']; for (const st of order) { await pwait(0.55, true); sfx('note'); goMark(st); lamp(st, 'go'); }
   await pwait(0.3, true); S.hour = Math.max(S.hour || 5.67, 6.3); B.setTime(S.hour + 0.1); bubbleOff(); S.noPress = false;
   // the last count: to 10 at speed, then the last ten figures each one real second, very large on the wall
-  S.running = true; setStep('last-count'); setClock(S.n, ''); updateNext();
+  breath({ sec: 0.4 }); S.running = true; setStep('last-count'); setClock(S.n, ''); updateNext();
   if (S.n > 10) await countTo(10, 4, true);
-  clockEl.classList.add('big'); amb('murmur', 0.0001, 0.6); says([WD.tenSeconds]);
-  for (let n = 10; n >= 1; n--) { setClock(n); clockEl.querySelector('.time').textContent = String(n); sfx('beep'); if (n === 6) { sfx('hiss'); padSteam(30, 1); } if (n === 3) { sfx('rumble'); amb('engine', 0.08, 1); } await ptw(1, (q) => { if (n <= 6) padSteam(2, 0.6 + (6 - n) * 0.1); if (n <= 3) setFlame(0.3 + (3 - n + q) * 0.22); }, true); }
-  setClock(WD.clock.lift); clockEl.classList.add('lift'); S.running = false; for (const g of goMarks.splice(0)) g.remove();
+  clockEl.classList.add('big'); amb('murmur', 0.0001, 0.6); says([WD.tenSeconds]); music({ mood: 'alone', sec: 0.3 }); music({ layer: 'pulse', on: true, sec: 1 }); music({ layer: 'shaker', on: false });
+  for (let n = 10; n >= 1; n--) { setClock(n); clockEl.querySelector('.time').textContent = String(n); sfx('beep'); if (n === 5) keyOn(); if (n === 6) { sfx('hiss'); padSteam(30, 1); } if (n === 3) { sfx('rumble'); amb('engine', 0.08, 1); } await ptw(1, (q) => { if (n <= 5) keyCount(n - q); if (n <= 6) padSteam(2, 0.6 + (6 - n) * 0.1); if (n <= 3) setFlame(0.3 + (3 - n + q) * 0.22); }, true); }
+  keyOff(); setClock(WD.clock.lift); clockEl.classList.add('lift'); S.running = false; for (const g of goMarks.splice(0)) g.remove();
   await liftOff(); }
 // ?at=liftoff-room, liftoff-lawn and liftoff-beach play the lift-off up to two seconds into that view and stop there, for checking the three pictures
 const STEAM = (new URLSearchParams(location.search).get('liftsteam') || '2,0.8').split(',').map(Number); // (proud test, round 2, item 1b) less steam in the room view, so the flame is seen
@@ -561,13 +584,18 @@ async function liftOff() { PX0 = K.root.position.x; S.noPress = true; setStep('l
   let stood = false;
   await viewTw(0, 4, (q) => { rise(ROOM_RISE * q * q); padSteam(STEAM[0], STEAM[1]); if (q > 0.3 && !stood) { stood = true; call(gus, 'cheer'); call(priya, 'cheer'); call(wen, 'cheer'); sfx('ring'); } }, true);
   // second, from the open grass south of the base, among the crowd (round 3)
-  layer.classList.remove('lifting'); setView('lawn'); FLAME.size = LAWN_FLAME; setFlame(1); B.setWind(1); if (B.gulls) call(B.gulls, 'lift', 6); sfx('whoosh'); says([WD.lift[1]]); VIEW.shake = 0.6;
+  layer.classList.remove('lifting'); setView('lawn'); FLAME.size = LAWN_FLAME; says([WD.lift[1]]);
+  // (engagement round, item RB-3) the light comes first: for one second the flame and its light on the crowd grow in silence and the shadows lengthen. Then the roar reaches them
+  B.setWind(0); gust(0); VIEW.shake = 0; amb('engine', 0.0001, 0.12); amb('hum', 0.0001, 0.12); music({ layer: 'pulse', on: false, sec: 0.2 });
+  { const light = (q) => { setFlame(0.12 + 0.88 * q); lawnDawn(q); rise(LAWN_RISE[0]); plume(true); trail(0); }; if (FREEZE === undefined) await ptw(1, light, true); else light(1); }
+  amb('engine', 0.22, 0.15); amb('hum', 0.05, 0.3); sfx('rumble'); sfx('whoosh'); B.setWind(1); gust(1); if (B.gulls) call(B.gulls, 'lift', 6); jolt(cam, { strength: 3 }); VIEW.shake = 0.6;
   await viewTw(1, 4, (q) => { const h = LAWN_RISE[0] + q * (LAWN_RISE[1] - LAWN_RISE[0]); rise(h); padSteam(LAWN_STEAM[0], LAWN_STEAM[1]); if (LAWN_COL[0]) column(LAWN_COL[0], LAWN_COL[1]); plume(true); trail(LAWN_TRAIL ? Math.max(0, h - 2) / 260 : 0); }, true);
   // third, from the same place on the grass, looking up: Kestrel climbs straight on and out of the top of the picture (round 3)
   setView('beach'); FLAME.size = BEACH_FLAME; setFlame(1); says([WD.lift[2]]); VIEW.shake = 0;
+  music({ mood: null, sec: 2 }); music({ layer: 'pulse', on: null, sec: 1 }); music({ layer: 'shaker', on: null }); music({ stage: 3 });   // Kestrel has cleared the tower, and the music comes back at its fullest
   await viewTw(2, 4, (q) => { if (BEACH_CLIMB) { const [h0, h1, lean, n, k] = BEACH_CLIMB; rise(h0 + (h1 - h0) * q); K.root.position.x = PX0 + lean * q * q; K.root.rotation.z = -Math.atan2(2 * lean * q, h1 - h0); trail(0); if (n) column(n, k || 2); plume(true); padSteam(1, 1.2); return; } const t = Math.min(1, BEACH_T[0] + q * (BEACH_T[1] - BEACH_T[0])); trail(t); const p = trailPoint(t), p2 = trailPoint(Math.min(1, t + 0.01)); K.root.position.copy(p); K.root.lookAt(p2); K.root.rotateX(Math.PI / 2); if (B.dishHead) B.dishHead.rotation.x = -q * 0.6; }, true);
   // back in the room: the pad is empty, blackened and steaming
-  FLAME.size = 1; setFlame(0); plume(false); K.root.visible = false; if (BEACH_CLIMB) { K.root.position.x = PX0; K.root.rotation.z = 0; } scorch(true); setView('room'); amb('engine', 0.0001, 1.5); amb('hum', 0.0001, 1.5); sfx('ring');
+  FLAME.size = 1; setFlame(0); plume(false); gust(0); sunBack(); K.root.visible = false; if (BEACH_CLIMB) { K.root.position.x = PX0; K.root.rotation.z = 0; } scorch(true); setView('room'); amb('engine', 0.0001, 1.5); amb('hum', 0.0001, 1.5); sfx('ring');
   TURN_TO.gus = 1; TURN_TO.priya = 0.6; call(gus, 'cheer'); call(imani, 'nod'); CREW.lean = 1; CREW.grin = 1; padSteam(12, 1); S.noPress = false;
   S.phase = 'held'; setStep('in-space'); updateNext(); bubble('crew', WD.inSpace);
   await H(WD.zaraCalls); bubbleOff(); await result(); }
@@ -594,7 +622,7 @@ async function result() { S.phase = 'result'; setStep('result'); S.runs.push(S.r
 function resetMorning() { S.run = []; S.ri = 0; S.nextDay = false; S.stopped = false; S.waits = 0; S.decision = null; S.pinned = null; S.knowShown = false; S.looked = new Set(S.looked); S.hour = 5.67;
   B.setTime(5.67); setTod('05:40'); K.root.visible = true; rise(0); setFlame(0); trail(0); scorch(false); B.setWind(0); CREW.lean = 0; CREW.grin = 0; clockEl.classList.remove('big', 'lift');
   setClock(60, WD.clock.holding, false); drawPanel(); panel.classList.remove('warning'); tickList.innerHTML = tickListHTML(false, 12); for (const st of STATIONS) lamp(st, 'go'); drawTray(); drawDesk(); }
-function again() { S.fast = 2; S.ran++; hatchSet(isHatchRun(S.ran, S.had)); resetMorning(); S.phase = 'poll'; setStep('poll'); for (const st of STATIONS) { S.asked.add(st); S.go[st] = true; } allGo(); }
+function again() { music({ mood: 'alone' }); S.fast = 2; S.ran++; hatchSet(isHatchRun(S.ran, S.had)); resetMorning(); S.phase = 'poll'; setStep('poll'); for (const st of STATIONS) { S.asked.add(st); S.go[st] = true; } allGo(); }
 
 // ---- the end (step 18) ------------------------------------------------------------------------------------------------------------------------------------
 function end() { S.phase = 'end'; setStep('end'); setTray([]); mainB.hidden = true; bubbleOff(); closeFwd(); drawDesk(); B.setFlags(5, B.colour); writeRecord();

@@ -4,7 +4,8 @@
 // It never writes to the mission's record, its discoveries or its rewards.
 import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { setScene, start, canvas, cam, view, QS, SPEED, project } from '../../../level-kit/stage.js';
-import { beep, jingle } from '../../../level-kit/sound.js';
+import { beep } from '../../../level-kit/sound.js';
+import { chord } from '../../../engage/sound.js';   // (engagement round) the recorded tune is kept for the reward
 import { creativeFrame, invite } from '../../../explorer/creative.js';
 import { REWARDS } from '../../game/rewards-data.js';
 import { alive } from '../../base/alive.js';
@@ -93,7 +94,7 @@ function flop(was) { const id = job, dir = Math.sign(was.vx) || 1, x0 = F.x, y00
   act(1.15, (k) => { if (id !== job || F.phase !== 'flop') return; const e = Math.min(1, k / 0.55); POSE.lean = dir * tilt * e * e; F.x = x0 + (x1 - x0) * e; F.y = y00 + (y1 - y00) * e * e; if (e >= 1) { if (!hit) { hit = true; sfx('flumpf'); B.cat.awake = 2; } const q = (k - 0.55) / 0.45; POSE.hop = Math.sin(q * Math.PI) * 0.45 * (1 - q * 0.3); POSE.lean = dir * (tilt - Math.sin(q * Math.PI) * 0.16); } if (k >= 1) POSE.hop = 0; place(); }); }
 let anyLanding = false; const glad = (sec) => { const id = job; act(sec, () => {}).then(() => { if (id === job && MODE === 'play') { S.gus.cheer(0.8); S.priya.cheer(0.8); } }); };   // Gus and Priya answer a flop and a splash too
 function landed(e) { const before = anyLanding; anyLanding = true; stick.el.classList.contains('held'); S.breeze(0); if (e.type === 'stand') { sfx('thud'); const id = job; act(0.4, (k) => { if (id !== job || F.phase !== 'stand') return; POSE.hop = Math.sin(k * Math.PI) * 0.22; POSE.lean *= 0.8; if (k >= 1) POSE.hop = POSE.lean = 0; place(); });
-    if (e.kind === 'pad') { S.padGlad(); jingle(); S.gus.cheer(1.7); S.priya.cheer(1.7); once('C-say-pad'); } else if (!(e.kind === 'stand' && before && once('C-say-sky'))) once('C-say-stand'); }
+    if (e.kind === 'pad') { S.padGlad(); chord({ size: 'l' }); S.gus.cheer(1.7); S.priya.cheer(1.7); once('C-say-pad'); } else if (!(e.kind === 'stand' && before && once('C-say-sky'))) once('C-say-stand'); }
   else if (e.type === 'flop') { flop(e.was); glad(0.64); once('C-say-flop'); } else { glad(0.6); sfx('splash'); burst(F.x, S.SEA_Y); once('C-say-splash'); } counts[e.type]++; draw(); }
 const counts = { stand: 0, flop: 0, splash: 0 };
 function burst(x, y) { for (let i = 0; i < 12; i++) { const a = Math.PI * (0.15 + 0.7 * i / 11); S.trail.puffs.puff(x, y + 0.2, PZ, 1, 0.5, [Math.cos(a) * 5, Math.sin(a) * 5, 0]); } }

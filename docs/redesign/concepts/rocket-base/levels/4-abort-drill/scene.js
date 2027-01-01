@@ -13,6 +13,8 @@ import { alive } from '../../base/alive.js';
 import { sfx, loop } from '../../base/base-sound.js';
 import { ROCKET_AT, SEA_Y, eastCoast } from '../../base/layout.js';
 import * as REC from '../../base/record.js';
+import { reduced } from '../../../engage/base.js';
+import { music } from '../../../engage/breath.js';
 
 export { THREE, view, cam, QS, SPEED, tw, ease, sfx };
 export const AT = QS.get('at') || '';
@@ -59,7 +61,7 @@ let shakeT = 0;
 function fitCam(camera) {
   const a = camera.aspect;
   if (VIEW.mode === 'beach') { camera.position.copy(BEACH.eye); camera.up.set(0, 1, 0); camera.lookAt(BEACH.at); camera.fov = BEACH.fov; camera.clearViewOffset(); camera.aspect = a; return; }
-  shakeT += 0.016; const sh = VIEW.shake;
+  shakeT += 0.016; const sh = reduced() ? 0 : VIEW.shake;   // (engagement round, item RB-7)
   camera.position.copy(EYE); if (sh) { camera.position.x += Math.sin(shakeT * 61) * 0.02 * sh; camera.position.y += Math.sin(shakeT * 47 + 1) * 0.03 * sh; }
   camera.up.set(0, 1, 0); camera.lookAt(LOOK); camera.fov = VIEW.fov; if (VIEW.shift) camera.setViewOffset(a, 1, 0, -VIEW.shift, a, 1); else camera.clearViewOffset(); camera.aspect = a;
   if (CAMFIT.w !== view.clientWidth || CAMFIT.h !== view.clientHeight || CAMFIT.a !== a) { CAMFIT.w = view.clientWidth; CAMFIT.h = view.clientHeight; CAMFIT.a = a; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); fitFolk(camera); }
@@ -199,7 +201,8 @@ function craneAt(k) { if (k < 0) { crane.visible = false; return; } cap.updateMa
   hook.position.copy(top).add(new THREE.Vector3(0, 0.4, 0)); const topY = top.y + 30; cable.position.set(top.x, (top.y + topY) / 2 + 0.6, top.z); cable.scale.y = topY - top.y; }
 export function escapeEnd() { resetCapsule(); VIEW.mode = 'platform'; ESC.on = false; if (B.boat && BOAT0) { B.boat.position.copy(BOAT0); B.boat.rotation.y = 0; } path = null; }
 // a pretend lift-off: a soft rumble and a shake of the picture (never sudden)
-export function liftShake(k) { VIEW.shake = k; }
+// (engagement round) while the pretend lift-off shakes the tower, the music falls to 20 per cent
+export function liftShake(k) { if (!!k !== !!VIEW.shake) music(k ? { mood: 'alone', much: 0.8, sec: 0.4 } : { mood: null, sec: 0.8 }); VIEW.shake = k; }
 
 // ---- sound: wind in the steelwork and the sea far below --------------------------------------------------------------------------------------
 const loops = {}; export function amb(name, v, sec = 1) { let L = loops[name]; if (!L || L.pending) { L = loops[name] = loop(name); } L.level(v, sec); }
