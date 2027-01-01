@@ -16,6 +16,7 @@ import { pages, point, ghost as showHand } from '../../../instruct/instruct.js';
 import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../reserve/discoveries.js';
 import { speakable } from '../../../explorer/speak.js';
+import { bright, heldBreath } from '../../reserve/engage.js';
 import { B, openReport, foldedReport } from './report.js';   // the case report (../../game/PART-2-PLAN.md section 5)
 
 const PART = '5-the-case-board', KEY = 'wildlife.v1', AT = QS.get('at'), NEXT = QS.get('next');
@@ -488,7 +489,7 @@ function weighPress() { if (step !== 'pin') return; moved('weigh');
 function answerAsk(a) { if (step !== 'ask') return; asked.answer = a; decide(`answer ${a}`); cardEl[asked.card].classList.remove('asked'); saveRecord();
   if (a === 'yes') { step = 'pin'; cardEl[asked.card].classList.add('look'); setTimeout(() => cardEl[asked.card].classList.remove('look'), 2600); band(); } else { step = 'pin'; weighPress(); } }
 let weighing = false, weighTook = null;   // weighTook: how long the last first-time weighing took (for the checks, window.wild.weighTook)
-async function weigh(again) { if (weighing || !['pin', 'stamp', 'choose', 'ready', 'ask'].includes(step)) return; if (pinnedCount() < 1) return; weighing = true; if (held) putBack(false); hideNote();
+async function weigh(again) { if (weighing || !['pin', 'stamp', 'choose', 'ready', 'ask'].includes(step)) return; if (pinnedCount() < 1) return; weighing = true; heldBreath(); if (held) putBack(false); hideNote();
   const was = step; step = 'weighing'; ui({ say: [], tray: [] }); const b = boardNow(), seq = [];
   // (backlog plan 8.3) each pinned card moves every theory that the table says it moves: a card that fits two theories pulls both
   for (const n of pinOrder) for (const t of THEORIES) for (const c of b[t.id].cards) if (c.n === n) seq.push({ n, t: t.id, d: c.dir });
@@ -584,7 +585,7 @@ async function present() { if (!['ready'].includes(step) || !pinTheory || !valid
   boardEl.classList.add('away'); await closing();
   for (const p of Object.values(BODY)) p.visible = true;
   await Promise.all([walkPeople(PSPOT, sec * 0.95), camGo(PRES, sec)]);   // (8 Dec 2026) the people have arrived before the result
-  const b = weighed, hi = highest(b), ok = hi.includes(pinTheory); step = 'result'; saveRecord(); if (ok && report.sentBack <= 1) discFound(DISCOVERIES, 'board.case', { at: [innerWidth / 2, innerHeight * 0.4] }); chime(); setTimeout(() => beep(392, 0.6, 'sine', 0.04), 120);
+  const b = weighed, hi = highest(b), ok = hi.includes(pinTheory); step = 'result'; saveRecord(); if (ok && report.sentBack <= 1) discFound(DISCOVERIES, 'board.case', { at: [innerWidth / 2, innerHeight * 0.4] }); chime(); if (ok) bright(); setTimeout(() => beep(392, 0.6, 'sine', 0.04), 120);
   ui({ say: [caseWords()], tray: [] });
   await wait(0.9);
   rangerSay.innerHTML = `<b>The ranger</b><p>${esc(ok ? W.rangerYes : W.rangerNo(TH[pinTheory].name, TH[hi[0]].name))}</p>`; speakable(rangerSay); rangerSay.hidden = false; layout(); ranger.face('smile'); if (ok) { angler.nod(); setTimeout(() => angler.nod(), 900); ranger.wave && ranger.wave(); } else ranger.nod();

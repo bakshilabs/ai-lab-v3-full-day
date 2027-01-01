@@ -18,6 +18,8 @@ import { glass as discGlass, found as discFound } from '../../../discovery/disco
 import { DISCOVERIES } from '../../reserve/discoveries.js';
 import { findingFlow } from '../../reserve/found-step.js';
 import { checks as recChecks } from '../../reserve/findings.js';
+import { pull } from '../../../engage/hand.js';
+import { bright } from '../../reserve/engage.js';
 
 const PART = '1-night-cameras', KEY = 'wildlife.v1', AT = QS.get('at'), NEXT = QS.get('next');
 const FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
@@ -225,6 +227,7 @@ const BOARD_VIEW = (() => { const n = new THREE.Vector3(E[0] - bC.x, 0, E[2] - b
 const ov = document.createElement('div'); ov.id = 'ov'; $('view').append(ov);
 const mk = (cls, parent = ov, tag = 'div') => { const e = document.createElement(tag); e.className = cls; parent.append(e); return e; };
 const screen = mk('screen'), railEl = mk('rail'), boardEl = mk('board'), handleT = mk('handleT', ov, 'button'), ringsEl = mk('rings'), rangerSay = mk('rangerSay');
+const SHUT = { want: null, at: -1, shake: [0, 0] };   // (engagement plan WD-1) how far the child's hand has the shutter open, and the tremble of the handle
 handleT.innerHTML = `<i></i><span>${esc(W.shutterName)}</span>`; handleT.hidden = true; rangerSay.hidden = true;
 const v3 = new THREE.Vector3();
 const proj = (p) => { v3.copy(p).project(cam); return [(v3.x + 1) / 2 * view.clientWidth, (1 - v3.y) / 2 * view.clientHeight, v3.z]; };
@@ -239,7 +242,7 @@ function layout() { if (!view.clientWidth) return;
   // the board follows the cork board in the picture; at the end it is laid out large over the picture, while the camera rests close to the cork
   if (step === 'result') boardEl.removeAttribute('style'); else { const r = rectOf(board, -bW / 2, 0, bW / 2, bH, 0.03), need = 300 - r.width;   // in a small window the prints spread a little past the cork, so that "Nobody can tell" never has to break inside a word
     if (need > 0) { const right = Math.min(need, view.clientWidth - 8 - (r.left + r.width)); r.width += need; r.left -= need - Math.max(0, right); } place(boardEl, r); }
-  if (!handleT.hidden) { const p = proj(hk.localToWorld(new THREE.Vector3(0, 0, 0))), top = parseFloat(boardEl.style.top) || 1e9; handleT.style.left = `${p[0].toFixed(1)}px`; handleT.style.top = `${Math.min(p[1], top - 46).toFixed(1)}px`; }   // the ring stays clear of the cork wall
+  if (!handleT.hidden) { const p = proj(hk.localToWorld(new THREE.Vector3(0, 0, 0))), top = parseFloat(boardEl.style.top) || 1e9; handleT.style.left = `${(p[0] + SHUT.shake[0]).toFixed(1)}px`; handleT.style.top = `${(Math.min(p[1], top - 46) + SHUT.shake[1]).toFixed(1)}px`; }   // the ring stays clear of the cork wall
   for (const [k, el] of Object.entries(ringEls)) { const p = proj(RING_AT[k]), apart = Math.max(0, 70 - Math.abs(proj(RING_AT.riffle)[0] - proj(RING_AT.footbridge)[0])) / 2;   // the Upper Riffle and the Footbridge lie close together far off, so their rings are set a little apart
     if (k === 'riffle') { p[0] -= apart; p[1] -= 18; } if (k === 'footbridge') { p[0] += apart; p[1] += 18; } el.style.left = `${p[0].toFixed(1)}px`; el.style.top = `${p[1].toFixed(1)}px`; el.style.display = p[2] < 1 ? '' : 'none';
     el.classList.toggle('l', p[0] < 110); el.classList.toggle('r', p[0] > view.clientWidth - 110); }   // near an edge, the name sits on the inner side of its ring
@@ -438,11 +441,19 @@ function drawResult() { const card = (n) => { const a = ans[n], v = verdict(n), 
 // Dawn: the shutter, the window and the places
 // =====================================================================================================================================================
 let seenDawn = false; const ringEls = {};
-function shutterStep() { step = 'shutter'; hk.setOn(true); handleT.hidden = false; layout(); ui({ say: [W.shutter], tray: [] }); }
+// (engagement plan WD-1) the handle is pulled upwards, and the share of the pull is how far the shutter is open and how far the light has changed. A pull let go
+// below half springs back; beyond half it finishes by itself. A plain click plays the three seconds as before
+let hauling = null;
+function dawnTo(e) { H.shutter.set(0.12 + 0.88 * e); applyLook(s, mixLook(NIGHT, DAWN, e), { centre: [H.x + 10, H.z - 4], half: 60 }); SHUT.at = e; }
+function handleAt(e) { const k = H.shutter.k; H.shutter.set(0.12 + 0.88 * e); H.shutter.pivot.updateWorldMatrix(true, true); const p = proj(hk.localToWorld(new THREE.Vector3())); H.shutter.set(k); H.shutter.pivot.updateWorldMatrix(true, true); return p; }
+function shutterStep() { step = 'shutter'; hk.setOn(true); handleT.hidden = false; layout(); ui({ say: [W.shutter], tray: [] });
+  const r = handleT.querySelector('i').getBoundingClientRect(), a = [r.left + r.width / 2, r.top + r.height / 2], p0 = handleAt(0), p1 = handleAt(1), up = Math.max(160, Math.min(a[1] - 20, p0[1] - p1[1]));
+  hauling = pull({ view: handleT, hit: () => true, from: a, to: [a[0], a[1] - up], onHint: (k) => { SHUT.shake = [0, -k * up]; }, onProgress: (k, { shake }) => { SHUT.want = k; SHUT.shake = shake; }, onDone: () => openShutter(true) }); }
 handleT.onclick = () => openShutter();
-async function openShutter() { if (step !== 'shutter') return; step = 'opening'; moved('shutter'); hk.setOn(false); handleT.hidden = true; ui({ say: [], tray: [] }); voice('creak'); beep(420, 0.06);
+// byHand: the shutter is already open and the light has already come
+async function openShutter(byHand = false) { if (step !== 'shutter') return; if (hauling) hauling.stop(); hauling = null; SHUT.want = null; SHUT.shake = [0, 0]; if (byHand) { dawnTo(1); glass(false); } step = 'opening'; moved('shutter'); hk.setOn(false); handleT.hidden = true; ui({ say: [], tray: [] }); voice('creak'); beep(420, 0.06);
   seenDawn = true; ambience('dawn-clear', 'reedbeds', { weed: true }); const t = 3 / SPEED;
-  const look = tw(3, (k) => { const e = ease(k); H.shutter.set(0.12 + 0.88 * e); applyLook(s, mixLook(NIGHT, DAWN, e), { centre: [H.x + 10, H.z - 4], half: 60 }); if (k > 0.6) glass(false); });
+  const look = byHand ? null : tw(3, (k) => { dawnTo(ease(k)); if (k > 0.6) glass(false); });
   await wait(0.5); await camGo(WINDOW, 2.6, OVER_DESK); await look; void t; windowStep(); }
 function windowStep(say = [W.window]) { step = 'window'; rangerNow(true); showRings(true); ui({ say, tray: [] }); }
 // where each place is, for its ring, and the view of each visit
@@ -576,7 +587,7 @@ async function findingStep() { step = 'finding'; saveRecord(); const rec = readR
   await findingFlow({ part: 'cameras', rec, scene: { s, R, applyLook, reserveLook, wait: (sec) => wait(sec) }, say: says, tray: (els) => setTray(els), button: btn,
     colour: MINE[COLOUR] || '#16a3a3', from: boardEl, sayWords: [W.foundA, W.foundB[`${mink}${br}`], W.foundU], ranger: W.rangerQ });
   step = 'result'; ui({ say: resultWords(), tray: closingTray() }); }
-let jingled = false, mapPressed = false; const jingleOnce = () => { if (!jingled) { jingled = true; setTimeout(jingle, 500); } };
+let jingled = false, mapPressed = false; const jingleOnce = () => { if (!jingled) { jingled = true; setTimeout(() => { jingle(); bright(); }, 500); } };
 async function tryAgain() { if (step !== 'result') return; tries++; decide('look at the photographs again'); rangerSay.hidden = true; step = 'gliding'; ui({ say: [], tray: [] }); await camGo(DESK_DAWN, 1); rangerFade(true);
   step = 'wall'; drawBoard(); ui({ say: [W.pick], tray: [btn(W.lookMore, '', lookAgain), FRAMED && NEXT ? btn(NEXT, 'sun', () => { moved('map'); tell('next'); }) : btn(W.map, 'sun', () => { moved('map'); tell('next'); mapPressed = true; })] }); }
 
@@ -621,7 +632,7 @@ branch.act = async () => { if (branchBusy || !branchUp || step !== 'visit' || !b
   await tw(0.6, (k) => { if (!branchUp) return; branchDip = Math.sin(k * Math.PI) * 0.04; qr.setFromAxisAngle(axis, branchDip); branch.quaternion.copy(qr).multiply(q0); branch.position.copy(p0).sub(hiP).applyQuaternion(qr).add(hiP); });
   if (branchUp) { branch.position.copy(p0); branch.quaternion.copy(q0); } branchDip = 0; branchBusy = false; };
 life.add(branch);
-s.tick = (t, dt) => { R.tick(t, dt); spot.tick(t, dt); };
+s.tick = (t, dt) => { R.tick(t, dt); spot.tick(t, dt); if (SHUT.want !== null && SHUT.want !== SHUT.at) dawnTo(SHUT.want); };
 setScene(s); start();
 
 window.wild = { get step() { return step; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, decisions: decisionLog,

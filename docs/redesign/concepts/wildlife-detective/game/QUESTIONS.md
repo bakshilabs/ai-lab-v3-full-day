@@ -93,3 +93,12 @@ T2. **For the director (item E): which end of the branch is "held".** I took the
 (Labelled Q1 rather than numbered, so that it cannot clash with the numbers of the other builders working at the same time.)
 
 Q1. **For the director (item C3): the dragonfly that keeps pace is a little smaller than asked at -71.** At the plan's values (scale 2.0, height 2.0, ahead 5.0) its box is 104 pixels wide at `?at=ride&ridex=-71` and 115 at `-56`, against 110 to 190 (`levels/0-the-quiet-river/pictures/close-ride/frog-71.jpg`, `ducks-56.jpg`). Everything else of C3 is met: it is visible, clear of the frog, the pad and both ducks grown by 40, with its left edge at 691 and 661. The plan's ladder has rungs only for a dragonfly wider than 190 or one that meets a sight, so nothing was changed. Its width also changes with its turn as it flies. If the director wants it at 110 or more, the value to change is `RIDE_FIX.flyScale` (for example 2.2; `?flyscale=` tries it). That is the director's choice.
+
+## The engagement round (1 January 2027)
+
+(Labelled E1 to E4, so that they cannot clash with the numbers above.)
+
+E1. **For the writer: a sentence for the weed on Buoy 3 (WD-2).** After Buoy 3 has been lifted, the child may pull the ball of weed away from it, but Florence's words still ask the child to drag the buoy up. One sentence that asks the child to pull the weed off is needed, and a short name for the ring.
+E2. **For the director: there are no fish scales in Follow Ripple (WD-4).** The plan gives the wet prints and the fish scales to the lamp. Only the prints exist. Should scales be placed, and where?
+E3. **For the director: the lamp at the Fork (WD-4).** By the rule of the shared pieces it has strength 3 there, and on the far water it is faint. Is that enough for the first stop with the lamp?
+E4. **For the director: Old Grey's landing (WD-6).** The heron has no wings that move, so it comes down with its body still, and it stands small at the far side of the pool. Is a flight with wings wanted, or another place?

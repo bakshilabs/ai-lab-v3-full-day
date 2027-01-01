@@ -18,6 +18,8 @@ import { Boxes, vcMat, mistify } from '../../reserve/common.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../reserve/discoveries.js';
+import { lamp } from '../../../engage/lamp.js';
+import { bright } from '../../reserve/engage.js';
 import { findingFlow } from '../../reserve/found-step.js';
 import { speakable } from '../../../explorer/speak.js';   // the speaker button on the ranger's sheet (../../game/PART-2-PLAN.md section 9.4)
 
@@ -114,6 +116,8 @@ window.wild = { get step() { return step; }, get ready() { return ready; }, reco
     for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const v = new THREE.Vector3(x, y, z).project(cam); if (v.z > 1) continue; const px = (v.x + 1) / 2 * r.width; x0 = Math.min(x0, px); x1 = Math.max(x1, px); } return x1 > x0 ? Math.round(x1 - x0) : 0; },
   rippleAt: () => ripple.visible ? project(ripple.position.x, ripple.position.y + 0.45, ripple.position.z, canvas.getBoundingClientRect()) : null,
   route: () => route ? { n: route.dots.length, shown: route.dots.filter((m) => m.visible).length, solid: route.solid, end: route.end && route.end.toArray(), name: route.name ? route.name.textContent : null } : null,
+  // for measuring the light: the same view in another light
+  light: (k, name = null) => { if (name) applyLook(sR, reserveLook(name), { centre: lookAt, half: 60 }); else setDusk(k, lookAt, true); },
   where: (name) => { const p = WHERE[name]; if (!p) return null; const r = canvas.getBoundingClientRect(); return project(...p(), r); }, at: (x, y, z) => project(x, y, z, canvas.getBoundingClientRect()) };
 const WHERE = {};
 
@@ -138,9 +142,13 @@ const targets = document.createElement('div'); targets.id = 'targets'; $('view')
 // =====================================================================================================================================================
 const sR = newScene(60); sR.minAspect = 1.7;
 const R = buildReserve(sR, { weed: 'today', cleared: 'all', life: 'quiet', people: { ranger: [-9, 0.1, -12, 0, true] } });
+// (engagement plan WD-4) the river is no darker than this share of the whole dusk, so that nothing outside the lamp's pool falls below 35 per cent of its brightness by day (measured,
+// game/ENGAGE-NOTES.md). The time on the Tracker goes on as before. ?duskmost= and ?lamp= are for measuring
+const DUSK_MOST = +(QS.get('duskmost') || 0.8), LAMP = +(QS.get('lamp') ?? 6);
+let L10 = null;
 let duskK = 0, lookNow = reserveLook('dusk', { k: 0 }), lookAt = [-9, -8];
-function setDusk(k, centre = lookAt, force = false) { k = Math.max(0, Math.min(1, k)); if (!force && Math.abs(k - duskK) < 0.004 && centre === lookAt) return; duskK = k; lookAt = centre; lookNow = reserveLook('dusk', { k });
-  applyLook(sR, lookNow, { centre, half: 60 }); bowLamp.setNight(Math.max(0.55, lookNow.night || 0)); trk.time = lookNow.time; holtFillSet(); }
+function setDusk(k, centre = lookAt, force = false) { k = Math.max(0, Math.min(1, k)); if (!force && Math.abs(k - duskK) < 0.004 && centre === lookAt) return; duskK = k; lookAt = centre; lookNow = { ...reserveLook('dusk', { k: k * DUSK_MOST }), time: reserveLook('dusk', { k }).time };
+  applyLook(sR, lookNow, { centre, half: 60 }); bowLamp.setNight(Math.max(0.55, lookNow.night || 0)); trk.time = lookNow.time; holtFillSet(); if (L10) L10.on(lampK()); }
 // (plan round 2, item 10 = first plan item 15) a soft fill light at the Otter Holt, so that Ripple's face and whiskers show there: the look's own sky light,
 // 40 per cent of its strength, from a point between her and the canoe; it reaches no further than 3 units, so it lights only the holt
 // (the label "Otter Holt" on the Tracker now stands 25 above the holt's line instead of 5 below it, so that it is at least 14 pixels clear of the dot)
@@ -358,7 +366,26 @@ const settle = () => wait(0.5);
 
 // ---- the reserve's own tick, and the level's after it ---------------------------------------------------------------------------------------------
 const extra = [];
-sR.tick = (t, dt) => { R.tick(t, dt); for (const f of [...extra]) f(t, dt); tickTracker(t); holdSigns(); };
+// the lamp at the bow follows the pointer over the water and the banks. It finds the ground by going along the pointer's line in short steps
+const lampRay = new THREE.Raycaster(), lampV = new THREE.Vector2(), lampP = new THREE.Vector3(), LAMP_R = 2.2;
+function groundUnder(e) { const r = canvas.getBoundingClientRect(); lampV.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); lampRay.setFromCamera(lampV, cam); const { origin: o, direction: d } = lampRay.ray;
+  for (let q = 0.8; q < 16; q += 0.25) { lampP.copy(d).multiplyScalar(q).add(o); const h = R.groundAt(lampP.x, lampP.z); if (lampP.y <= h) { lampP.y = h; return lampP; } } lampP.y = Math.max(R.groundAt(lampP.x, lampP.z), Math.min(lampP.y, 2.5)); return lampP; }
+// its strength by the rule of engage/GATE.md, point 4, from the measured ground of each stop: none at the beginning, strength 3 in a whiter light from the Fork to the Footbridge (25 to 45 per cent
+// of white), and strength 6 in a warmer light at the Upper Riffle (below 25 per cent)
+const WHITER = new THREE.Color('#fff0dc'), WARMER = new THREE.Color('#ffe2b0');
+const lampK = () => { const late = Math.max(0, Math.min(1, (duskK - 0.7) / 0.3)); L10.light.color.copy(WHITER).lerp(WARMER, late); R.water.uniforms.uLampCol.value.copy(L10.light.color); return Math.max(0, Math.min(1, (duskK - 0.1) / 0.15)) * (0.5 + 0.5 * late); };
+if (LAMP > 0) L10 = lamp({ THREE, scene: sR.scene, camera: cam, view: $('view'), ground: groundUnder, radius: LAMP_R, strength: LAMP });
+// things that glint as the lamp crosses them at the Footbridge: the four wet prints, and with them four plain things, two stones of the ledge and the two nearest tufts of reeds, which answer
+// in the same way, so that the light never singles out a sign. (The level has no fish scales.)
+const SPARK_GEO = (() => { const b = new Boxes(); b.box(0, -0.13, 0, 0.022, 0.26, 0.022, '#ffffff'); b.box(0, -0.011, 0, 0.26, 0.022, 0.022, '#ffffff'); return b.mesh(new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false })); })();
+let glinted = 0, spots = [];
+function glintAt(p) { glinted++; const m = new THREE.Mesh(SPARK_GEO.geometry, SPARK_GEO.material); m.position.set(...p); m.raycast = () => {}; m.scale.setScalar(0.001); R.group.add(m); tw(0.45, (k) => { m.quaternion.copy(cam.quaternion); m.scale.setScalar(Math.max(0.001, Math.sin(k * Math.PI))); }).then(() => { m.removeFromParent(); }); }
+function glintsOn(on) { if (!L10) return; spots = []; if (on) { const reeds = []; R.group.traverse((o) => { if (o.userData.kind === 'reed' && o.userData.list) for (const [x, y, z] of o.userData.list) { const d = Math.hypot(x - STOPS.ledge.look[0], z - STOPS.ledge.look[2]); if (d > 1.5 && z < STOPS.ledge.pos[1]) reeds.push([d, x, y + 0.9, z]); } }); reeds.sort((a, b) => a[0] - b[0]);
+    spots = [...prints.map((p) => [p.position.x, p.position.y + 0.06, p.position.z]), ...STEP.slice(1, 3).map(([x, y]) => [x + 0.52, y - 0.05, BR.z + 2.38]), ...reeds.slice(0, 2).map((q) => q.slice(1))]; while (spots.length < 8) { const [x, y] = STEP[spots.length % 4]; spots.push([x - 0.4, y - 0.1, BR.z + 2.38]); } }
+  L10.glints(spots.map((at) => ({ at, fn: () => glintAt(at) }))); }
+window.wild.glinted = () => glinted; window.wild.glintSpots = () => { const r = canvas.getBoundingClientRect(); return spots.map((p) => project(...p, r).slice(0, 2)); };
+function lampTick(dt) { if (!L10) return; L10.tick(dt); const p = L10.light.position, u = R.water.uniforms; u.uLamp.value.set(p.x, p.z, LAMP_R * 1.3, L10.light.intensity / LAMP * 0.5); }
+sR.tick = (t, dt) => { R.tick(t, dt); lampTick(dt); for (const f of [...extra]) f(t, dt); tickTracker(t); holdSigns(); };
 function holdSigns() { if (!sayRanger.hide) sayRanger.pos.set(...(resultRangerAt || (rangerFollow ? headOf(ranger, 0.2) : RANGER_SIGN_AT))); }
 const life = alive(sR, R); life.add(ranger); life.add(quietOwl);
 
@@ -541,7 +568,7 @@ async function toBridge(ways, sec) { step = 'toBridge';
 
 // 3. Stop 2, the Footbridge, 21:05
 async function atBridge() {
-  step = 'bridge'; ready = false; clearTargets(); stopAt(STOPS.bridge); setDusk(0.625, [STOPS.bridge.look[0], STOPS.bridge.look[2]], true); ambience('dusk', 'footbridge', { weed: true });
+  step = 'bridge'; ready = false; clearTargets(); glintsOn(true); stopAt(STOPS.bridge); setDusk(0.625, [STOPS.bridge.look[0], STOPS.bridge.look[2]], true); ambience('dusk', 'footbridge', { weed: true });
   for (const p of prints) p.visible = false; J.prints = 0;
   trk.signal = false; trk.guess = null; drawGuess(); setTrkSay(null); says(WORDS.bridge);
   const me = stage.run; await wait(T(2)); if (me !== stage.run) return;
@@ -581,7 +608,7 @@ async function afterBridge() { step = 'afterBridge'; ready = false; await settle
   // the plate sits on the water towards the arch, kept clear of the Tracker in the bottom right
   const at = clampTo(toView([1.0, 0.05, -26.2])); arrowPlate('arch', WORDS.arch, [Math.min(at[0], vr.width * 0.64), Math.min(Math.max(at[1], vr.height * 0.6), vr.height * 0.7)], 'up', 'below', () => goRiffle(), false, { ways: [archWay()], name: WORDS.places.riffle, going: WORDS.going.arch }); ready = true; }
 function archWay() { const from = [canoe.position.x, canoe.position.z]; return Math.hypot(from[0] - 4.5, from[1] + 18) > 1 ? [from, [1.0, -24.6], ...WAYS.bridgeRiffle.slice(3)] : WAYS.bridgeRiffle; }
-async function goRiffle() { if (step !== 'afterBridge' || !ready) return; ready = false; counts.moveOn++; beep(600, 0.08); clearTargets(); says([]); step = 'toRiffle'; waited(8);
+async function goRiffle() { if (step !== 'afterBridge' || !ready) return; ready = false; counts.moveOn++; beep(600, 0.08); clearTargets(); glintsOn(false); says([]); step = 'toRiffle'; waited(8);
   ripple.visible = true; trk.signal = true;
   const way = archWay();
   const ok = await glide(way, 8, STOPS.riffle, { dusk: 1, ripple: swimAhead(6, { porpoise: true }) }); if (!ok) return; await atRiffle(); }
@@ -720,7 +747,7 @@ async function resultStep() {
   // under the picture: the Tracker's label, then the plain evidence beside it, and only then a cross
   const card = document.createElement('div'); card.className = 'tres';
   card.innerHTML = `<div class="lab"><b>${esc(WORDS.trkName)}:</b> ${esc(WORDS.trkPool)}<span class="lamps">${sureHTML(5)}</span></div><div class="ev">${evidenceSvg()}</div><div class="mk" role="img" aria-label="cross">✕</div>`;
-  tray([card]); says(WORDS.result); jingle();
+  tray([card]); says(WORDS.result); jingle(); bright();
   // the evidence has fully arrived before the cross appears, whatever the speed (8 Dec 2026: no race with a fixed wait)
   await wait(T(0.9)); const ev = card.querySelector('.ev'); ev.classList.add('in'); await Promise.all([wait(T(0.9)), settled(ev)]); card.querySelector('.mk').classList.add('in'); beep(300, 0.12);
   writeRecord(); evid.paw(); tell('end');

@@ -115,7 +115,9 @@ const X1 = { '0-the-quiet-river': 'There is nothing to press there. Click a yell
 const X1_FREE = `${PRESS}, canvas, a, input, label, select, textarea, [data-toy], [data-instruct], [data-instruct-free], .press-corner, [class^="dg-"], [class*=" dg-"], #mapbar, .world-start, .note, .dq-ans, .slip, .str, [data-drop], [data-slip], [data-card], .tcard, .dpin, .tool, #ringsvg .rimhit, #ringsvg .grip, #ringsvg .handle, [role="button"], .ringplate, .datep, .arrowp, .ring, .grip, .trydemo, .plancard, .trythumb`;   // (second builder) the levels' own pressable things, so a press on them never says "nothing to press"
 function uselessClicks() { const id = (location.pathname.match(/levels\/([^/]+)\//) || [])[1], words = X1[id]; if (!words) return; let said = false, line = null;
   const soft = () => import('../../level-kit/sound.js').then((k) => { try { k.beep && k.beep(560, 0.09); } catch (e) { /* no sound */ } }).catch(() => {});
-  addEventListener('click', (e) => { const t = e.target; if (!(t instanceof Element) || document.body.dataset.instruct) return;
+  // the browser also reports a click when a thing has been pulled and let go somewhere else: that was a pull and not a missed click
+  let downAt = null; addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; }, true);
+  addEventListener('click', (e) => { const t = e.target; if (!(t instanceof Element) || document.body.dataset.instruct) return; if (e.detail && downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8) return;
     if (!t.closest('.band, #view, .view')) return; if (t.closest(X1_FREE)) return;
     soft(); if (said) return; const say = document.getElementById('say'); if (!say) return; said = true;
     line = document.createElement('p'); line.className = 'x1'; line.textContent = words; say.append(line);

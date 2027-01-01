@@ -17,7 +17,7 @@ const wild = (fn, arg) => fr.evaluate(fn, arg);
 const step = () => wild(() => window.wild.step);
 async function until(test, what, sec = 120) { const end = Date.now() + sec * 1000; while (Date.now() < end) { if (await test()) return; await page.waitForTimeout(150); } throw new Error(`waited too long for ${what} (step ${await step()})`); }
 const atStep = (s, sec) => until(async () => (Array.isArray(s) ? s : [s]).includes(await step()), `step ${s}`, sec);
-const T = () => wild(() => window.wild.targets());
+const T = () => wild(() => { const t = window.wild.targets(); return { ...t, heap: t.heap || window.wild.bank() }; });   // the heap is no longer a thing to press; a raft is pulled to the bank in front of it
 async function glideTo(x, y, steps = 14) { await page.mouse.move(x, y, { steps }); await page.waitForTimeout(120); }
 async function clickAt(x, y) { await glideTo(x, y); await page.mouse.down(); await page.waitForTimeout(70); await page.mouse.up(); await page.waitForTimeout(200); }
 async function button(text, sec = 60) { let b = null; await until(async () => { b = (await T()).buttons.find((x) => x.text.startsWith(text) && x.at); return !!b; }, `the button "${text}"`, sec); log('click', JSON.stringify(text)); await clickAt(b.at[0], b.at[1]); }
@@ -27,14 +27,14 @@ async function close() { let c = null; await until(async () => { c = (await T())
 async function dragRaft(i, toHeap = true) { const t = await T(), r = t.rafts.find((x) => x.i === i); if (!r || !r.at || r.done) return false;
   await glideTo(r.at[0], r.at[1]); await page.mouse.down(); await page.waitForTimeout(80);
   const to = toHeap ? t.heap : [r.at[0] - 120, r.at[1] + 40]; await page.mouse.move(to[0], to[1], { steps: 24 }); await page.waitForTimeout(150); await page.mouse.up();
-  log(toHeap ? 'dragged raft' : 'dropped raft in the water', i); await page.waitForTimeout(toHeap ? 1300 : 700); return true; }
+  log(toHeap ? 'dragged raft' : 'dropped raft in the water', i); await page.waitForTimeout(toHeap ? 1300 : 700); await until(async () => !(await wild(() => window.wild.pulling)), 'the raft to land'); return true; }
 async function rakeAll(careless) { await atStep('rake'); await page.waitForTimeout(1800); await snap('rake-start');
   if (careless) { const t = await T(); await clickAt(t.heap[0], t.heap[1]); log('clicked the heap with nothing chosen'); await dragRaft(0, false); await snap('raft-dropped-in-water');
     const r = (await T()).rafts.find((x) => x.i === 1); await clickAt(r.at[0], r.at[1]); const h = (await T()).heap; await clickAt(h[0], h[1]); log('clicked raft 1, then the heap'); await page.waitForTimeout(1300); }
-  for (let k = 0; k < 6; k++) { const t = await T(), left = t.rafts.filter((r) => !r.done && r.at); if (!left.length) break;
+  for (let k = 0; k < 12; k++) { const t = await T(), left = t.rafts.filter((r) => !r.done && r.at); if (!left.length) break;
     if (careless && t.rafts.filter((r) => r.done).length >= 3) { await snap('three-rafts'); await button('Let the crew finish'); await page.waitForTimeout(4500); break; }
     await dragRaft(left[0].i); if (k === 2) await snap('three-rafts'); }
-  await until(async () => (await T()).rafts.every((r) => r.done), 'all rafts on the heap', 30); await page.waitForTimeout(800); await snap('rafts-done'); }
+  await until(async () => (await T()).rafts.every((r) => r.done), 'all rafts on the heap', 120); await page.waitForTimeout(800); await snap('rafts-done'); }
 async function threeWeeks(name) { await button('See the river in three weeks'); await page.waitForTimeout(3000); await snap(`${name}-weeks`); }
 async function goodPath(barId, { guide = true, careless = false } = {}) {
   await atStep('barrier'); await page.waitForTimeout(800); await snap('barrier-choice'); await barTo(barId); await page.waitForTimeout(700); await snap('barrier-drawn');

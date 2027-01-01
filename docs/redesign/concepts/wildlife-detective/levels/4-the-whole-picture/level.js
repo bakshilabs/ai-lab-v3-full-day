@@ -19,6 +19,8 @@ import { pages, hold as holdOn, point, ghost as showHand } from '../../../instru
 import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../reserve/discoveries.js';
 import { findingFlow } from '../../reserve/found-step.js';
+import { note, chord } from '../../../engage/sound.js';
+import { breath, bright } from '../../reserve/engage.js';
 import { speakable } from '../../../explorer/speak.js';   // the speaker button on the ranger's sheet (../../game/PART-2-PLAN.md section 9.4)
 
 const PART = '4-the-whole-picture', KEY = 'wildlife.v1';
@@ -374,7 +376,6 @@ const mkKnob = (cls, icon, label) => { const g = el('g', { class: cls, role: 'bu
 const grip = mkKnob('grip', 'M0 -14 V14 M-14 0 H14 M0 -14 l-5 5 M0 -14 l5 5 M0 14 l-5 -5 M0 14 l5 -5 M-14 0 l5 -5 M-14 0 l5 5 M14 0 l-5 -5 M14 0 l-5 5', 'Move the ring');   // (builder) names for screen readers
 const handle = mkKnob('handle', 'M-11 0 H11 M-11 0 l5 -5 M-11 0 l5 5 M11 0 l-5 -5 M11 0 l-5 5', 'Make the ring larger or smaller'); handle.querySelector('circle.face').setAttribute('r', 18);   // (plan round 1, item 4) radius 18
 const ghost = el('circle', { class: 'ghost', r: 40 }); ghost.style.display = 'none';
-const NOTES = [523.25, 659.25, 783.99, 1046.5];
 
 // (backlog plan 7) the largest ring is 40, not 75: the middle stays in the picture and at least three quarters of the rim is inside it (fitRing)
 const R0 = 8, RMIN = 3, RMAX = 40, LARGE = 34, RSTEP = 3;
@@ -436,7 +437,12 @@ function ringWords(th = threads) { const lit = KINDS.filter((k) => th[k]), n = l
 function resultWords() { const place = placeName(ring), s = [ringWords()];
   if (arrow === 'downstream') s.push(`It lies round ${place}, and the trouble is growing downstream.`); else s.push(`It lies round ${place}. Your arrow points ${WORDS.dirWord[arrow]}, and the carpet has grown downstream.`);   // (builder) the second form
   return [s.join(' ')]; }
-async function lightThreads(prev) { const now = threads; let i = 0; for (const k of KINDS) { if (now[k] && !prev[k]) { await wait(0.12); beep(NOTES[KINDS.indexOf(k)], 0.22); i++; } } if (KINDS.every((k) => now[k]) && i) { await wait(0.2); chime(); } }
+// (engagement plan WD-7) each thread that the ring takes plays the next note of one row, and gives its note up when it is let go, so that four held threads are the whole row
+let whole = false;
+async function lightThreads(prev) { const now = threads; let n = KINDS.filter((k) => now[k] && prev[k]).length; if (!KINDS.every((k) => now[k])) whole = false; for (const k of KINDS) if (now[k] && !prev[k]) { note(n++); await wait(0.12); } }
+// when the ring is let go with all four held: a breath of 0.4 seconds, a large chord, and the light of the land up by a tenth for one second. Once each time the ring comes to hold all four
+async function gather() { if (whole || !KINDS.every((k) => threads[k])) return; whole = true; await breath({ sec: 0.4 }); if (!whole) return; chord({ size: 'l' }); let f = 1;
+  await tw(1.3, (k) => { const q = 1 + 0.1 * (k < 1 ? Math.min(1, k * 8, (1 - k) * 8) : 0); sR.sun.intensity *= q / f; sR.hemi.intensity *= q / f; f = q; }); }
 
 // =====================================================================================================================================================
 // Dragging and clicking: the ring from its plate, moving it, its handle. Every drag can also be done as two clicks
@@ -493,7 +499,7 @@ let liveT = 0; function live() { const th = holds(ring); if (KINDS.some((k) => t
 function released(kind) { counts.decisions++; voice('rope'); beep(kind === 'size' ? 640 : 600, 0.06); firstAct();
   const prev = threads; threads = holds(ring); lightThreads(prev); const n = KINDS.filter((k) => threads[k]).length; kindsShow();
   if (telling) { if (kind === 'size' && ring.r < telling.r0 - 0.01) telling.shrunk = true; return; }
-  const all = possible().every((k) => threads[k]), large = ring.r > LARGE;
+  gather(); const all = possible().every((k) => threads[k]), large = ring.r > LARGE;
   if (step === 'result') { says([...resultWords(), ...(all && large ? [WORDS.large] : [])]); writeRecord(); return; }
   // (backlog plan 7) nothing moves on by itself after a release: the child confirms the ring with "This is the place"
   if (step === 'ring' && confirming) ringTools();
@@ -786,7 +792,7 @@ async function pickArrow(k) { if (!ready || !['arrow', 'result'].includes(step) 
   writeRecord(); if (step === 'arrow') { await holdOn([WORDS.grown], { say: says, tray: setActs, button: btn, next: WORDS.nextW }); if (me !== stage.run) return; showResult(true); } else { says([WORDS.grown, ...resultWords()]); ready = true; } }
 // 6. The result
 async function showResult(first) { step = 'result'; ready = false; tray([]); showArrows = true; const fading = []; for (const k of KINDS) if (!layers[k]) fading.push(setLayer(k, true, 0.6)); says(resultWords());
-  if (first) { jingle(); evid.map(); }
+  if (first) { bright(); jingle(); evid.map(); }
   speech.hidden = true; writeRecord(); if (first) tell('end'); await Promise.all([wait(0.6), ...fading]); /* (8 Dec 2026) every layer has faded in before the way on appears */
   // (plan round 1, item 4) before any card: the arrows, handles, threads' pictures and legend fade (0.3 s), and the clear picture of the child's ring and
   // the Tracker's dotted guess holds for 2 seconds; then the ranger's card comes in at the right-hand edge, no wider than 340 pixels

@@ -20,6 +20,10 @@ import { speakable } from '../../../explorer/speak.js';   // the speaker button 
 import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../reserve/discoveries.js';
 import { findingFlow } from '../../reserve/found-step.js';
+import { pull } from '../../../engage/hand.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { sfx } from '../../../engage/sound.js';
+import { after, bright, heldBreath, unitAt } from '../../reserve/engage.js';
 
 const PART = '3-rain-on-the-river', KEY = 'wildlife.v1';
 // ---- the readings of the six sampling points and the four buoys (BRIEF.md, "The readings"). Florence's words and every tube are built from these --
@@ -132,6 +136,7 @@ window.wild = { get step() { return step; }, get ready() { return ready; }, reco
     return JSON.stringify({ dist: +h.distance.toFixed(2), point: h.point.toArray().map((v) => +v.toFixed(2)), path: path.slice(0, 5), mat: m && m.type, colour: m && m.color && m.color.getHexString(), emissive: m && m.emissive && m.emissive.getHexString(), vc: !!(m && m.vertexColors), verts: o.geometry.attributes.position.count }); },
   where: (name) => { const f = WHERE[name]; if (!f) return null; const r = canvas.getBoundingClientRect(); return project(...f(), r); }, at: (x, y, z) => project(x, y, z, canvas.getBoundingClientRect()) };
 const WHERE = {};
+let weedTo = null; window.wild.weedWay = () => weedTo;   // for the proof script: where the pull of the weed ends, in pixels of the page
 
 setPlace({ number: 5, town: 'Wildlife Detective,', level: 'Rain on the River' });
 // the pile of evidence in the top right: a photograph, a paw print, a tube and a map. The tube fills in at the end of this level
@@ -261,8 +266,8 @@ async function glideTo(v, sec, o = {}) { const me = stage.run, a = { eye: V.eye.
   if (me !== stage.run) return false; setView(v); light([v.eye[0] + (v.at[0] - v.eye[0]) * 0.3, v.eye[2] + (v.at[2] - v.eye[2]) * 0.3]); return true; }
 
 // ---- the reserve's own tick, and the level's after it ------------------------------------------------------------------------------------------
-const extra = [];
-sR.tick = (t, dt) => { R.tick(t, dt); P.tickProps(t, dt); for (const f of [...extra]) f(t, dt); };
+const extra = [], bursts = makeBursts(THREE, sR.scene);
+sR.tick = (t, dt) => { bursts.tick(dt); R.tick(t, dt); P.tickProps(t, dt); for (const f of [...extra]) f(t, dt); };
 const life = alive(sR, R); for (const o of [oxy, clr, jar, box, dip, rack]) life.add(o);
 // (repairs after the release of 9 December, repair 5) two toys on the lab's wall, neither of them a button (no outline, no yellow, no pointer hand):
 // the timber panel creaks and rocks 0.01 radians and back in 0.4 seconds (backlog plan 6: the clock toy went with the clock)
@@ -516,7 +521,7 @@ async function benchNext() { clearTargets(); step = 'bench'; ready = false;
       const t = ring(id, WORDS.tester[id], [at[0], at[1] + (id === 'stand' ? 0 : id === 'strips' ? 20 : 44)], id === 'stand' ? 120 : sz, side, () => { if (grabbed) grabbed.pick(t); }); t.id = id; T2.push(t); }
     const gp = bt.localToWorld(new THREE.Vector3(0, 0.1, 0)); WHERE.bottle = () => gp.toArray(); for (const t of T2) WHERE[t.id] = () => null;
     draggable({ obj: bt, grip: gp, icon: 'bottle', name: WORDS.name[nb.p], targetsOf: () => T2, onDrop: (t) => runTest(t.id) }); ready = true; };
-  const runTest = async (id) => { ready = false; clearTargets(); bt.position.copy(to); left.delete(id); if (byHand) counts.decisions++;
+  const runTest = async (id) => { ready = false; heldBreath(); clearTargets(); bt.position.copy(to); left.delete(id); if (byHand) counts.decisions++;
     if (id === 'oxygen' || id === 'stand') { await pourInto(bt, oxy); await oxy.fill(r.tint, 0.18 + r.murk * 0.6); await oxy.rise(r.h, T(1.4)); }
     if (id === 'clear' || id === 'stand') { await pourInto(bt, clr); await clr.pour(r.tint, r.murk); await lookDown(r, id === 'stand' ? 0.9 : 1.6); }
     if (id === 'strips' || id === 'stand') await dipStrip(bt);
@@ -588,12 +593,28 @@ async function liftBuoy() { if (step !== 'buoyCheck' || !ready || buoyCheck.lift
     onMove: (k) => { b3.position.y = base + k * 2.1; if (ball) ball.visible = k > 0.3; if (k > 0.05 && Math.random() < 0.2) R.ring(b3.position.x, b3.position.z, 0.7); },
     onDrop: async () => { clearTargets(); ready = false; const from = b3.position.y; voice('glug'); await tw(T(0.6), (k) => { b3.position.y = from + (base + 2.1 - from) * ease(k); }); if (ball) ball.visible = true; voice('plop');
       // the reveal: the sensor comes out wrapped in a dripping green ball of weed as big as a football; the ranger pulls it away
-      waited(T(3.2)); await wait(T(0.9)); ranger.point(b3.position.x, 0.6, b3.position.z); await wait(T(0.6)); voice('plop');
-      if (ball) { const bp = ball.position.clone(); await tw(T(0.8), (k) => { ball.position.set(bp.x - k * 0.9, bp.y - k * 0.4, bp.z + k * 0.6); }); ball.visible = false; ball.position.copy(bp); R.ring(b3.position.x - 1, b3.position.z + 0.6, 1.0); }
+      waited(T(3.2)); await wait(T(0.9));
+      if (!ball || !await tearWeed(ball)) { ranger.point(b3.position.x, 0.6, b3.position.z); await wait(T(0.6)); voice('plop');
+        if (ball) { const bp = ball.position.clone(); await tw(T(0.8), (k) => { ball.position.set(bp.x - k * 0.9, bp.y - k * 0.4, bp.z + k * 0.6); }); ball.visible = false; ball.position.copy(bp); R.ring(b3.position.x - 1, b3.position.z + 0.6, 1.0); } }
       ranger.lower(); await wait(T(2)); buoyRead.B3 = 'Poor'; tag.el.innerHTML = `${esc(WORDS.buoyShort.B3)}<b>${esc(buoyRead.B3)}</b>`; tag.el.classList.add('poor', 'blink'); beep(980, 0.05, 'sine'); screen.draw();
       buoyCheck.lifted = true; buoyCheck.log.push('lift'); writeRecord(); says(WORDS.liftSaid); await settle(); step = 'canoeDone'; ready = true;
       setActs([btn(WORDS.back, 'sun', async () => { if (step !== 'canoeDone' || !ready) return; ready = false; setActs([]); beep(520, 0.08); tag.hide = true; await glideTo(VIEWS.bench, 2, { intoLab: true }); await disagreement(); })]); } });
   WHERE.buoy = () => gp.toArray(); ready = true; }
+// (engagement plan WD-2) the ball of weed is the next press. The child pulls it away from the buoy: it stretches, and at the end it comes off with a slap and a few drops, and the canoe
+// rocks by 2 degrees. Gives true when the child has torn it off; false after a plain click, or after 6 seconds without a press, and then the ranger pulls it away as before
+const WEED_WAY = [-0.9, -0.4, 0.6];
+function tearWeed(ball) { return new Promise((go) => { const bp = ball.position.clone(), bs = ball.scale.clone(), mid = () => new THREE.Vector3(b3.position.x + ball.position.x - bp.x, b3.position.y - 1.85 + ball.position.y - bp.y, b3.position.z + ball.position.z - bp.z);
+  const m0 = mid(), m1 = m0.clone().add(new THREE.Vector3(...WEED_WAY)), vr = vrect(), a = toView(m0), b = toView(m1); let P = null, late = null, ticks = 0, over = false;
+  const place = (k, shake = [0, 0]) => { ball.scale.set(bs.x * (1 + 0.5 * k), bs.y * (1 - 0.12 * k), bs.z * (1 + 0.15 * k)); ball.position.set(bp.x + WEED_WAY[0] * k, bp.y + WEED_WAY[1] * k + 1.85 * (ball.scale.y - bs.y), bp.z + WEED_WAY[2] * k);
+    const q = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; r.b.style.left = `${q[0] + shake[0]}px`; r.b.style.top = `${q[1] + shake[1]}px`; };
+  const end = (torn) => { if (over) return; over = true; if (late) late(); P.stop(); r.b.remove(); if (!torn) { place(0); ball.position.copy(bp); ball.scale.copy(bs); go(false); return; }
+    sfx('slap'); const p = [m1.x, Math.max(0.15, m1.y), m1.z]; bursts.burst('drops', { x: p[0], y: p[1], z: p[2] }, { size: 'm', unit: unitAt(cam, p, canvas) }); R.ring(m1.x, m1.z, 1.0); ball.visible = false; ball.position.copy(bp); ball.scale.copy(bs);
+    const body = canoe.body; if (body) tw(1.2, (k) => { body.rotation.z = Math.sin(k * Math.PI * 3) * 0.035 * (1 - k); }); go(true); };
+  weedTo = [vr.left + b[0], vr.top + b[1]];
+  const r = ring('weed', '', a, 110, 'above', () => end(false)), wait6 = () => { if (late) late(); late = after(6, () => end(false)); };
+  P = pull({ view: r.b, hit: () => { if (late) late(); late = null; return true; }, from: [vr.left + a[0], vr.top + a[1]], to: [vr.left + b[0], vr.top + b[1]], sound: false, onHint: (k) => place(k),
+    onProgress: (k, { held, shake }) => { place(k, shake); const n = Math.floor(k * 10 + 1e-6); if (n > ticks && held) sfx('squeak', { gain: 0.8 }); ticks = n; if (!held && k === 0) wait6(); }, onDone: () => end(true) });
+  ready = true; wait6(); }).then((torn) => { ready = false; return torn; }); }
 async function goTrust() { if (step !== 'buoyCheck' || !ready) return; ready = false; counts.moveOn++; beep(600, 0.08); setActs([]); $('tray').replaceChildren(); await trustStep(); }
 // a tube of the pool and at least one from above it (the same rule as water.compare)
 const poolAndAbove = () => tubes.some((t) => t.p === 'S4') && tubes.some((t) => ['S1', 'S2', 'S3'].includes(t.p));
@@ -609,7 +630,7 @@ async function trustStep() { step = 'trust'; ready = false; says(WORDS.trustQ); 
 
 // 5. The result: the rack fills the picture, with the rain behind it
 async function resultStep() { step = 'result'; ready = false; clearTargets(); setActs([]); await glideTo(VIEWS.rack, 1.2); showRackSigns(true); drawGuessTags(disagreed);
-  says(resultWords()); jingle();
+  says(resultWords()); jingle(); bright();
   const hasPool = tubes.some((t) => t.p === 'S4'); let sp = null;
   if (hasPool) { sp = plate(sR, '', [SCI_AT[0], TOP + 0.95, SCI_AT[1]], 'speech'); sp.el.innerHTML = `<span class="who">${esc(WORDS.scientist)}</span>${esc(WORDS.sci)}`; speakable(sp.el); resultSpeech = sp;
     // keep the whole speech box inside the picture on narrow screens: it slides sideways and its tail stays pointing at the scientist

@@ -7,7 +7,7 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
-const PORT = 8821, LEVEL = '/concepts/wildlife-detective/levels/0-the-quiet-river/index.html';
+const PORT = +(process.env.PORT || 8821), LEVEL = '/concepts/wildlife-detective/levels/0-the-quiet-river/index.html';
 // a page that holds the level in a frame, as the joined game will, and keeps every message the level sends
 const FRAME = `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style><script>window.msgs=[];addEventListener('message',(e)=>msgs.push(e.data));</script><iframe id="f"></iframe>`;
 const srv = http.createServer((q, r) => { if (q.url.startsWith('/__frame')) { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(FRAME); }

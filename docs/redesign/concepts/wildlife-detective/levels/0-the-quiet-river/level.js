@@ -15,6 +15,7 @@ import { MINE, lantern } from '../../reserve/machines.js';
 import { kingfisher, otter, otterTricks, heron, dragonfly, deer, frog } from '../../reserve/animals.js';
 import { Boxes, vcMat, mistify } from '../../reserve/common.js';
 import { buildMap } from './worldmap.js';
+import { bright } from '../../reserve/engage.js';
 import { titleBeat } from '../../../world/title.js';
 import { findingFlow } from '../../reserve/found-step.js';
 import { briefing } from '../../../explorer/briefing.js';   // the mission briefing card (../../game/PART-2-PLAN.md section 4)
@@ -499,7 +500,7 @@ async function dart() { if (fly.visible) { fly.act(); return; } fly.visible = tr
   fly.busy = false; }
 
 function result() {
-  step = 'result'; ready = true; jingle();
+  step = 'result'; ready = true; jingle(); bright();
   sayAngler.hide = true; sayRanger.el.textContent = WORDS.ranger2; speakable(sayRanger.el); sayRanger.hide = false; ranger.face('smile'); ranger.arms[1].rotation.x = -0.3; if (frame) frame.visible = false;
   says(resultWords(found, sawFly));
   const next = QS.get('next');

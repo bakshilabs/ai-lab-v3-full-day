@@ -4,7 +4,7 @@ import { createRequire } from 'module'; import fs from 'fs'; import http from 'h
 const require = createRequire('/'), { chromium } = require('playwright');
 export const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
-export const PORT = 8825, BASE = `http://localhost:${PORT}`, LEVEL = '/concepts/wildlife-detective/levels/4-the-whole-picture/index.html', HERE_URL = '/concepts/wildlife-detective/levels/4-the-whole-picture';
+export const PORT = +(process.env.PORT || 8825), BASE = `http://localhost:${PORT}`, LEVEL = '/concepts/wildlife-detective/levels/4-the-whole-picture/index.html', HERE_URL = '/concepts/wildlife-detective/levels/4-the-whole-picture';
 export async function serve() { const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
   await new Promise((r) => srv.once('listening', r)); return srv; }
 export const launch = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

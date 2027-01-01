@@ -12,6 +12,11 @@ import { mixLook } from '../../reserve/looks.js';
 import { alive } from '../../reserve/alive.js';
 import { classDone } from '../../reserve/settle.js';
 import { ambience, voice } from '../../reserve/reserve-sound.js';
+import { pull, hold as holdOn } from '../../../engage/hand.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { wave } from '../../../engage/wave.js';
+import { sfx } from '../../../engage/sound.js';
+import { breath, bright, heldBreath, mood, openOut, unitAt } from '../../reserve/engage.js';
 import { MINE, GUESS, sureHTML, barrier as makeBarrier, rake as makeRake, boat as makeBoat } from '../../reserve/machines.js';
 import { ranger as makeRanger, angler as makeAngler, volunteer as makeVolunteer, family as makeFamily } from '../../reserve/people.js';
 import { plant } from '../../reserve/flora.js';
@@ -199,6 +204,7 @@ const lilies = LILY.map(([x, z], i) => { const lg = new THREE.Group(); lg.positi
 const PERCH = [-14.2, 0, 12.4];
 const perch = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.0, 0.14), new THREE.MeshLambertMaterial({ color: '#5a4330' })); perch.position.set(PERCH[0], 0.6, PERCH[2]); perch.castShadow = true; g.add(perch);
 const flashHome = { p: A.flash.position.clone(), r: A.flash.rotation.y, s: A.flash.scale.x };
+const greyHome = { p: A.oldGrey.position.clone(), r: A.oldGrey.rotation.y, s: A.oldGrey.scale.x }, heronHome = () => { A.oldGrey.position.copy(greyHome.p); A.oldGrey.rotation.y = greyHome.r; A.oldGrey.scale.setScalar(greyHome.s); };
 const rippleHome = { p: A.ripple.position.clone(), r: A.ripple.rotation.y };
 const dartHome = A.dart ? A.dart.position.clone() : null;
 const scraps = Array.from({ length: 8 }, (_, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.4), new THREE.MeshLambertMaterial({ color: ['#5f8f22', '#6fa84a'][i % 2], emissive: '#1a2e06' })); m.visible = false; g.add(m); return m; });
@@ -231,6 +237,7 @@ const raftShown = (r) => r.cells.filter((i) => WD.cells[i].show > 0.5);
 // every square of the carpet whose middle lies inside the block of six rafts (0.4 in from its edge): the slabs take their place when the crew cuts them
 const cutCells = (() => { const hu = RAFT_X + RAFT_GAP / 2 - 0.4, ha = 1.5 * RAFT_Z + RAFT_GAP - 0.4;
   return WD.cells.map((c, i) => { const [lu, la] = toLocal(c.x, c.z, RAFT_MID); return Math.abs(lu) < hu && Math.abs(la) < ha ? i : -1; }).filter((i) => i >= 0); })();
+const bursts = makeBursts(THREE, s.scene);
 const cleared = new Set();   // squares of the carpet the raking has opened (the cut, the rafts' places and their wakes); they stay open until a reset
 function openCells(list) { const now = performance.now(); let any = false; for (const ci of list) { if (cleared.has(ci)) continue; cleared.add(ci); const c = WD.cells[ci]; if (c.show > 0) fading.set(ci, now); c.show = 0; c.want = 0; any = true; } if (any) { refreshWeed(); refreshAll = true; } }
 const cellsNear = (x, z, ru, ra) => WD.cells.map((c, i) => { if (!(c.show > 0)) return -1; const [lu, la] = toLocal(c.x, c.z, [x, z]); return Math.abs(lu) < ru && Math.abs(la) < ra ? i : -1; }).filter((i) => i >= 0);
@@ -244,7 +251,7 @@ function raftMesh(r) { const grp = new THREE.Group(), body = new THREE.Group(); 
     if (side === 0) lip.position.set(RAFT_X / 2, 0, t * RAFT_Z); else if (side === 1) lip.position.set(-RAFT_X / 2, 0, t * RAFT_Z); else if (side === 2) lip.position.set(t * RAFT_X, 0, RAFT_Z / 2); else lip.position.set(t * RAFT_X, 0, -RAFT_Z / 2);
     lip.rotation.y = (k % 5 - 2) * 0.12; body.add(lip); }
   const hook = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 6, 12), new THREE.MeshLambertMaterial({ color: '#3a3a3a' })); hook.rotation.x = Math.PI / 2; hook.position.y = RAFT_T * 0.5 + 0.06; body.add(hook);
-  grp.position.set(r.x, 0.04, r.z); grp.rotation.y = RAFT_TURN; grp.visible = false; g.add(grp); r.mesh = grp; r.body = body; r.bob = 0; return grp; }
+  grp.position.set(r.x, 0.04, r.z); grp.rotation.y = RAFT_TURN; grp.visible = false; g.add(grp); r.mesh = grp; r.body = body; r.bob = 0; r.shake = [0, 0]; return grp; }
 for (const r of rafts) raftMesh(r);
 // the rope from the hook of the raft being pulled to the crew member's hands on the bank
 const ropeGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
@@ -318,8 +325,8 @@ let showBars = false;
 function layout() {
   const W2 = view.clientWidth, H2 = view.clientHeight; svg.setAttribute('viewBox', `0 0 ${W2} ${H2}`);
   // the loops lie on their rafts, placed from the raft's hook every frame; they show only while a raft can be pressed (not during the cut or a pull)
-  const vis = rafts.filter((r) => step === 'rake' && cutDone && !r.done && !pulling && !crewOn), due = vis[0] || null;
-  for (const r of rafts) { r.el.hidden = !vis.includes(r); if (!vis.includes(r)) continue; const p = r.mesh.position, a = proj(p.x, p.y + RAFT_T * 0.5 + 0.06, p.z); r.at = a; r.el.style.left = `${a[0]}px`; r.el.style.top = `${a[1]}px`; r.el.classList.toggle('due', r === due); }
+  const vis = rafts.filter((r) => step === 'rake' && cutDone && !r.done && !pulling && !crewOn && (!hauling || hauling === r)), due = vis[0] || null;
+  for (const r of rafts) { r.el.hidden = !vis.includes(r); if (!vis.includes(r)) continue; const p = r.mesh.position, a = proj(p.x, p.y + RAFT_T * 0.5 + 0.06, p.z); r.at = a; r.el.style.left = `${a[0] + r.shake[0]}px`; r.el.style.top = `${a[1] + r.shake[1]}px`; r.el.classList.toggle('due', r === due); }
   const hp = heapAt(), sayHeap = /heap/i.test($('say').textContent || ''); heapName.hidden = !(heap.visible && (heapHover || sayHeap)); if (!heapName.hidden) { heapName.style.left = `${hp[0]}px`; heapName.style.top = `${hp[1] - 40}px`; }
   for (const [id, e] of Object.entries(barEls)) { const [[x0, z0], [x1, z1]] = BARS[id], a = proj(x0, 0.2, z0), b = proj(x1, 0.2, z1), on = showBars;
     for (const l of [e.l, e.hit]) { l.setAttribute('x1', a[0]); l.setAttribute('y1', a[1]); l.setAttribute('x2', b[0]); l.setAttribute('y2', b[1]); l.style.display = on ? '' : 'none'; }
@@ -336,7 +343,7 @@ const LABEL_OFF = { above: [-380, -70], brook: [-172, 40], below: [16, -60] };  
 // =====================================================================================================================================================
 let step = 'loading', ready = false, plan = null, bar = null, tries = [], current = null, crewOn = false, crewDone = false, weeksSeen = 0, guideFirst = null, guideOpened = false, agreed = false;
 let endSent = false, mapPressed = false, kept = null, drag = null, sel = null, moveOpen = false, poolState = START_WEED, PIC = null, UW = null, life = null;
-let cutDone = false, pulling = false, weeksAt = 0, weeksLong = 0;
+let cutDone = false, pulling = false, hauling = null, weeksAt = 0, weeksLong = 0;
 const pulledCount = () => rafts.filter((r) => r.done).length;
 function saveRecord() { writePart('rescue', { tries: tries.map((t) => ({ plan: t.plan, barrier: t.barrier || null, clear: t.clear, patch: t.patch })), kept, barrier: bar, rafts: pulledCount(), crewFinished: crewDone,
   clear: !!(current && current.clear), patch: !!(current && current.patch), guideFirst, guideOpened, agreed }); }
@@ -383,7 +390,7 @@ async function resetPool() { await setLookNow(LOOK); setDay(1);
   cleared.clear(); cutDone = false; pulling = false; rope3.visible = false;
   WD.setSize(poolState); fading.clear(); refreshAll = true; heapN = 0; showHeap(); heap.visible = false; crewOn = false; crewDone = false; sel = null; drag = null;
   bar = null; bar3.visible = false; tug.visible = false; lilies.forEach((l) => { l.visible = false; l.scale.setScalar(0.001); }); scraps.forEach((m) => { m.visible = false; });
-  A.flash.position.copy(flashHome.p); A.flash.rotation.y = flashHome.r; A.flash.scale.setScalar(flashHome.s); A.ripple.position.copy(rippleHome.p); A.ripple.rotation.y = rippleHome.r;
+  tell('away'); mood(null); heronHome(); A.flash.position.copy(flashHome.p); A.flash.rotation.y = flashHome.r; A.flash.scale.setScalar(flashHome.s); A.ripple.position.copy(rippleHome.p); A.ripple.rotation.y = rippleHome.r;
   for (const v of [v1, v2, boat]) v.visible = true; v1.position.set(...V1HOME); v1.rotation.y = faceEye(v1) + 0.5; R.water.setLife('quiet'); rangerHome(); }
 async function setLookNow(L) { lookOn(L); }
 
@@ -456,7 +463,7 @@ async function cutRafts() { openCells(cutCells); for (const r of rafts) { openCe
   tug.visible = true; tug.rotation.y = RAFT_TURN; voice('paddle'); waited(1.5);
   await tw(1.5, (k) => { const sa = s0 + (s1 - s0) * k, bx = RAFT_MID[0] + AX[0] * sa, bz = RAFT_MID[1] + AX[1] * sa; tug.position.set(bx, 0, bz); if (Math.random() < 0.12) R.ring(bx - AX[0], bz - AX[1], 0.7);
     for (const r of rafts) { const q = Math.max(0, Math.min(1, (sa - r.sa + 0.6) / 1.2)), e = ease(q), p = packed(r); r.mesh.position.set(p[0] + (r.x - p[0]) * e, 0.04, p[1] + (r.z - p[1]) * e); r.mesh.scale.set(1.04 - 0.04 * e, 1, 1.03 - 0.03 * e); } });
-  tug.visible = false; for (const r of rafts) { r.mesh.position.set(r.x, 0.04, r.z); r.mesh.scale.set(1, 1, 1); } cutDone = true; }
+  tug.visible = false; for (const r of rafts) { r.mesh.position.set(r.x, 0.04, r.z); r.mesh.scale.set(1, 1, 1); } cutDone = true; for (const r of rafts) armRaft(r); }
 function rakeBand() { const n = pulledCount();
   if (rafts.every((r) => r.done)) { says([]); rangerSays(''); setActs([btn(W.see, 'sun big', () => weeks())]); return; }
   // the loop of the next raft is the one next press, so the two buttons beside the raking are quiet buttons
@@ -475,7 +482,22 @@ async function pullRaft(r, quick = false) { if (r.done) return; r.done = true; p
   await tw(1.4 * k, (q) => { const e = ease(q); m.position.set(from.x + (to.x - from.x) * e, 0.04 + Math.sin(q * Math.PI * 6) * 0.015, from.z + (to.z - from.z) * e); m.rotation.y = RAFT_TURN + Math.sin(q * Math.PI) * 0.12;
     openCells(cellsNear(m.position.x, m.position.z, RAFT_X / 2 + 0.3, RAFT_Z / 2 + 0.3)); if (q > 0.5 && !ringed) { ringed = true; R.ring(m.position.x, m.position.z, 1.2); }
     v1.rotation.x = -0.25 - Math.sin(q * Math.PI * 4) * 0.04; ropeTo(r); });
-  // over the edge: the raft tips up, water streams off it, and it comes down crosswise on the heap
+  await landRaft(r, k); }
+// (engagement plan WD-3) the child's own haul. A press on a raft's loop and a drag towards the bank take the raft along the same way, with the rope taut and a creak at each tenth;
+// let go beyond half, it goes on by itself and lands as it always did, with a small burst of drops. Let go sooner, it floats back. A plain click is the crew's pull, as before
+function armRaft(r) { if (r.P) r.P.stop(); const m = r.mesh, e = r.el; let a = [0, 0], b = [1, 0], ticks = 0, half = false;
+  const free = () => step === 'rake' && !r.done && !pulling && !crewOn && cutDone, set = (k) => { m.position.set(r.x + (BANK[0] - r.x) * k, 0.04, r.z + (BANK[1] - r.z) * k); m.rotation.y = RAFT_TURN + Math.sin(k * Math.PI) * 0.12; };
+  const off = () => { hauling = null; r.shake = [0, 0]; rope3.visible = false; v1.rotation.x = 0; };
+  r.P = pull({ view: e, sound: false, next: () => !e.hidden && !hauling && e.classList.contains('due'), from: () => a, to: () => b,
+    hit: () => { if (!free()) return false; const q = e.getBoundingClientRect(), vr = view.getBoundingClientRect(), t = proj(BANK[0], 0.04 + RAFT_T * 0.5 + 0.06, BANK[1]); a = [q.left + q.width / 2, q.top + q.height / 2]; b = [vr.left + t[0], vr.top + t[1]]; ticks = 0; half = false;
+      hauling = r; v1.rotation.y = faceRaft(r); r.slack = 0.5; rope3.visible = true; ropeTo(r); voice('rope'); return true; },
+    onHint: (k) => { if (free() && !hauling) set(k); },
+    onProgress: (k, { held, shake }) => { set(k); r.shake = shake; r.slack = Math.max(0, 0.5 - k * 4); v1.rotation.x = -0.25 * Math.min(1, k * 4); ropeTo(r); const n = Math.floor(k * 10 + 1e-6); if (n > ticks) { sfx('creak', { gain: 0.7 }); if (n === 1) R.ring(r.x, r.z, 1.6); } ticks = n;
+      if (k > 0.05) openCells(cellsNear(m.position.x, m.position.z, RAFT_X / 2 + 0.3, RAFT_Z / 2 + 0.3)); if (k > 0.5 && !half) { half = true; R.ring(m.position.x, m.position.z, 1.2); } if (!held && k === 0) off(); },
+    onDone: () => { off(); rope3.visible = true; v1.rotation.x = -0.25; r.done = true; pulling = true; decide(`raft:${r.i}`); rangerSays(''); setActs([]);
+      const p = [BANK[0], 0.15, BANK[1]]; bursts.burst('drops', { x: p[0], y: p[1], z: p[2] }, { size: 'm', unit: unitAt(cam, p, canvas) }); sfx('splash', { gain: 0.6 }); landRaft(r, 1).then(() => afterRaft()); } }); }
+// over the edge: the raft tips up, water streams off it, and it comes down crosswise on the heap
+async function landRaft(r, k) { const m = r.mesh;
   const top = heapTop(), lift = m.position.clone(); voice('plop');
   for (let d = 0; d < 6; d++) setTimeout(() => { const p = m.localToWorld(new THREE.Vector3(-RAFT_X / 2, -0.05, (d % 3 - 1) * 0.7)); dropFrom(p.x, p.y, p.z, 0.02); }, (120 + d * 55) * k / SPEED);
   await tw(0.4 * k, (q) => { const e = ease(q); m.rotation.z = 1.1 * Math.sin(q * Math.PI * 0.5); m.position.set(lift.x + (top[0] - lift.x) * e * 0.5, 0.04 + Math.sin(q * Math.PI * 0.5) * 1.2, lift.z + (top[2] - lift.z) * e * 0.5); ropeTo(r); });
@@ -488,11 +510,11 @@ async function pullRaft(r, quick = false) { if (r.done) return; r.done = true; p
   pulling = false; }
 function hoverRaft(r) { if (r.el.classList.contains('due') || r.done) return; bobRaft(r); }
 function bobRaft(r) { if (r.bobbing) return; r.bobbing = true; tw(0.6, (q) => { r.body.position.y = Math.sin(q * Math.PI * 2) * 0.05 * (1 - q); }).then(() => { r.bobbing = false; r.body.position.y = 0; }); }
-function pressRaft(r) { if (step !== 'rake' || r.done || pulling || crewOn || !cutDone) return; decide(`raft:${r.i}`); rangerSays(''); setActs([]); beep(420, 0.05);
+function pressRaft(r) { if (step !== 'rake' || r.done || pulling || crewOn || !cutDone) return; if (r.P) r.P.stop(); r.P = null; hauling = null; r.shake = [0, 0]; decide(`raft:${r.i}`); rangerSays(''); setActs([]); beep(420, 0.05);
   pullRaft(r).then(() => afterRaft()); }
 const back3 = (t) => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 function afterRaft() { const n = pulledCount(); if (n === 3 && !crewOn && !crewDone) rangerSays(W.rangerCrew); else if (n !== 3) rangerSays(''); rakeBand(); saveRecord(); }
-async function crewFinish() { if (step !== 'rake' || crewOn) return; decide('let the crew finish'); crewOn = true; rangerSays(''); setActs([]); says([]); sel = null; waited(3);
+async function crewFinish() { if (step !== 'rake' || crewOn) return; decide('let the crew finish'); crewOn = true; for (const r of rafts) { if (r.P) r.P.stop(); r.P = null; } rangerSays(''); setActs([]); says([]); sel = null; waited(3);
   // (plan round 1, item 2) the crew pulls the rest in one after another, each the same way as the child's, a little faster; every raft is on the heap first
   for (const r of rafts.filter((x) => !x.done)) await pullRaft(r, true); await wait(0.5); crewOn = false; crewDone = true; rakeBand(); saveRecord(); }
 async function fishFlick(x, z) { flick.visible = true; const ry = Math.random() * 6; await tw(0.75, (k) => { flick.position.set(x + Math.sin(ry) * k * 1.2, Math.sin(k * Math.PI) * 1.1 - 0.1, z + Math.cos(ry) * k * 1.2); flick.rotation.set(-Math.cos(k * Math.PI) * 0.9, ry, Math.sin(k * 9) * 0.2); });
@@ -515,11 +537,19 @@ const DAY_EXTRA = { sunDir: SUN_RUNG >= 2 ? [0.39, 0.17, -0.90] : [0.61, 0.17, -
 const DAYLOOKS = (() => { const sun = reserveLook('sunset'), night = reserveLook('night'), dawn = reserveLook('dawn-clear'), bright = reserveLook('dawn-bright'), day = { ...bright, sunPow: SUN_K * dawn.sunPow, glowK: GLOW_K * (bright.glowK ?? 1), ...DAY_EXTRA };
   return [[0, sun], [0.06, night], [0.14, night], [0.2, dawn], [0.35, day], [0.85, day], [1, sun]]; })();
 function lookOfPhase(p) { for (let i = 0; i < DAYLOOKS.length - 1; i++) { const [a, la] = DAYLOOKS[i], [b, lb] = DAYLOOKS[i + 1]; if (p >= a && p <= b) return mixLook(la, lb, (p - a) / (b - a || 1)); } return DAYLOOKS[0][1]; }
+// (engagement plan WD-5) the weeks' own clock. It runs by itself as before; while the child presses on the picture it runs at double speed, when the button is let go it stops on that day, and
+// 3 seconds later it goes on by itself. days.now() is the same time in milliseconds, for the weed, which grows and goes with the days; it runs on after the last day
+const days = { t: 0, mode: 'run', now: () => 0 };
+function runDays(D, fn) { days.t = 0; days.mode = 'run'; let quiet = 0, last = performance.now(), end = 0; days.now = () => days.t * 1000 + (end ? (performance.now() - end) * SPEED : 0);
+  const H = holdOn({ view, sec: 1e6, click: false, sound: false, hit: (e) => { if (e.target.closest && e.target.closest('button, .press-corner')) return false; days.mode = 'fast'; return true; }, onRelease: () => { days.mode = 'stop'; quiet = 0; } });
+  return new Promise((done) => { const step_ = () => { const now = performance.now(), dt = Math.max(0, now - last) / 1000 * SPEED; last = now;
+    if (days.mode === 'stop') { quiet += dt; if (quiet >= 3) days.mode = 'run'; } else days.t = Math.min(D, days.t + dt * (days.mode === 'fast' ? 2 : 1));
+    fn(days.t / D); if (days.t < D) { requestAnimationFrame(step_); return; } end = now; H.stop(); done(); }; requestAnimationFrame(step_); }); }
 const clearWater = new THREE.Color(), POOL_SHOW_LILIES = [0, 1, 2];   // the three lilies that open in week 3
 async function weeks() { if (!['ready', 'rake'].includes(step) || (step === 'rake' && !rafts.every((r) => r.done))) return; moved('weeks'); const fast = weeksSeen > 0; weeksSeen++;
   // (round 1 repair, 9 Dec 2026) the earlier tries' yellow pictures cannot be opened while the weeks pass, so they are not shown then (yellow is only
   // for what can be pressed); weeksAt goes back to 0 until the weeks really start, so that a second time is timed from its own start
-  step = 'weeks'; inWeeks.on = true; weeksAt = 0; setActs([]); rangerSays(''); sel = null; says(fast ? [W.faster] : []); setTray([], true); proofs.hidden = true; litProof(null);
+  step = 'weeks'; heldBreath(); inWeeks.on = true; weeksAt = 0; setActs([]); rangerSays(''); sel = null; says(fast ? [W.faster] : []); setTray([], true); proofs.hidden = true; litProof(null);
   // back to the jetty's own view first (the raking view is nearer the bank); (plan round 2, item 2) meanwhile the ranger walks to the end of the jetty
   const glides = s.eye[0] !== EYE[0] || s.eye[1] !== EYE[1] || s.eye[2] !== EYE[2] || s.fov !== FOV;
   await Promise.all([glides ? glideView(LOW, 1.6) : Promise.resolve(), rangerToJettyEnd(1.6)]);
@@ -529,29 +559,35 @@ async function weeks() { if (!['ready', 'rake'].includes(step) || (step === 'rak
   const good = plan === 'weed', fired = new Set(), once = (key, fn) => { if (!fired.has(key)) { fired.add(key); fn(); } };
   const pend = [], keep = (p) => { pend.push(p); return p; };   // (8 Dec 2026) every growth and arrival started below is waited for before the result
   const push = 0.06, tanF = Math.tan(FOV * Math.PI / 360);
-  await tw(D, (k) => { const t = k * D / f;   // t: the second of the first-time weeks, 0 to 12
+  await runDays(D, (k) => { const t = k * D / f;   // t: the second of the first-time weeks, 0 to 12
     setDay(Math.min(21, 1 + Math.floor(k * 20.0001)));
     // the camera stays at EYE and AIM and pushes in slowly: the picture grows by 6 per cent over the weeks. (Round 1 repair, 9 Dec 2026: this was done
     // by moving the eye 6 per cent of the way to the aim, which is 1.8 units and made the ranger 5 units away half as large again, r1-g weeks-hold.jpg;
     // the eye now stays where it is and the angle of view narrows)
     s.fov = 2 * Math.atan(tanF / (1 + push * k)) * 180 / Math.PI;
     const L = lookOfPhase(k >= 1 ? 0 : (t / 4) % 1); lookOn(L);
-    if (!good) { once('grow', () => keep(WD.setSize(8.74, D * 0.42))); if (t >= 6) once('grown', () => keep(WD.setSize('grown', D * 0.48))); return; }
+    if (!good) { once('grow', () => keep(WD.setSize(8.74, D * 0.42, days.now))); if (t >= 6) once('grown', () => keep(WD.setSize('grown', D * 0.48, days.now))); return; }
     // week 1: the weed goes, and the scraps drift down to the barrier
-    once('clear', () => keep(WD.setSize('none', 3.4 * f))); driftScraps(Math.min(1, t / 4), D);
-    // week 2: the water clears from green-brown to the reserve's clear water; the first rings of fish at second 6; the new patch if the barrier was not below
+    once('clear', () => keep(WD.setSize('none', 3.4 * f, days.now))); driftScraps(Math.min(1, t / 4), D);
+    // week 2: the water clears from green-brown to the reserve's clear water; the new patch if the barrier was not below
     const qc = ease(Math.max(0, Math.min(1, (t - 4) / 4))); clearWater.set(L.water[1]); R.water.uniforms.uPoolCol.value.lerp(clearWater, qc);
-    if (t >= 4.5 && bar !== 'below') once('patch', () => keep(WD.setSize('patch', 2.5 * f)));
-    if (t >= 6) once('rings', () => { R.water.setLife('full'); [[-8, 15], [-3, 20], [-11, 19], [2, 12], [-6, 25]].forEach(([x, z], i) => setTimeout(() => { R.ring(x, z, 1.8); voice('plop'); }, i * 160 * f / SPEED)); });
-    // week 3: three lilies open one after another from second 8.5, the kingfisher lands on the post at second 10, Ripple crosses at second 11
-    POOL_SHOW_LILIES.forEach((li, n) => { if (t >= 8.5 + n * 0.5) once(`lily${n}`, () => { const l = lilies[li]; l.visible = true; voice('leaf'); keep(tw(0.5 * f, (q) => l.scale.setScalar(Math.max(0.001, back3(q))))); }); });
-    if (t >= 9.2) once('flash', () => keep(flashLands(0.8 * f)));
-    if (t >= 11) once('ripple', () => keep(rippleCross(1.2 * f))); });
-  await Promise.all(pend);
+    if (t >= 4.5 && bar !== 'below') once('patch', () => keep(WD.setSize('patch', 2.5 * f, days.now)));
+    // week 3: three lilies open one after another from second 8.5. The animals come after the last day (homecoming, below)
+    POOL_SHOW_LILIES.forEach((li, n) => { if (t >= 8.5 + n * 0.5) once(`lily${n}`, () => { const l = lilies[li]; l.visible = true; voice('leaf'); keep(tw(0.5 * f, (q) => l.scale.setScalar(Math.max(0.001, back3(q))))); }); }); });
+  await Promise.all(pend); if (good) await homecoming();
   // after Day 21 the picture is held for 3 seconds with nothing over it but the sign of the day; this is the picture of Day 21
   says([]); rangerSays(''); setActs([]); setDay(21); if (good) R.water.uniforms.uPoolCol.value.set(LOOK.water[1]);
   const thumb = day21Shot(); await wait(3); inWeeks.on = false;
   return good ? goodResult(thumb) : wrongResult(thumb); }
+// (engagement plan WD-6) the clear pool lies empty for a breath of 1 second. Then the animals come home in a wave over 2.4 seconds, the fish, the kingfisher, the heron and Ripple, each with its
+// note, and a large chord at the end. In the game the music of the level begins here, from a little way off, and opens out over 6 seconds
+async function homecoming() { const pend = []; R.water.uniforms.uPoolCol.value.set(LOOK.water[1]); await breath({ sec: 1 }); openOut(6); tell('home');
+  const fish = () => { R.water.setLife('full'); [[-8, 15], [-3, 20], [-11, 19], [2, 12], [-6, 25]].forEach(([x, z], i) => setTimeout(() => { R.ring(x, z, 1.8); voice('plop'); }, i * 120 / SPEED)); pend.push(fishFlick(-10.5, 17.5)); };
+  await wave({ from: [0, 0, 0], sec: 2.4, size: 'l', things: [fish, () => pend.push(flashLands(0.8)), () => pend.push(heronLands(1)), () => pend.push(rippleCross(1.6))].map((on, i) => ({ at: [i, 0, 0], on })) });
+  await Promise.all(pend); }
+const GREY_AT = (QS.get('grey') || '-11.5,24.5,1.9').split(',').map(Number);   // where the heron comes down: x, z and his size (?grey= is for tuning)
+async function heronLands(sec) { const h = A.oldGrey, [x, z, big] = GREY_AT, to = new THREE.Vector3(x, -0.12, z), from = to.clone().add(new THREE.Vector3(9, 5, 5)); h.visible = true; h.scale.setScalar(greyHome.s * big); voice('heron'); h.rotation.y = Math.atan2(to.x - from.x, to.z - from.z); const turnTo = Math.atan2(EYE[0] - to.x, EYE[2] - to.z) + 0.7, r0 = h.rotation.y;
+  await tw(sec, (k) => { const e = ease(k); h.position.lerpVectors(from, to, e); h.position.y += Math.sin(k * Math.PI) * 0.5; h.rotation.y = r0 + wrapA(turnTo - r0) * ease(Math.max(0, (k - 0.6) / 0.4)); }); R.ring(to.x, to.z, 1.3); voice('plop'); }
 // (plan round 2, item 2) the ranger watches from the end of the jetty: she walks from her home to 0.8 short of the jetty's far end (?rangerback=N moves the
 // place 0.6 back towards the bank N times, at most twice, if she covers the kingfisher's post), with the volunteer's small step bob, then turns to look at the
 // pool's middle and then 0.5 radians back towards the camera, so that her cheek shows. She stays there through the weeks, the hold and the result
@@ -612,7 +648,7 @@ async function goodResult(thumb = day21Shot()) { const patch = bar !== 'below'; 
   proofs.hidden = false; proofs.innerHTML = proofCard(cam4); wireProof(proofs.lastElementChild); voice('pin'); setTray(triesEls(), true); requestAnimationFrame(fitProofs);
   await wait(0.6); says([W.floSpotter]); setActs([btn(W.agree, 'sun', agree), btn(W.guide, 'sun', openGuide)]); saveRecord(); }
 async function agree() { if (step !== 'spotter') return; decide(guideOpened ? 'agree after the guide' : 'agree'); if (guideFirst == null) guideFirst = guideOpened; agreed = true; setActs([]); sheet.hidden = true;
-  const lab = $('spotLabel'); if (lab) lab.classList.add('agreed'); chime(); step = 'proofs';
+  const lab = $('spotLabel'); if (lab) lab.classList.add('agreed'); chime(); if (current && !current.patch) bright(); step = 'proofs';
   const mk1 = proofs.querySelector('.mark'); if (mk1) mk1.hidden = false;
   const rest = [{ k: 'tube', img: PIC.tubeGood, cap: W.tubeGood, mark: 'g' }, { k: 'buoy', img: buoyShot(), cap: W.capBuoy, mark: 'g', extra: `<em class="reading"><b>Buoy 3:</b> ${esc(W.buoyRead)}</em>` }];
   if (current.patch) rest.push({ k: 'patch', img: patchShot(), cap: W.capPatch, mark: 'f' });
@@ -636,7 +672,7 @@ function showTry(i) { const t = tries[i]; if (!t || ['weeks', 'drawing', 'job'].
 async function seeAgain() { if (step !== 'result' || plan !== 'weed') return; decide('move the barrier and see again'); setActs([]); proofs.hidden = true; sheet.hidden = true; says([W.floBarrier]); rangerSays('');
   // the pool as the raking left it, and the barrier where it was
   await setLookNow(LOOK); setDay(1); WD.setSize(START_WEED); for (const ci of cleared) { WD.cells[ci].show = 0; WD.cells[ci].want = 0; } refreshWeed(); refreshAll = true; R.water.uniforms.uPoolCol.value.set(LOOK.water[2]);
-  lilies.forEach((l) => { l.visible = false; l.scale.setScalar(0.001); }); scraps.forEach((m) => { m.visible = false; }); A.flash.position.copy(flashHome.p); A.flash.scale.setScalar(flashHome.s); A.ripple.position.copy(rippleHome.p); R.water.setLife('quiet');
+  lilies.forEach((l) => { l.visible = false; l.scale.setScalar(0.001); }); scraps.forEach((m) => { m.visible = false; }); tell('away'); mood(null); heronHome(); A.flash.position.copy(flashHome.p); A.flash.scale.setScalar(flashHome.s); A.ripple.position.copy(rippleHome.p); R.water.setLife('quiet');
   step = 'again'; await glide(HIGH, 1.5); showBars = true; }
 async function keepThis() { if (step !== 'result') return; moved('keep'); kept = { plan, barrier: bar }; step = 'end'; setActs([]); proofs.hidden = true; says([]); saveRecord();
   // the angler casts, and his float bobs on the open water
@@ -675,7 +711,7 @@ canvas.addEventListener('pointermove', (e) => { const rc2 = canvas.getBoundingCl
   if (onHeap && performance.now() - lastHeapDrip > 500) { lastHeapDrip = performance.now(); const tp = heapTop(); dropFrom(tp[0] + (Math.random() - 0.5) * 1.4, tp[1] - 0.05, tp[2] + 0.6, HEAP[1]); voice('plop'); }
   for (const r of rafts) if (r.mesh.visible && !r.done && !(r.el && r.el.classList.contains('due')) && hovRay.intersectObject(r.mesh, true).length) bobRaft(r); });
 canvas.addEventListener('pointerleave', () => { heapHover = false; });
-s.tick = (t, dt) => { R.tick(t, dt); tickUnder(performance.now()); tickDrops(dt);
+s.tick = (t, dt) => { R.tick(t, dt); bursts.tick(dt); tickUnder(performance.now()); tickDrops(dt);
   if (litOn && (proofs.hidden || !sheet.hidden)) litProof(null); if (litRing.visible) litRing.material.opacity = 0.55 + Math.sin(performance.now() / 260) * 0.2;
   if (performance.now() < dripUntil && Math.random() < dt * 5) { const tp = heapTop(); dropFrom(tp[0] + (Math.random() - 0.5) * 1.6, tp[1] - 0.04, tp[2] + (Math.random() - 0.5) * 1.1, HEAP[1]); }
   if (float.visible) { bob += dt; float.position.y = 0.04 + Math.sin(bob * 3.1) * 0.05 + (Math.sin(bob * 0.7) > 0.95 ? -0.08 : 0); const rod = angler.rod; if (rod) { const tip = rod.localToWorld(new THREE.Vector3(0, 3.35, 0)), pa = lineGeo.attributes.position; pa.setXYZ(0, tip.x, tip.y, tip.z); pa.setXYZ(1, float.position.x, float.position.y + 0.25, float.position.z); pa.needsUpdate = true; } }
@@ -687,6 +723,8 @@ window.wild = { get step() { return step; }, get ready() { return ready; }, get 
   raftSizes: () => rafts.map((r) => { r.mesh.updateMatrixWorld(true); const xs = [], ys = []; for (const x of [-RAFT_X / 2, RAFT_X / 2]) for (const z of [-RAFT_Z / 2, RAFT_Z / 2]) { const w = r.mesh.localToWorld(new THREE.Vector3(x, RAFT_T * 0.5, z)), p = proj(w.x, w.y, w.z); xs.push(p[0]); ys.push(p[1]); }
     return { i: r.i, w: Math.round(Math.max(...xs) - Math.min(...xs)), x0: Math.round(Math.min(...xs)), x1: Math.round(Math.max(...xs)), y0: Math.round(Math.min(...ys)), y1: Math.round(Math.max(...ys)), loop: r.at ? r.at.map(Math.round) : null }; }),
   heapBox: () => { const b = new THREE.Box3().setFromObject(heap), xs = [], ys = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.min.y + 1.75]) for (const z of [b.min.z, b.max.z]) { const p = proj(x, y, z); if (p[2] > 1) { xs.push(NaN); } xs.push(p[0]); ys.push(p[1]); } return [Math.round(Math.min(...xs)), Math.round(Math.min(...ys)), Math.round(Math.max(...xs)), Math.round(Math.max(...ys))]; },
+  // for the proof script: where a raft leaves the water, and the time in the three weeks, as a day with its part
+  bank: () => { const vr = view.getBoundingClientRect(), p = proj(BANK[0], 0.16, BANK[1]); return [Math.round(vr.left + p[0]), Math.round(vr.top + p[1])]; }, day: () => 1 + days.t / (weeksLong || 12) * 20,
   view: () => [view.clientWidth, view.clientHeight], record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, decisions: decisionLog,
   florence: () => $('say').innerText, ranger: () => (rsay.hidden ? '' : rsay.innerText), plan: () => plan, barrier: () => bar, tries: () => tries.map((t) => ({ plan: t.plan, barrier: t.barrier, clear: t.clear, patch: t.patch })),
   // where things are on the page, for the scripts that play the level with a real mouse

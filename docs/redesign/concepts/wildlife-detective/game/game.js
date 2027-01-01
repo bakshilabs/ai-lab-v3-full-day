@@ -27,7 +27,9 @@ import { alive } from '../reserve/alive.js';
 import { ambience, mute, voice } from '../reserve/reserve-sound.js';
 import { duck as makeDuck } from '../reserve/animals.js';
 import { MINE, GUESS, barrier as makeBarrier } from '../reserve/machines.js';
-import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, stage, playing as musicNow } from '../../game/music.js';
+import { setSpeed } from '../../engage/base.js';
+import { breath } from '../../engage/breath.js';
 // what can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026; CLICK-AUDIT.md): the shared effects, the corner button and the title
 import { watchPressable, cornerButton, makeLures } from '../../pressable/pressable.js';
 import { discoveries } from '../../discovery/discovery.js';
@@ -39,7 +41,8 @@ import { savedPics, drawings, forgetPics } from '../reserve/finding-pics.js';
 // The owner has not chosen music for Wildlife Detective. Until the owner does, the game reuses the pieces the owner chose for Eco Town, through the same
 // player as the other games: Flowerbed Fields quietly on the map and in the opening, Summer Sunday in the closing, and none in levels 1 to 6, whose
 // own sounds of the river carry them. To change a piece, change its name here.
-export const MUSIC = { map: { piece: 'flowerbed-fields', vol: 0.12 }, levels: [{ piece: 'flowerbed-fields', vol: 0.12 }, null, null, null, null, null, null, { piece: 'summer-sunday', vol: 0.12 }] };
+export const MUSIC = { map: { piece: 'flowerbed-fields', vol: 0.12 }, levels: [{ piece: 'flowerbed-fields', vol: 0.12 }, null, null, null, null, null, null, { piece: 'summer-sunday', vol: 0.12 }],
+  home: { piece: 'summer-sunday', vol: 0.12 } };   // home: in The Rescue Plan, from the moment the animals come home (engagement plan, WD-6)
 
 await playerReady;   // which child is playing in this browser is settled before any record is read
 const m = mission('wild');
@@ -534,7 +537,7 @@ async function beginGame() { if (m.attempt() > 1) { open(0, 'at=landing', true);
 
 // ---- the ending, in the shared order (PART-2-PLAN.md section 7). It goes on from the part that was reached ------------------------------------------
 let ending = false, waiting = null; const until = (what) => new Promise((res) => { waiting = { what, res }; });
-async function runEnding() { if (ending) return; ending = true; window.game.ending = true; played = doneOf();
+async function runEnding() { if (ending) return; ending = true; window.game.ending = true; played = doneOf(); fullness();
   // a child who walked the river at dawn before there were rewards has only the reserve to make and the reveal to see
   const all = { creative: openReserve,
     debrief: () => { const p = until('debriefed'); open(7, 'seg=debrief', true); return p; },
@@ -548,7 +551,7 @@ let choicesAfter = false;   // after the farewell the last change arrives on the
 // the postcard and the badge over the map as it stands after The Rescue Plan, with nothing on it to press and no words in the band
 const showReveal = () => new Promise((go) => { playing = -1; ended = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); mute(false);
   busy = true; document.body.classList.add('wd-sheet'); const list = doneOf().filter((i) => i < 7), rec = readRecord(); if (map) { map.alive.stop(); map.s.g.clear(); }
-  map = makeMap(list, rec); setScene(map.s); setReserve(list, rec, true); showPlates(false); ui({ step: W.title, say: [], tray: [], over: '' }); ambience(map.look.name, 'map'); music();
+  map = makeMap(list, rec); setScene(map.s); setReserve(list, rec, true); showPlates(false); ui({ step: W.title, say: [], tray: [], over: '' }); ambience(map.look.name, 'map'); music(); breath({ sec: 0.5 });
   reveal({ ...REWARDS, stamped: m.stamped(), onDone: () => { busy = false; go(); } }); });
 
 // ---- the case file (BACKLOG-PLAN.md 1.7): a paper sheet over the map with the ten findings in two rows of five, in the order of the chain --------
@@ -582,7 +585,7 @@ function clickPlate(i) { if (playing >= 0 || busy || performance.now() < guardUn
 // The level's own page in a frame under a narrow bar (the opening of a new game fills the whole page). Its address carries "?next=" with the words of
 // its last button, and speed and fx from this page's address.
 let playing = -1, frame = null, ended = -1, snap = null, snapList = null, tidier = null;
-function open(i, extra = '', whole = false) { closeCaseFile(); playing = i; ended = -1; snap = readRecord(); snapList = doneOf(); mute(true); speech.who = null; $('wdsay').hidden = true;
+function open(i, extra = '', whole = false) { closeCaseFile(); playing = i; home = false; ended = -1; snap = readRecord(); snapList = doneOf(); mute(true); speech.who = null; $('wdsay').hidden = true;
   if (i === 0 && QS.get('journey') === 'off' && !extra) extra = 'at=landing';
   const q = new URLSearchParams(); q.set('next', i === 6 && !m.isComplete() ? W.goOn : W.next);   // (PART-2-PLAN.md section 6) the plan that wins the final challenge goes on to the ending and not to the map
   for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
@@ -590,7 +593,7 @@ function open(i, extra = '', whole = false) { closeCaseFile(); playing = i; ende
   if (tidier) tidier.disconnect(); tidier = null;
   frame = document.createElement('iframe'); frame.title = LEVELS[i].name; frame.allow = 'autoplay'; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
   frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame);
-  $('play').classList.toggle('whole', whole); playCorner.close(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
+  $('play').classList.toggle('whole', whole); playCorner.close(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); fullness(); music(); }
 // a level's last screen must not offer "Play again" inside the game (the levels are not changed)
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
   tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide(); } catch (e) { /* the level is left as it is */ } }
@@ -601,7 +604,7 @@ function levelEnded(i) { if (i < 0) return; if (i === 6 && !rescued(readRecord()
 function leave() { if (playing < 0 || ending) return; if (playing === 6 && ended === 6 && endingWaits('wild')) { runEnding(); return; } const i = playing; checkFrom = -1;
   if (ended !== i && snap) { const r = readRecord(); const keepTry = i === 6 && !rescued(snap) && triedRescue(r) && !rescued(r);
     if (!keepTry) { for (const k of PARTS[i]) { if (k in snap) r[k] = snap[k]; else delete r[k]; } writeRecord(r); } }
-  playing = -1; backFrom = i; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
+  playing = -1; backFrom = i; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); fullness(); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.wildlife) return;
   if (playing === RESERVE) { if (e.data.part !== 'my-reserve') { if (e.data.wildlife === 'reserve-light') { reserveNight = !!e.data.night; music(); } return; } if (e.data.wildlife === 'left') leaveReserve(); return; }
   const i = byPart(e.data.part); if (i !== playing) return;
@@ -609,19 +612,25 @@ addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWin
   // (backlog plan 8.1, item 4) "Go and check" on the Case Board: its board is already saved; the level of that card opens, and when it ends the board
   // opens again, rebuilt from the record with the card in its found form
   if (e.data.wildlife === 'check') { const to = Math.floor(+e.data.level); if (i === 5 && to >= 0 && to < 5) { checkFrom = i; ended = -1; open(to); } return; }
+  if (i === 6 && (e.data.wildlife === 'home' || e.data.wildlife === 'away')) { home = e.data.wildlife === 'home'; music(); return; }   // the animals come home: the music of the level begins (WD-6)
   if (e.data.wildlife === 'end') levelEnded(i); else if (e.data.wildlife === 'next') { levelEnded(i); if (checkFrom >= 0) { const b = checkFrom; checkFrom = -1; open(b); return; } leave(); } });
 let checkFrom = -1;
 // an empty scene that costs nothing to draw, behind a level while it is played
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
 
 // ---- music ---------------------------------------------------------------------------------------------------------------------------------------
-let heard = false;
-const tune = () => (playing < 0 ? MUSIC.map : playing === RESERVE ? (reserveNight ? null : MUSIC.map) : MUSIC.levels[playing]);   // in the child's own reserve the map's piece plays by day, and at night the owl and the river are heard alone
+let heard = false, home = false, begun = false;
+// Music through the hour (docs/redesign/engagement/BUILD-PLAN.md, 2.19, MU-a and MU-d): it begins as if from a little way off, opens out at the child's first press in the opening that starts the story,
+// and is fuller from two and from four finished levels on; the ending is always at its fullest. Called when a level opens and when it closes, and never while one is played (it would clear the level's own mood)
+setSpeed(QS.has('speed') ? +QS.get('speed') : 1);
+function fullness() { const n = played.filter((i) => i > 0 && i < 7).length; stage(ending || playing === 7 || n >= 4 || (!n && playing !== 0 && m.everComplete()) ? 3 : !begun && !n && (playing === 0 || !played.length) ? 0 : n >= 2 ? 2 : 1); }
+const begins = () => { if (playing !== 0 || begun) return; begun = true; fullness(); };
+const tune = () => (playing < 0 ? MUSIC.map : playing === RESERVE ? (reserveNight ? null : MUSIC.map) : playing === 6 && home ? MUSIC.home : MUSIC.levels[playing]);   // in the child's own reserve the map's piece plays by day, and at night the owl and the river are heard alone
 function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(() => { music(); if (map && playing < 0) ambience(map.look.name, 'map'); }, 50); };
 addEventListener('pointerdown', first, true);
 // the first press inside a level also starts the music, as a press on the map does
-function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', () => { first(); }, true); } catch (e) { /* the music starts on the next press on the map */ } }
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', () => { begins(); first(); }, true); } catch (e) { /* the music starts on the next press on the map */ } }
 document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- for the script that plays the game through: where things are, so that it can move and press the real mouse ------------------------------------
@@ -670,4 +679,5 @@ else { played = doneOf(); if (has(6) && rescued(readRecord()) && !m.isComplete()
   // a finished mission of which nothing new has been played opens on the three choices (section 9.2)
   else if (m.everComplete() && (m.isComplete() || (!played.length && !m.briefed()))) { showMap(); showChoices(); }
   else if (!played.includes(0)) { setScene(empty); beginGame(); } else showMap(); }
+if (playing < 0 && !ending) fullness();
 start();

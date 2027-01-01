@@ -25,6 +25,7 @@ import { plant } from '../../reserve/flora.js';
 import * as P from './props.js';
 import { initDebrief, showDebrief, askQuestions } from './closing-debrief.js';
 import { findings, checks } from '../../reserve/findings.js';
+import { bright } from '../../reserve/engage.js';
 
 const PART = '7-the-river-at-dawn', KEY = 'wildlife.v1', AT = QS.get('at'), NEXT = QS.get('next'), SEG = QS.get('seg');
 if (SEG) document.body.dataset.seg = SEG;
@@ -539,7 +540,7 @@ async function lastPicture(direct) {
   ambience('dawn-bright', 'map', { weed: false });
   says([W.last]); waited(8.8);   // from Florence's thanks to the end button: the shelf and the rise, the longest stretch without something to do (see NOTES.md)
   await tw(direct ? 0.01 : 4.0, (k) => { const e = ease(k); s.eye = A.eye.map((q, i) => q + (B.eye[i] - q) * e); s.at = A.at.map((q, i) => q + (B.at[i] - q) * e); s.fov = A.fov + (B.fov - A.fov) * e; s.eye[1] += Math.sin(k * Math.PI) * 4; light([s.at[0] * 0.3 + s.eye[0] * 0.7, s.at[2] * 0.3 + s.eye[2] * 0.7]); });
-  step = 'last'; jingle(); says([W.last, W.power]); WHERE.power = () => [-175, 70, -300];
+  step = 'last'; jingle(); bright(); says([W.last, W.power]); WHERE.power = () => [-175, 70, -300];
   tell('end'); showEnd(); }
 function showEnd() { step = 'end'; ready = true;
   const go = btn(FRAMED && NEXT ? NEXT : W.map, 'sun', goOn), els = [go]; if (!FRAMED) els.push(btn(W.again, '', () => { location.href = location.pathname + (QS.has('ready') ? '?ready' : ''); }));

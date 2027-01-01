@@ -47,7 +47,7 @@ uniform mat4 uTexM; varying vec4 vRefl; varying vec3 vW;
 void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vRefl = uTexM * vec4(position, 1.0); gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FRAG = /* glsl */`
 uniform sampler2D tRefl; uniform sampler2D tFlow; uniform sampler2D tTint; uniform sampler2D tLife; uniform vec4 uRect; uniform vec4 uRings[16]; uniform float uRain; uniform float uLifeAll;
-uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uPoolCol; uniform vec3 uBrown; uniform vec3 uSilver; uniform vec3 uSky; uniform float uGlint; uniform float uNightW; uniform float uReflK;
+uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uPoolCol; uniform vec3 uBrown; uniform vec3 uSilver; uniform vec3 uSky; uniform float uGlint; uniform float uNightW; uniform float uReflK; uniform vec4 uLamp; uniform vec3 uLampCol;
 varying vec4 vRefl; varying vec3 vW;
 ${AIR}
 float wh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -98,6 +98,7 @@ void main() {
   foam += smoothstep(0.75, 1.0, shore) * 0.25 * (0.5 + 0.5 * sin(uTime * 1.3 + vW.x * 0.7 + vW.z * 0.4)) * (1.0 - pool);
   c = mix(c, vec3(0.92, 0.95, 0.97) * (1.0 - uNightW * 0.75), clamp(foam, 0.0, 0.8));
   c += vec3(0.9, 0.95, 1.0) * rs.z * 0.35 * (1.0 - uNightW * 0.6);
+  if (uLamp.w > 0.0) { float ld = 1.0 - clamp(distance(vW.xz, uLamp.xy) / uLamp.z, 0.0, 1.0); c += uLampCol * uLamp.w * ld * ld * (body * 1.8 + 0.42 + 0.5 * max(0.0, n.x + n.z) * amp * 8.0); }
   float alpha = mix(1.0 - clear * 0.72 * (0.5 + 0.5 * shore + 0.4), 1.0, fres);
   gl_FragColor = vec4(airMix(c, vW), clamp(alpha, 0.0, 1.0));
 }`;
@@ -128,7 +129,8 @@ export function makeWater(scene) {
   const maps = charMaps(), rings = Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, -99, 0));
   const u = { ...G, tRefl: { value: null }, uTexM: { value: new THREE.Matrix4() }, tFlow: { value: maps.flow }, tTint: { value: maps.tint }, tLife: { value: maps.life }, uRect: { value: new THREE.Vector4(RECT.x, RECT.z, RECT.w, RECT.h) },
     uRings: { value: rings }, uRain: { value: 0 }, uLifeAll: { value: 0 }, uDeep: { value: new THREE.Color('#1f4a5a') }, uShallow: { value: new THREE.Color('#3f7a78') }, uPoolCol: { value: new THREE.Color('#1d3b2a') },
-    uBrown: { value: new THREE.Color('#6b4a2a') }, uSilver: { value: new THREE.Color('#c9d4dc') }, uSky: { value: new THREE.Color('#9fc4e0') }, uGlint: { value: 1 }, uNightW: { value: 0 }, uReflK: { value: 1 } };
+    uBrown: { value: new THREE.Color('#6b4a2a') }, uSilver: { value: new THREE.Color('#c9d4dc') }, uSky: { value: new THREE.Color('#9fc4e0') }, uGlint: { value: 1 }, uNightW: { value: 0 }, uReflK: { value: 1 },
+    uLamp: { value: new THREE.Vector4(0, 0, 1, 0) }, uLampCol: { value: new THREE.Color('#ffe2b0') } };   // a light in the child's hand over the water (Follow Ripple): x, z, how far it reaches and how strong it is; 0 everywhere else, and then the water is as it always was
   const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: true });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(700, 700, 1, 1), mat); mesh.rotation.x = -Math.PI / 2; mesh.position.set(0, 0, 60); mesh.renderOrder = 1; mesh.receiveShadow = false; mesh.userData.noAlive = false; mesh.name = 'water';
   u.tRefl.value = mirror(mesh).texture; scene.add(mesh);
@@ -173,9 +175,9 @@ export function makeWeed(parent, size = 5) {
     o.position.set(c.x + c.jx * push / 0.15 * 0.5 + (c.raft.dx || 0) * out, 0.015 + out * 0.35, c.z + c.jz * push / 0.15 * 0.5 + (c.raft.dz || 0) * out); o.rotation.set(0, c.ry, 0); const s = k * (1 - out * 0.5) * edge; o.scale.set(s, 1, s); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }); mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; };
   const wantOf = (sz, c) => sz === 'none' || sz === 0 ? 0 : sz === 'grown' ? (c.patch && !c.inPool ? 1 : 1) : sz === 'patch' ? (c.patch ? 1 : 0) : (c.inPool && c.week <= (sz === 'today' ? 5 : +sz) ? 1 : 0);
   const api = { group: mesh, mesh, cells, rafts: raftList, size,
-    // sets the size at once (seconds 0) or grows and shrinks to it over the seconds given, the nearest cells first
-    setSize(sz, sec = 0) { api.size = sz; cells.forEach((c) => { c.want = wantOf(sz, c); c.raft.out = c.want ? 0 : c.raft.out; }); if (!sec) { cells.forEach((c) => { c.show = c.want; }); place(); return Promise.resolve(); }
-      const from = cells.map((c) => c.show), t0 = performance.now(); return new Promise((res) => { const step = () => { const k = Math.min(1, (performance.now() - t0) / (sec * 1000));
+    // sets the size at once (seconds 0) or grows and shrinks to it over the seconds given, the nearest cells first. now: a clock of the level's own, in milliseconds (The Rescue Plan's weeks, which the child can stop)
+    setSize(sz, sec = 0, now = () => performance.now()) { api.size = sz; cells.forEach((c) => { c.want = wantOf(sz, c); c.raft.out = c.want ? 0 : c.raft.out; }); if (!sec) { cells.forEach((c) => { c.show = c.want; }); place(); return Promise.resolve(); }
+      const from = cells.map((c) => c.show), t0 = now(); return new Promise((res) => { const step = () => { const k = Math.min(1, (now() - t0) / (sec * 1000));
         cells.forEach((c, i) => { const order = Math.min(1, c.week / 9), kk = Math.max(0, Math.min(1, (k - order * 0.6) / 0.4)); c.show = from[i] + (c.want - from[i]) * kk; }); place(); if (k < 1) requestAnimationFrame(step); else res(); }; step(); }); },
     // a raft is pulled towards (tx, tz), lifting a little and shrinking, over the seconds given
     pull(r, sec = 1.2, tx, tz) { const raft = typeof r === 'number' ? raftList[r] : r; if (!raft) return Promise.resolve(); raft.dx = (tx ?? raft.x - 6) - raft.x; raft.dz = (tz ?? raft.z) - raft.z; const t0 = performance.now();
