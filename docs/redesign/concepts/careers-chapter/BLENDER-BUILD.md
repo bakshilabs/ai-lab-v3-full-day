@@ -433,14 +433,15 @@ A builder writes no sentence that a child or a leader reads. No Blender model ca
 
 Nothing in a place is the yellow of a button: no lamp, no sunlit patch, no brass in strong light, no sticker. Sunlight is pale peach or pale cream. The builder looks at one still of each light state for this before baking it.
 
-### 6.6 Only one Blender uses the graphics card at a time
+### 6.6 A queue for the graphics card
 
-The tests found that when two Blenders shared the card, one of them could finish with the sunlight missing from square parts of the picture and still report success.
+The tests found that when two Blenders shared the card, one of them could finish with the sunlight missing from square parts of the picture and still report success. So `run.py` lets only as many Blenders use the card at once as its value `COUNT` says. That is one, until trial bakes side by side have shown that more are safe. Only the main session has it changed.
 
-- **The turn is a folder:** `/Users/arpan.bakshi/Documents/AI-Lab/.blender-turn/`. `run.py` takes the turn by making that folder, which only one process can do, and writes inside it the game, the script, the time and its own process number. It removes the folder when Blender ends, whether it ended well or badly.
-- If the folder is there, `run.py` waits and looks again every thirty seconds, and prints who holds the turn. It never takes the folder from a process that is still running. If the process written inside is no longer running, `run.py` says so and stops, and the main session removes the folder; a builder does not.
-- Every Blender job that draws or bakes goes through `run.py`, on the graphics card or on the processor alike. Building a scene without drawing needs no turn.
-- A builder asks for one job at a time and makes each job short: one still, or one light state of one place. Nobody holds the turn for an hour.
+- **A slot is a lock on a small file** in `/Users/arpan.bakshi/Documents/AI-Lab/games-19-24/.bake-slots/`. `run.py` takes a slot before it starts Blender. The system lets the lock go when the job and its Blender have ended, whether they ended well or badly, so no slot is left behind and nobody has to remove anything.
+- If no slot is free, `run.py` waits, looks again every five seconds, and prints once a minute who holds the slots. The job that has waited longest goes first.
+- Every Blender job goes through `run.py`. `prepare.py`, `export.py`, `check.py` and `sheet.py` need no slot, and neither does a script that is given `draws=no`, which must then not use the card.
+- The wait and the bake together can take longer than ten minutes, so a bake is started in the background.
+- A builder asks for one job at a time and makes each job short: one still, or one light state of one place. Nobody holds a slot for an hour.
 
 ### 6.7 The checks that `check.py` makes on every picture and every place
 

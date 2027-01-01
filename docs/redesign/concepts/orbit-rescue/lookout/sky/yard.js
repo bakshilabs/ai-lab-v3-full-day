@@ -6,7 +6,7 @@
 import { $, btn, says, setPlace, setTray } from '../../../level-kit/shell.js';
 import { THREE, canvasTex } from '../mats.js';
 import { QS, wire } from '../fx.js';
-import { earth } from '../sky.js';
+import { globe } from './globe.js';
 import { NAMES } from '../names.js';
 import { KINDS, isStation, makeCraft, plates } from './craft.js';
 import { LANES, PACES, along, ease, facing, fly, mix, point, tickFlight, up, wrap } from './flight.js';

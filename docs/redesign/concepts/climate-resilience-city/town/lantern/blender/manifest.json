@@ -1,0 +1,38 @@
+{
+ "polyhaven": {
+  "textures": {
+   "wood_floor": "2k",
+   "black_walnut_veneer_02": "1k",
+   "painted_plaster_wall": "1k",
+   "brick_wall_006": "1k",
+   "grey_roof_tiles": "1k",
+   "clay_roof_tiles_02": "1k"
+  },
+  "models": {
+   "industrial_wall_lamp": "1k",
+   "industrial_pipe_lamp": "1k",
+   "wooden_table_02": "1k",
+   "vintage_electric_kettle": "1k",
+   "tea_set_01": "1k",
+   "office_notepads": "1k",
+   "stationery_supplies": "1k",
+   "binder_notebook": "1k",
+   "modified_thermos": "1k",
+   "folding_wooden_stool": "1k",
+   "potted_plant_02": "1k",
+   "potted_plant_04": "1k",
+   "book_encyclopedia_set_01": "1k",
+   "vintage_binocular": "1k",
+   "desk_lamp_arm_01": "1k",
+   "island_tree_01": "1k",
+   "island_tree_02": "1k",
+   "searsia_lucida": "1k"
+  },
+  "skies": {
+   "kloofendal_48d_partly_cloudy_puresky": "2k",
+   "kloofendal_overcast_puresky": "2k",
+   "belfast_sunset_puresky": "2k",
+   "qwantani_dusk_2_puresky": "2k"
+  }
+ }
+}

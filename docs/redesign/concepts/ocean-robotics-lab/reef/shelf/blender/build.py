@@ -131,18 +131,22 @@ _thin = {}
 
 def thinner(mesh, count):
     """The same shape with about this many triangles. Copies of one size share it."""
-    have = len(mesh.polygons)
-    if have <= count * 1.15:
-        return mesh
     key = (mesh.name, count)
     if key not in _thin:
+        mesh.calc_loop_triangles()
+        have = len(mesh.loop_triangles)
         thing = bpy.data.objects.new('thin', mesh)
         bpy.context.scene.collection.objects.link(thing)
+        # the points of a scan are split along its seams. Split points cannot be thinned, and they leave cracks through which
+        # prepare.py sees the inside of the coral and then draws every face twice
+        whole = thing.modifiers.new('whole', 'WELD')
+        whole.merge_threshold = .0008 * max(thing.dimensions)
         change = thing.modifiers.new('fewer', 'DECIMATE')
-        change.ratio = count / have
+        change.ratio = min(1, count / have)
         change.use_collapse_triangulate = True
         _thin[key] = bpy.data.meshes.new_from_object(thing.evaluated_get(bpy.context.evaluated_depsgraph_get()))
         _thin[key].name = f'{mesh.name} {count}'
+        _thin[key].shade_smooth()
         bpy.data.objects.remove(thing)
     return _thin[key]
 
@@ -198,7 +202,7 @@ def reef():
         # the downloaded rocks differ in size; the layout gives each one's size as a share of a rock 1.5 metres long
         wide = 1 if name == 'cliff' else 1.5 / float(np.ptp(flat_points(mesh), axis=0).max())
         place = Matrix.Translation((x, -z, float(height(x, z)) - sunk * s)) @ Matrix.Rotation(turn, 4, 'Z')
-        solid.append(stand(mesh, place, (s * wide, s * wide, s * wide * tall), 'rocks', 'rock ' + name))
+        solid.append(stand(thinner(mesh, 4200 if name == 'cliff' else 2400), place, (s * wide, s * wide, s * wide * tall), 'rocks', 'rock ' + name))
     bpy.context.view_layer.update()
     under = Under([bpy.data.objects['sand']] + solid)
 
@@ -206,7 +210,7 @@ def reef():
         at, _ = under.at(x, z)
         far = near(x, z)
         # a large coral close to a camera keeps its branches; one that stands further away needs fewer triangles
-        count = 9000 if far < 3.2 else 5200 if far < 5 else 3200
+        count = 6500 if far < 3.2 else 3800 if far < 5 else 2400
         mesh = thinner(shapes[f'{kind}-{colour}' if colour else kind], count)
         place = Matrix.Translation(at - Vector((0, 0, sunk * wide))) @ Matrix.Rotation(-lean, 4, 'X') @ Matrix.Rotation(turn, 4, 'Z')
         stand(mesh, place, wide, 'coral', f'coral {kind}')
@@ -225,7 +229,7 @@ def reef():
             continue
         kind, colour = kinds[R.integers(len(kinds))]
         place = Matrix.Translation(at - Vector((0, 0, .02))) @ Matrix.Rotation(R.uniform(0, 6.28), 4, 'Z')
-        stand(thinner(shapes[f'{kind}-{colour}'], 620), place, float(R.uniform(.12, .27)), 'coral', f'small coral {kind}')
+        stand(thinner(shapes[f'{kind}-{colour}'], 420), place, float(R.uniform(.12, .27)), 'coral', f'small coral {kind}')
         done += 1
 
     R = np.random.default_rng(L['STONES']['seed'])

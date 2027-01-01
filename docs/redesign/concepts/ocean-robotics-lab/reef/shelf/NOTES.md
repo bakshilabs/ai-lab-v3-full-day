@@ -17,14 +17,16 @@ This is the place of My Underwater Research Station (level 7), with the first pi
 
 - `fetch.py` ran and wrote the licences (85 MB).
 - `paint.py` ran once and made 37 shapes. It was changed afterwards, because one rock (`boulder_01`) was not thinned, and the changed script has not run.
-- `prepare.py` ran once. It gave 1,200,824 triangles, far over the limit of 250,000. The likely main cause is the far sand, which the kit cuts into pieces a quarter of a metre long when it has no picture of light. `build.py` now gives it one. This repair has not been run.
+- `prepare.py` ran twice. The first run gave 1,200,824 triangles, against a limit of 250,000. The far sand now has its own picture of light, and the second run gave 699,799.
+- `count.py` ran after that: corals and stones 519,524, rocks 154,311 (101,931 of them in `boulder_01`), near sand 19,969, far sand 5,995. The live things have 30,043, against a limit of 60,000.
+- `build.py` was then changed again. It joins the split points of each scan before it thins it, and it asks for fewer triangles. That the split points are the cause is a guess, and this change has not been run. `out/pieces.pkl` is from before it, so do not bake from that file.
 - `mouse.mjs --stand-in` passed all of its checks on plain shapes, drawn by the processor.
 
 ## What waits
 
 Run these in order. The kit's README now describes the queue for baking, so the bake may run. The Mac's safety check refused the second run of `paint.py`, the second run of `prepare.py` and the run of `look.py` on 1 January 2027, and without them there is nothing worth baking.
 
-1. `paint.py`, then `prepare.py`, then `count.py`. The count must be under 250,000. If it is not, lower the numbers in `reef()` in `build.py` (9000, 5200 and 3200 for the large corals, 620 for the small ones).
+1. `paint.py`, then `prepare.py`, then `count.py`. The count must be under 250,000. If it is not, lower the numbers in `reef()` in `build.py` (6500, 3800 and 2400 for the large corals, 420 for the small ones, 2400 for the rocks and 4200 for the cliff).
 2. `look.py`, to see the place before the light is baked.
 3. `bake.py` with `state=day`, `export.py`, and then the pictures.
 4. `mouse.mjs --card`, on the baked shelf.

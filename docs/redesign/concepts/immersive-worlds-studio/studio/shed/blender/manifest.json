@@ -1,0 +1,12 @@
+{
+  "polyhaven": {
+    "textures": {
+      "factory_brick": "2k", "concrete_floor_worn_001": "2k", "green_metal_rust": "1k", "wood_planks": "2k", "wood_table_worn": "2k"
+    },
+    "models": {
+      "steel_frame_shelves_01": "1k", "pachira_aquatica_01": "1k", "wooden_crate_01": "1k", "ladder_sectioned_01": "1k", "metal_tool_chest": "1k",
+      "wooden_stool_01": "1k", "metal_stool_01": "1k", "island_tree_02": "1k"
+    },
+    "skies": { "kloofendal_48d_partly_cloudy_puresky": "2k" }
+  }
+}

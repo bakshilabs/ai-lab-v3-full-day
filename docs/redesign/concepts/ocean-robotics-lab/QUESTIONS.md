@@ -22,8 +22,26 @@ Each entry says what was changed from the briefs and why, or what a design agent
 5. The handles under the grey covers have no names yet, because their names would tell a child about things that cannot be used.
 6. The sample scene has 1.7 metres between Grebe and the garden's ground, and not 2, so that the coral and the robot fit into one picture from four metres away.
 
+9. After the first judgment, a bump now happens earlier: one metre from the edge of a rock on the ridge and 1.05 metres from a bridge. Before that the camera stood inside the rock, and the feed went dark. `model-check.mjs` still brings out every result of the brief. Grebe flown low along the ridge now bumps more often.
+
+## Answered by the judgment (`reef/JUDGMENT.md`) and carried out
+
+1. The strips name both levers. They use the names that are already written, "Thrusters" and "Height above the seabed", with the setting under each.
+2. A click on a notch's word, or on the track beside it, moves the handle there. The word does not look like a button.
+3. Mele's fingers lie still and she looks at the feed while the child holds the stick.
+
+## Choices made while the judgment was carried out, for the design agent to look at
+
+1. The judgment asks for bright milky cones in the cloud and for a robot that keeps its heading. With the lamps pointing down, the cones ended in the mud below the picture. So the lamps are raised by about 32 degrees while Grebe drops, and the robot itself does not turn.
+2. The cloud on the bed is less deep towards the eye and lower on the near side, so that Grebe can still be seen in it.
+3. The stripe on the fish is orange-red in the sample scene and on the small school, and teal on the large school of the course. The judgment asks for one coloured stripe and names no colour.
+4. The three bands of light now run from the surface window, which stands a little lower so that the whole disc is in the picture.
+5. The battery case inside Grebe's frame is coral red as well, because it is the largest part of the body below the float.
+6. The picture of a bump is now taken on the ridge, where a rock stands to one side. A bridge is struck from the front, and there the grit comes from below.
+
 ## To decide
 
-1. The strips show the levers with the words "Full" and "Low" alone. Is that clear enough without the names "Thrusters" and "Height above the seabed"?
-2. A child might press the word beside a notch in place of dragging the handle. The words are not pressable now. Should they be?
-3. Mele's hand rests on the edge of the desk and her fingers tap. The brief does not ask for it.
+1. Mele's hair (fault 14 of the judgment) is not changed. It is a change to how a person is modelled, and one manner for people across the six games is being decided above the builders.
+2. The writer has not yet written the two short labels for the strips. When they exist they replace the lever names in `reef/panel.js`.
+3. Full lamps take 7 points from the camera's reading, and the glare is no longer drawn at all. Both have to be set again when the lamp lever is built.
+4. Not built yet: the help after three bumps, the three gauge cards, the tether's hum and flash, and the lamp reveal on the hoops' stripes.
