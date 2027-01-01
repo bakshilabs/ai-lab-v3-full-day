@@ -18,6 +18,9 @@ import { clickLevel, instructOff } from '../../valley/click.js';
 import { SOUND } from '../../valley/valley-sound.js';
 import { alive } from '../../valley/alive.js';
 import { heightAt } from '../../valley/layout.js';
+import { heldBreath, bright, hushed, opened } from '../../valley/tune.js';
+import { slow } from '../../../engage/breath.js';
+import { reduced, unitFor } from '../../../engage/base.js';
 import { makeScene, MARKS, START, FOOT } from './scene.js';
 
 const PART = '2-search-drone', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
@@ -211,8 +214,22 @@ function place() {
 
 // ---- every picture ---------------------------------------------------------------------------------------------------------------------------
 let humT = 0;
+// time can run slower for a moment: rate is 1, or less while it does. paced(sec, fn) is tw() on that time
+let rate = 1, paceRun = []; const setRate = (r) => { rate = r; };
+const atPace = (sec, fn) => new Promise((res) => paceRun.push({ t: 0, sec, fn, res }));
+function paced(d) { for (const q of [...paceRun]) { q.t += d; const k = Math.min(1, q.t / q.sec); q.fn(k); if (k >= 1) { paceRun.splice(paceRun.indexOf(q), 1); q.res(); } } }
+// going lower blows the snow away: while Scout comes down a ring of snow runs outwards along the ground from the point under it every 0.4 seconds,
+// wider each time, and the trees within 4 units of that point sway (the plan says 2, and no tree of this valley stands so near to a mark). The last part of the way down is still, so that the air is clear at the bottom
+const blow = { in: 0, n: 0, sway: 0, trees: [], at: null, mark: 0 };
+function blowSnow(t, d) { const on = (ST.holding || ST.lowing) && !ST.low && ST.at && ST.lowK < 0.72;
+  if (on) { const m = MARKS[ST.at].base; blow.in -= d; blow.at = V3(m[0], H(m[0], m[1]) + 0.1, m[1]);
+    if (blow.mark !== ST.at) { blow.mark = ST.at; blow.trees = V.trees.near(m[0], m[1], 4); blow.in = 0; }
+    if (blow.in <= 0) { blow.in += 0.4; blow.n++; life.bursts.ring('snow', blow.at, { radius: 0.5 + 1.5 * clamp(ST.lowK / 0.7, 0, 1), sec: 0.4, unit: unitFor(cam, blow.at, view) }); } }
+  const want = on && !reduced() ? 1 : 0; blow.sway += clamp(want - blow.sway, -d / 0.3, d / 0.3);
+  if (blow.trees.length) { const a = 5 * Math.PI / 180 * blow.sway; blow.trees.forEach((tr, i) => V.trees.lean(tr, Math.sin(t * 7 + i * 1.7) * a, Math.cos(t * 6 + i) * a)); if (!on && blow.sway <= 0) { blow.trees.forEach((tr) => V.trees.lean(tr, 0, 0)); blow.trees = []; } }
+  if (!on && !blow.trees.length) blow.mark = 0; }
 s.tick = (t, dt) => {
-  V.tick(t, dt, cam.position); X.tick(t, dt);
+  V.tick(t, dt * rate, cam.position); X.tick(t, dt * rate); paced(dt * SPEED * rate); blowSnow(t, dt * SPEED);
   // the hold: the ring round the pointer fills in 1.5 seconds and Scout comes down while the button is held, and only then
   if (ST.holding) { ST.lowK = Math.min(1, ST.lowK + dt * SPEED / 1.5); holdRing.style.setProperty('--k', ST.lowK.toFixed(3)); if (ST.lowK >= 1) becomeLow(); }
   else if (!ST.low && !ST.lowing && !ST.demo && ST.lowK > 0 && ST.step === 'over') ST.lowK = Math.max(0, ST.lowK - dt * SPEED / 0.5);
@@ -324,7 +341,7 @@ addEventListener('pointermove', (e) => { if (!ST.holding) return; const v = view
 addEventListener('pointerup', () => { if (ST.holdUsed) setTimeout(() => { ST.holdUsed = false; }, 50); if (!ST.holding) return; ST.holding = null; holdRing.hidden = true; if (!ST.low) { beep(330, 0.06, 'sine', 0.05); } });
 async function goLower() { if (ST.step !== 'over' || ST.low || ST.lowing || ST.busy || !tryOK(lowerB)) return; acted(); ST.lowing = true; lowerB.hidden = true; const k0 = ST.lowK; SOUND.hum();
   await tw(1.5, (k) => { ST.lowK = k0 + (1 - k0) * k; }); ST.lowing = false; becomeLow(); }
-function becomeLow() { if (ST.low) return; ST.low = true; ST.lowK = 1; ST.holding = null; holdRing.hidden = true; ST.step = 'low'; lowerB.hidden = true; SOUND.chirp('toy'); lowUI(true); if (!document.body.dataset.instruct) say([W.lowLook]);
+function becomeLow() { if (ST.low) return; ST.low = true; life.bursts.clear(); blow.sway = 0; ST.lowK = 1; ST.holding = null; holdRing.hidden = true; ST.step = 'low'; lowerB.hidden = true; SOUND.chirp('toy'); lowUI(true); if (!document.body.dataset.instruct) say([W.lowLook]);
   if (ST.at === 4) showJas(); }
 function lowUI(on) { photoB.hidden = !on; decideW.hidden = !on; if (on) { photoB.classList.toggle('sd-next', !ST.photos[ST.at]); nobodyB.hidden = ST.checked.has(ST.at); } }
 // the run of one tryIt page at the first mark (rescuecrew.search.low): "Show me" dips Scout and lifts it again, never leaving it low
@@ -361,7 +378,7 @@ async function sendTeam() { if (ST.step !== 'low') return; decide(); const n = S
   if (n === 3) { await familyHere(); return; }
   ST.step = 'trip'; await tripRound(n); setClock(R().clock); SOUND.knock(); say([W.trip[n]]); ST.step = 'low'; lowUI(true); }
 // the round picture: the sled team crosses the fields and arrives, in 5 seconds, seen from a camera of its own
-async function tripRound(n) { busy(true); X.teamHome(); round.hidden = false; round.classList.remove('shut'); ST.roundN = n; ST.roundCam = null; SOUND.purr(); SOUND.scrape();
+async function tripRound(n) { busy(true); heldBreath(); X.teamHome(); round.hidden = false; round.classList.remove('shut'); ST.roundN = n; ST.roundCam = null; SOUND.purr(); SOUND.scrape();
   await tw(4, (k) => { X.placeTeam(n, ease(k)); if (k > 0.5 && !ST.woofed) { ST.woofed = true; SOUND.woof(); } }); ST.woofed = false; SOUND.crunch();
   P.kofi.pose('point'); if (n === 1) SOUND.laugh('toy'); await tw(1, () => {});
   ST.tripPics.push({ n, pic: X.snap(X.roundCam(n)) }); ST.roundN = 0; P.kofi.pose('stand'); X.teamHome(); busy(false); }
@@ -371,27 +388,37 @@ function hideRound() { round.hidden = true; ST.roundN = 0; }
 const famSpots = () => ({ door: X.hutAt(1.7, 0.96), bea: X.hutAt(2.5, 1.9), tobi: X.hutAt(2.9, -0.5), lila: X.hutAt(2.4, -1.1) });
 // the camera that sees the door, the sled team and the family together, a little higher than the low look at the hut
 const famCam = () => { const e = X.hutAt(5.1, -0.9), a = X.hutAt(2.4, 0.6); return { eye: V3(e[0], H(...e) + 6.0, e[1]), at: V3(a[0], H(...a) + 0.8, a[1]), fov: 54 }; };
+// RC-2: the meeting is seen from the height of a child, from the side of the sled's way, 3 units from Maple and half a unit above the snow, looking at the
+// door. ?family=above, or a change of the word here, puts back the view from above
+const CHILD_VIEW = (QS.get('family') || 'child') === 'child';
+// the camera stands 0.5 above the snow and 3 from the place where Maple lands, on the side from which the door, both children and Maple are all seen
+const FAM_AT = (QS.get('cam') || '4.9,-2.7').split(',').map(Number), FAM_LOOK = (QS.get('look') || '2.7,0.2').split(',').map(Number);
+const lowFam = () => { const e = X.hutAt(...FAM_AT), a = X.hutAt(...FAM_LOOK); return { eye: V3(e[0], H(...e) + 0.5, e[1]), at: V3(a[0], H(...a) + 0.95, a[1]), fov: 46 }; };
 async function familyPlay(t0, inRound = false) {
   // the sled comes through the trees, Maple runs ahead, the door opens, Tobi and Lila run out to Maple, Grandma Bea shakes Kofi's hand, and
   // everyone climbs on to Trundle's sled under blankets: 8 seconds
   X.teamHome(); SOUND.purr(); SOUND.scrape();
-  const from = { eye: X.CAM.eye.clone(), at: X.CAM.at.clone(), fov: X.CAM.fov }, fc = famCam(); if (!inRound) ST.cam = 'anim';
+  const from = { eye: X.CAM.eye.clone(), at: X.CAM.at.clone(), fov: X.CAM.fov }, at = X.placeTeam(3, 1), fc = CHILD_VIEW ? lowFam() : famCam(); void at; if (!inRound) ST.cam = 'anim'; else ST.roundCam = fc;
   await tw(3.2, (k) => { X.placeTeam(3, ease(k)); if (!inRound) X.setCam(X.mix(from, fc, ease(Math.min(1, k * 1.6)))); }); SOUND.woof(); const S = famSpots();
   await tw(1, (k) => { X.door.rotation.y = -1.7 * ease(k); }); SOUND.creak();
   X.setBeaWave(false); X.setFamOut(true);
   const a = Math.atan2(...[X.tripStand[3][0] - S.bea[0], X.tripStand[3][1] - S.bea[1]]);
-  await tw(1.6, (k) => { const e = ease(k), f = (p, q) => [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e];
+  // everything is hushed, and time runs at half its speed for a moment as Maple leaps to meet the children; the tune waits until they have reached her
+  hushed(); setTimeout(() => { slow(setRate, { rate: 0.5, sec: 0.8 }); }, 900 / SPEED);
+  const mp = V.maple.root.position.clone(), to = X.hutAt(3.3, -0.2), ma = Math.atan2(to[0] - mp.x, to[1] - mp.z);
+  const leap = (async () => { await atPace(0.9, () => {}); V.maple.poke(); await atPace(0.55, (k) => { const x = mp.x + (to[0] - mp.x) * k, z = mp.z + (to[1] - mp.z) * k; V.maple.at(x, H(x, z) + Math.sin(k * Math.PI) * (reduced() ? 0 : 0.55), z).face(ma); V.maple.root.rotation.x = reduced() ? 0 : -Math.cos(k * Math.PI) * 0.35; }); V.maple.root.rotation.x = 0; V.maple.wagNow(); })();
+  await atPace(1.6, (k) => { const e = ease(k), f = (p, q) => [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e];
     X.putW(P.tobi, ...f(S.door, S.tobi), a); X.putW(P.lila, ...f(S.door, S.lila), a); X.putW(P.bea, ...f(S.door, S.bea), a); });
-  SOUND.laugh(); P.tobi.smile && P.tobi.smile(4); P.lila.smile && P.lila.smile(4); P.bea.smile && P.bea.smile(4); P.bea.pose('arms'); setClock(t0);
+  await leap; SOUND.laugh(); chime(); opened(); P.tobi.smile && P.tobi.smile(4); P.lila.smile && P.lila.smile(4); P.bea.smile && P.bea.smile(4); P.bea.pose('arms'); setClock(t0);
   await tw(1.2, () => {});
-  const sl = V.trundle.root.position; await tw(1, (k) => { const e = ease(k); for (const [who, dx] of [[P.tobi, -0.3], [P.lila, 0.3], [P.bea, 0]]) { const p = who.root.position; who.at(p.x + (sl.x + dx - p.x) * e * 0.5, p.y, p.z + (sl.z - 1.2 - p.z) * e * 0.5); } });
+  const sl = V.trundle.root.position, up = famCam(); await tw(1, (k) => { const e = ease(k); if (CHILD_VIEW && !inRound) X.setCam(X.mix(fc, up, e));   /* and as they climb on to the sled the view rises to where it was before, so that everybody is seen while Florence speaks */ for (const [who, dx] of [[P.tobi, -0.3], [P.lila, 0.3], [P.bea, 0]]) { const p = who.root.position; who.at(p.x + (sl.x + dx - p.x) * e * 0.5, p.y, p.z + (sl.z - 1.2 - p.z) * e * 0.5); } });
   for (const who of [P.tobi, P.lila, P.bea]) who.pose('sit');
 }
 async function familyHere() { ST.step = 'family'; busy(true); ST.roundN = 0; const r = R();
   await familyPlay(r.family); setClock(r.family); busy(false); reached(r); await hold([W.family(clock(r.family))], HOLD); result(true); }
 async function familyRound() { ST.step = 'family'; busy(true); round.hidden = false; ST.roundN = 3; ST.roundCam = famCam(); const r = R();
   await familyPlay(r.family, true); setClock(r.family); ST.tripPics.push({ n: 3, pic: X.snap(famCam()) }); ST.roundN = 0; busy(false); reached(r); await hold([W.family(clock(r.family))], HOLD); hideRound(); result(true); }
-function reached(r) { SOUND.laugh(); chime();
+function reached(r) {
   if (r.trips[0] && r.trips[0].mark === 3 && ST.evidence) { const h = X.hutAt(0, 0), [x, y] = proj(V3(h[0], H(h[0], h[1]) + 2, h[1])), v = view.getBoundingClientRect(); found(DISCOVERIES, 'search.human', { at: [v.left + clamp(x, 0, v.width), v.top + clamp(y, 0, v.height)] }); }
   if (!ST.tripPics.some((p) => p.n === 3)) ST.tripPics.push({ n: 3, pic: X.snap(famCam()) }); }
 
@@ -418,7 +445,7 @@ async function result(first) {
   showMark(res); }
 function showMark(res) { ST.step = 'mark'; const sym = { tick: '✓', dash: '–', cross: '✕' }[res.r.mark];
   markRow.replaceChildren(el('span', '', W.markLine), el('i', `mark ${({ tick: 'g', dash: 'f', cross: 'p' })[res.r.mark]}`, sym)); markRow.hidden = false;
-  if (res.r.mark === 'tick') chime(); else SOUND.knock();
+  if (res.r.mark === 'tick') { chime(); bright(); } else SOUND.knock();
   [...stopsW.children].forEach((st) => { const t = res.r.trips[+st.dataset.k]; st.classList.toggle('sd-another', res.r.mark !== 'tick' && t.wasted); st.querySelector('.sd-stoppic').classList.add('rc-openable'); });
   const ringed = !!stopsW.querySelector('.sd-another'); if (ringed) ST.w5said = true; say(ringed ? [W.w5] : [W.result(res.r)]); // the band never grows (PROUD-PLAN item 2)
   const again = btn(W.tryAgain, `sun ${res.r.mark === 'tick' ? 'sd-still' : ''}`, () => tryAgain()), fin = btn(W.finish, `sun ${res.r.mark === 'tick' ? '' : 'sd-still'}`, () => finish());
@@ -495,7 +522,7 @@ const targets = new Proxy({}, { get(o, key) { const [a, b] = String(key).split('
   if (a === 'text') return centre(byText('button', b)); return null; } });
 window.rescue = { get step() { return ST.step; }, counts: C, targets, state: ST, part: PART, record: () => record.get('search'), clock: () => clock(ST.clockM),
   florence: () => $('say').innerText, juno: () => (junoB.hidden ? '' : junoB.innerText), facts: () => [...facts.querySelectorAll('.rc-fact')].map((f) => f.textContent),
-  lowK: () => ST.lowK, scoutY: () => X.STATE.pos.y, pins: () => ST.pins.map((p) => p.words), battery: () => battW.textContent,
+  lowK: () => ST.lowK, treesBy: () => Object.fromEntries(Object.entries(MARKS).map(([n, m]) => [n, [2, 3, 4, 5].map((r) => V.trees.near(m.base[0], m.base[1], r).length)])), blown: () => ({ rings: blow.n, trees: blow.trees.length, sway: blow.sway }), rate: () => rate, scoutY: () => X.STATE.pos.y, pins: () => ST.pins.map((p) => p.words), battery: () => battW.textContent,
   last: () => { const t = ST.tries[ST.tries.length - 1]; return t ? { trips: t.r.trips.map((x) => x.mark), reached: clock(t.r.family), wasted: t.r.wasted, mark: t.r.mark } : null; } };
 
 // ---- the start, and the address of each step (?at=) for single pictures --------------------------------------------------------------------------------------

@@ -45,9 +45,22 @@ function softDot(size = 64, inner = 0.1) { const c = document.createElement('can
 const DOT = softDot(64, 0.05), FLAKE = softDot(32, 0.25);
 
 // instanced boxes: many small blocks of the same colour drawn at once (trees, fence posts, caps of snow)
-class Inst { constructor() { this.m = new Map(); } add(key, x, y, z, w, h, d, ry = 0, rz = 0) { if (!this.m.has(key)) this.m.set(key, []); this.m.get(key).push([x, y, z, w, h, d, ry, rz]); }
+class Inst { constructor() { this.m = new Map(); this.trees = []; this.tree = null; } add(key, x, y, z, w, h, d, ry = 0, rz = 0) { if (!this.m.has(key)) this.m.set(key, []); this.m.get(key).push([x, y, z, w, h, d, ry, rz]); if (this.tree) this.tree.parts.push({ key, i: this.m.get(key).length - 1 }); }
+  // everything added by fn belongs to one tree, so that one tree can be moved by itself (RC-3, RC-7); the trees keep the order in which they are planted
+  grow(x, y, z, fn) { this.tree = { n: this.trees.length, x, y, z, parts: [], bare: false }; fn(); if (this.tree.parts.length) this.trees.push(this.tree); this.tree = null; }
   build(parent, shadows = true) { const geo = new THREE.BoxGeometry(1, 1, 1), o = new THREE.Object3D(); for (const [key, list] of this.m) { const im = new THREE.InstancedMesh(geo, mat(key), list.length); list.forEach(([x, y, z, w, h, d, ry, rz], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, rz); o.scale.set(w, h, d); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
-    im.castShadow = shadows; im.receiveShadow = true; parent.add(im); } } }
+    im.castShadow = shadows; im.receiveShadow = true; parent.add(im); im.userData.key = key; for (const tr of this.trees) for (const q of tr.parts) if (q.key === key) { q.im = im; q.m = new THREE.Matrix4(); im.getMatrixAt(q.i, q.m); } } } }
+// one tree among the instanced boxes: lean() tilts it about its foot, drop() takes its snow away, asGroup() gives the same tree as a thing of its own
+// for the shared toy answers (the boxes among the many are then out of sight until back() is called). at(im, i) finds the tree of a hit on one of the boxes
+const SNOWY = ['#f3f6fc', '#f8fbff'];
+function treesOf(inst) { const list = inst.trees, by = new Map(), none = new THREE.Matrix4().makeScale(0, 0, 0), a = new THREE.Matrix4(), b = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  for (const tr of list) for (const p of tr.parts) { p.snow = SNOWY.includes(p.key); if (!by.has(p.im)) by.set(p.im, new Map()); by.get(p.im).set(p.i, tr); }
+  const put = (tr, f) => { for (const p of tr.parts) { p.im.setMatrixAt(p.i, tr.out || (p.snow && tr.bare) ? none : f ? f(p.m) : p.m); p.im.instanceMatrix.needsUpdate = true; } };
+  return { list, at: (im, i) => (by.get(im) ? by.get(im).get(i) || null : null), near: (x, z, r) => list.filter((tr) => Math.hypot(tr.x - x, tr.z - z) <= r),
+    lean(tr, rx, rz) { if (tr.out) return; if (!rx && !rz) { put(tr); return; } a.makeTranslation(-tr.x, -tr.y, -tr.z); b.makeTranslation(tr.x, tr.y, tr.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q.setFromEuler(e.set(rx, 0, rz)))).multiply(a); put(tr, (m) => b.clone().multiply(m)); },
+    drop(tr) { tr.bare = true; put(tr); }, reset() { for (const tr of list) if (tr.bare) { tr.bare = false; put(tr); } },
+    asGroup(tr, parent) { const g = new THREE.Group(); g.position.set(tr.x, tr.y, tr.z); parent.add(g); for (const p of tr.parts) { if (p.snow && tr.bare) continue; const m = new THREE.Mesh(p.im.geometry, p.im.material); m.matrixAutoUpdate = false; m.matrix.makeTranslation(-tr.x, -tr.y, -tr.z).multiply(p.m); m.castShadow = true; m.receiveShadow = true; m.userData.snow = p.snow; m.raycast = () => {}; g.add(m); } tr.out = true; put(tr);
+      return { g, back() { parent.remove(g); tr.out = false; put(tr); } }; } }; }
 
 export function buildValley(s, o = {}) {
   const root = new THREE.Group(); s.g.add(root); const H = heightAt; let hour = o.hour ?? 10, colour = o.colour || COLOURS.teal;
@@ -88,10 +101,11 @@ export function buildValley(s, o = {}) {
   for (let i = -3; i <= 3; i++) { const x = i * 2.2, y = deck + (1 - Math.abs(x) / 8) * 0.9; box(br, x, y - 0.4, 0, 2.3, 0.5, 3.8, null, stone); for (const s2 of [-1, 1]) { box(br, x, y + 0.35, s2 * 1.95, 2.3, 0.7, 0.35, null, stoneD); box(br, x, y + 0.78, s2 * 1.95, 2.3, 0.18, 0.5, SNOW); } }
   for (const x of [-4.4, 0, 4.4]) { box(br, x, (WATER + deck) / 2 - 0.4, 0, 1.2, deck - WATER + 0.2, 3.4, null, stoneD); }
   // ---- trees: dark firs with snow on every tier, russet larches, and bare trees with snow along their branches ----
-  const fir = (x, z, k = 1, larch = false) => { const y = H(x, z); if (y < WATER + 0.3) return; const ry = hash(x, z) * 3, g1 = larch ? '#8a5a36' : (hash(z, x) > 0.5 ? '#244e3e' : '#2c5a46'), trunk = '#5a3e2a';
+  const fir = (x, z, k = 1, larch = false) => inst.grow(x, H(x, z), z, () => firParts(x, z, k, larch)), bare = (x, z, k = 1) => inst.grow(x, H(x, z), z, () => bareParts(x, z, k));
+  const firParts = (x, z, k, larch) => { const y = H(x, z); if (y < WATER + 0.3) return; const ry = hash(x, z) * 3, g1 = larch ? '#8a5a36' : (hash(z, x) > 0.5 ? '#244e3e' : '#2c5a46'), trunk = '#5a3e2a';
     inst.add(trunk, x, y + 0.45 * k, z, 0.34 * k, 0.9 * k, 0.34 * k, ry);
     [[2.5, 1.0, 0.75], [1.9, 0.95, 1.6], [1.3, 0.85, 2.4], [0.7, 0.7, 3.1]].forEach(([w, h, yy], i) => { const ww = w * k * (larch ? 0.86 : 1); inst.add(g1, x, y + (yy + h / 2) * k, z, ww, h * k, ww, ry + i * 0.4); inst.add(SNOW, x, y + (yy + h) * k + 0.07, z, ww * 0.92, 0.2 * k, ww * 0.92, ry + i * 0.4); if (!larch && i < 2) inst.add('#f8fbff', x + ww * 0.36, y + (yy + h * 0.55) * k, z, ww * 0.3, 0.16 * k, ww * 0.5, ry + i * 0.4); }); };
-  const bare = (x, z, k = 1) => { const y = H(x, z), ry = hash(x, z) * 3; inst.add('#6a4a32', x, y + 1.1 * k, z, 0.3 * k, 2.2 * k, 0.3 * k, ry); for (let i = 0; i < 4; i++) { const a = ry + i * 1.57, l = (0.9 + hash(i, x) * 0.4) * k; inst.add('#6a4a32', x + Math.sin(a) * l * 0.45, y + (1.9 + i * 0.25) * k, z + Math.cos(a) * l * 0.45, 0.16 * k, 0.16 * k, l, a, 0.6); inst.add(SNOW, x + Math.sin(a) * l * 0.45, y + (2.0 + i * 0.25) * k, z + Math.cos(a) * l * 0.45, 0.2 * k, 0.08 * k, l * 0.8, a, 0.6); } };
+  const bareParts = (x, z, k) => { const y = H(x, z), ry = hash(x, z) * 3; inst.add('#6a4a32', x, y + 1.1 * k, z, 0.3 * k, 2.2 * k, 0.3 * k, ry); for (let i = 0; i < 4; i++) { const a = ry + i * 1.57, l = (0.9 + hash(i, x) * 0.4) * k; inst.add('#6a4a32', x + Math.sin(a) * l * 0.45, y + (1.9 + i * 0.25) * k, z + Math.cos(a) * l * 0.45, 0.16 * k, 0.16 * k, l, a, 0.6); inst.add(SNOW, x + Math.sin(a) * l * 0.45, y + (2.0 + i * 0.25) * k, z + Math.cos(a) * l * 0.45, 0.2 * k, 0.08 * k, l * 0.8, a, 0.6); } };
   const lw = PLACES.larchWood, clear = (x, z) => Math.hypot(x - PLACES.carPark.x, z - PLACES.carPark.z) < 8 || Math.hypot(x - PLACES.heronHut.x, z - PLACES.heronHut.z) < 5.5 || Math.hypot(x - PLACES.firStand.x, z - PLACES.firStand.z) < 4.5 || lineDist(x, z, BROOK) < 2.4 || roadNear(x, z) < 1.5;
   for (let gx = -96; gx < -18; gx += 3.1) for (let gz = 12; gz < 92; gz += 3.1) { const x = gx + (hash(gx, gz) - 0.5) * 2.4, z = gz + (hash(gz, gx) - 0.5) * 2.4; if (x > -21 && z < 18) continue; if (clear(x, z) || H(x, z) < WATER + 0.4 || seaK(x, z) > 0.1) continue; if (x > lw.x + lw.w / 2 + 2 && hash(x, 1) > 0.3) continue; fir(x, z, 0.85 + hash(x, z) * 0.5, hash(z, 3) > 0.62); }
   // the Fir Stand: a close ring of tall firs where the deer shelter
@@ -218,7 +232,7 @@ export function buildValley(s, o = {}) {
   const stGeo = new THREE.BufferGeometry(); stGeo.setAttribute('position', new THREE.BufferAttribute(stPos, 3)); const starM = new THREE.PointsMaterial({ color: '#ffffff', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false }); const stars = new THREE.Points(stGeo, starM); stars.frustumCulled = false; root.add(stars);
   const moonM = new THREE.SpriteMaterial({ map: DOT, color: new THREE.Color('#f4f0ff').multiplyScalar(1.8), transparent: true, opacity: 0, depthWrite: false, fog: false }); const moon = new THREE.Sprite(moonM); moon.scale.set(26, 26, 1); moon.position.set(140, 150, 230); root.add(moon);
   const moonDisc = new THREE.Sprite(new THREE.SpriteMaterial({ color: new THREE.Color('#fffaf0').multiplyScalar(2.2), transparent: true, opacity: 0, fog: false })); moonDisc.scale.set(9, 9, 1); moonDisc.position.copy(moon.position); root.add(moonDisc);
-  inst.build(root);
+  inst.build(root); const trees = treesOf(inst);
   // ---- the light of an hour ----
   const sun = s.sun, hemi = s.hemi; let centre = o.centre ? [...o.centre] : [0, 0], half = o.shadowHalf ?? 70, snowfall = o.snowfall ?? 0, hazeScale = o.haze ?? 1;
   const setShadow = () => { sun.shadow.camera.left = -half; sun.shadow.camera.right = half; sun.shadow.camera.top = half; sun.shadow.camera.bottom = -half; sun.shadow.camera.near = 1; sun.shadow.camera.far = 400; sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0004; sun.shadow.normalBias = half > 40 ? 0.08 : 0.03; };
@@ -231,6 +245,8 @@ export function buildValley(s, o = {}) {
     station.night(look.night); station.lights(0.35 + look.night * 0.9); station.setTime(h); s.bloom = 0.42 + look.night * 0.4; };
   // ---- the windows, the lamps and the crew's colour ----
   const light = (name, k, now = false) => { const gl = glows[name]; if (!gl) return; gl.want = k; if (now) gl.k = k; };
+  // swell: a lit window is drawn larger and warmer, by k from 0 to 1 (Crisis Command's evening); light() says how bright it is, as before
+  const swell = (name, k) => { const gl = glows[name]; if (!gl) return; if (!gl.panes) { gl.panes = []; root.traverse((m) => { if (m.isMesh && m.material === gl.m) gl.panes.push([m, m.scale.x, m.scale.y]); }); } gl.warm = k; for (const [m, x, y] of gl.panes) m.scale.set(x * (1 + 0.4 * k), y * (1 + 0.4 * k), m.scale.z); };
   const lightAll = (k, now = true) => { for (const n of Object.keys(glows)) light(n, k, now); };
   const setLamps = (k, now = true) => { for (const l of lamps) { l.want = k; if (now) l.k = k; } };
   const setColour = (hex) => { colour = hex; setStripes(hex); station.setColour(hex); for (const P of Object.values(people)) P.setScarf(hex); maple.setScarf(hex); };
@@ -238,10 +254,10 @@ export function buildValley(s, o = {}) {
   const startLit = o.lit || (hour < 7 ? { bakery: 1, keeper: 0.7 } : hour >= 17 ? Object.fromEntries(Object.keys(glows).map((k) => [k, 1])) : { bakery: 1, keeper: 1, school: 0.3, eco: 0.3, health: 0.6, port: 0.4 });
   for (const [k, v] of Object.entries(startLit)) light(k, v, true); setLamps(hour >= 16.8 || hour < 6.8 ? (hour >= 16.8 ? 1 : 0) : 0, true);
   setColour(colour); setHour(hour); setShadow();
-  const amber = C('#ffb050'), dim = C('#4a5670'), off = C('#5a5a5a');
+  const ember = C('#ff9838'), warmest = C('#ffb050'), amber = C('#ffb050'), dim = C('#4a5670'), off = C('#5a5a5a');
   // ---- every picture ----
   const tick = (t, dt, camPos) => {
-    for (const gl of Object.values(glows)) { gl.k += Math.max(-dt / 1.4, Math.min(dt / 1.4, gl.want - gl.k)); gl.m.color.copy(dim).lerp(amber, gl.k).multiplyScalar(1 + gl.k * (1.3 + (look ? look.night : 0) * 0.9)); }
+    for (const gl of Object.values(glows)) { gl.k += Math.max(-dt / 1.4, Math.min(dt / 1.4, gl.want - gl.k)); gl.m.color.copy(dim).lerp(gl.warm ? warmest.copy(amber).lerp(ember, gl.warm) : amber, gl.k).multiplyScalar(1 + gl.k * (1.3 + (look ? look.night : 0) * 0.9)); }
     for (const l of lamps) { l.k += Math.max(-dt / 0.8, Math.min(dt / 0.8, l.want - l.k)); l.head.material.color.copy(off).lerp(amber, l.k).multiplyScalar(1 + l.k * 2.2); }
     // steam: each puff rises from its chimney, drifts, grows and fades over four seconds
     for (let i = 0; i < SN; i++) { if (!chimneys.length) break; sAge[i] += dt; const ch = chimneys[sSrc[i]], life = 4.2; if (sAge[i] > life) { sAge[i] -= life; } const f = sAge[i] / life; ch.g.localToWorld(wp.copy(ch.local));
@@ -250,9 +266,9 @@ export function buildValley(s, o = {}) {
     fallM.uniforms.t.value = t; fallM.uniforms.k.value = snowfall; if (camPos) fallM.uniforms.centre.value.copy(camPos); sparkM.uniforms.t.value = t; wheel.rotation.x = t * 0.15;
     station.tick(t, dt); for (const P of Object.values(people)) if (P.root.visible) P.tick(t, dt); if (maple.root.visible) maple.tick(t, dt); for (const m of Object.values(machines)) if (m.root.visible) m.tick(t, dt); for (const p2 of Object.values(posts)) p2.tick(t, dt);
     sheep.forEach((sg, i) => { sg.children[1].position.y = 0.42 - Math.max(0, Math.sin(t * 0.8 + i)) * 0.06; }); for (const f of ticks) f(t, dt); };
-  const V = { root, station, people, maple, ...machines, machines, posts, lamps, snowman: { root: snowman, show(on = true, hat = 'plain') { snowman.visible = on; hatM.color.set(hat === 'rescue' ? colour : '#3a3a40'); smScarf.color.set(hat === 'rescue' ? '#c84a3a' : colour); } },
+  const V = { root, trees, station, people, maple, ...machines, machines, posts, lamps, snowman: { root: snowman, show(on = true, hat = 'plain') { snowman.visible = on; hatM.color.set(hat === 'rescue' ? colour : '#3a3a40'); smScarf.color.set(hat === 'rescue' ? '#c84a3a' : colour); } },
     scarecrows, compost, drain, beaCar, hen, lounge, sheep, pine, places: PLACES, cameras, toys, chimneys,
-    get hour() { return hour; }, setHour, setSnowfall(k) { snowfall = k; }, setHaze(k) { hazeScale = k; setHour(hour); }, setCentre(c, h2) { centre = [...c]; if (h2) half = h2; setHour(hour); }, setColour, light, lightAll, lamps: setLamps,
+    get hour() { return hour; }, setHour, setSnowfall(k) { snowfall = k; }, setHaze(k) { hazeScale = k; setHour(hour); }, setCentre(c, h2) { centre = [...c]; if (h2) half = h2; setHour(hour); }, setColour, light, lightAll, swell, lamps: setLamps, roadLamps: lamps,
     lit(name) { return glows[name] ? glows[name].want : 0; }, groundAt: (x, z) => H(x, z), roadY, st, stY, inBay, onTick(f) { ticks.push(f); }, steamOn(name, on) { for (const c of chimneys) if (c.name === name) c.on = on; }, tick };
   return V;
 }

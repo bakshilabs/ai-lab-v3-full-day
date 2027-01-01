@@ -165,3 +165,11 @@ body:has(.cc-layer.cc-paused) canvas { filter: saturate(.4) brightness(.82); }  
 .cc-logslip { background: #e4f1fb; border: 2px dotted #5a86b4; border-radius: 3px; padding: 6px 9px; font: 600 14px/1.3 var(--ui-body, system-ui), sans-serif; color: #1d2433; }
 /* round 2 item 10: white words that can stand on snow have the firmer dark edge */
 .cc-cardset .cc-card, .cc-markline > span { text-shadow: 0 1px 0 #1d2433, 0 -1px 0 #1d2433, 1px 0 0 #1d2433, -1px 0 0 #1d2433, 0 2px 4px rgba(20, 28, 48, .5); }
+
+/* RC-6: the small window that shows the garage from the yard while a stamped slip's vehicle goes out. It only tells, so it has a plain dark frame and no yellow */
+.cc-box > .cc-garage { left: 712px; top: 10px; width: 352px; height: 220px; z-index: 2; pointer-events: none; border: 9px solid #4a3a30; box-shadow: 0 5px 0 rgba(20, 28, 48, .45); background: #4a3a30; overflow: hidden; box-sizing: border-box; }
+.cc-garage-pic { position: static !important; display: block; width: 100% !important; height: 100% !important; object-fit: cover; }
+.cc-garage::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: #4a3a30; }
+/* RC-1: the great switch in the tower, and no yellow ring during the wave or for three seconds after it */
+.cc-ring.cc-switch { width: 92px; height: 92px; border-width: 6px; z-index: 6; }
+body[data-rc-quiet] .cc-place .cc-place-ring, body[data-rc-quiet] .cc-place::before, body[data-rc-quiet] .cc-place.another::after { visibility: hidden; }

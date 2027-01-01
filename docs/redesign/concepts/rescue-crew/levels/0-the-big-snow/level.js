@@ -4,7 +4,7 @@
 // watch tower at 6:30 the child chooses the crew's colour and badge, Tally prints three slips, and the child turns the brass telescope to look at
 // the three places and photograph them. Every sentence comes from BRIEF.md or ../../WORDS-WRITTEN.md (W numbers); none is written here.
 import { $, btn, says, setTray, setPlace, ui } from '../../../level-kit/shell.js';
-import { THREE, newScene, setScene, start, QS, tw, view, cam, drawSky, renderer, plate, glide, SPEED } from '../../../level-kit/stage.js';
+import { THREE, newScene, setScene, start, QS, tw, view, canvas, cam, drawSky, renderer, plate, glide, SPEED } from '../../../level-kit/stage.js';
 import { beep, chime } from '../../../level-kit/sound.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass } from '../../../discovery/discovery.js';
@@ -26,6 +26,9 @@ import { briefing } from '../../../explorer/briefing.js';
 import { mission } from '../../../explorer/record.js';
 import { REWARDS } from '../../game/rewards-data.js';
 import { alive } from '../../valley/alive.js';
+import { heldBreath, bright, mood } from '../../valley/tune.js';
+import { sfx } from '../../../engage/sound.js';
+import { unitFor } from '../../../engage/base.js';
 import { makeValley, SPOTS, drawEmblem } from './scene.js';
 import { path as ridePath, TIMES, drive } from './ride.js';
 
@@ -202,15 +205,23 @@ function skipBtn() { const b = btn(W.skipRide, 'sun small bs-skip', skipRide); b
 function intoValley() { ST.fading = true; fadeEl.classList.add('on');
   setTimeout(() => { if (ST.phase !== 'dive') return; setScene(X.s); cam.far = 2400; S.beacon(true); ST.phase = 'ride'; rT = 0; say([W.ride]); snd('ambience', 'tower'); setTimeout(() => fadeEl.classList.remove('on'), 60); }, 280 / SPEED); }
 function rideStep(dt) { if (rT === 0) ST.rideOnly = performance.now(); rT += dt * SPEED; const u = clamp(rT / TIMES.ride), d = drive(u) * ridePath.length, c = X.rideAt(d);
-  Object.assign(X.s, c); setHour(lerp(16.3, 17.0, u)); V.setSnowfall(0.06 + smooth(u) * 0.4); S.setTime(17, Math.floor(lerp(36, 59, u)));
+  Object.assign(X.s, c); plough(dt, u); setHour(lerp(16.3, 17.0, u)); V.setSnowfall(0.06 + smooth(u) * 0.4); S.setTime(17, Math.floor(lerp(36, 59, u)));
   if (u >= 1) { rT = -1; C.rideOnly = +((performance.now() - ST.rideOnly) / 1000).toFixed(1); waited(C.rideOnly); startNight(); } }
-function startNight() { ST.phase = 'night'; ST.step = 'night'; nT = 0; X.park(); Object.assign(X.s, { eye: [...X.NIGHT.eye], at: [...X.NIGHT.at], fov: X.NIGHT.fov }); say([W.night]); }
+// the plough throws the snow to the side of the road as it goes; while the child holds the mouse button the blade goes down and throws more.
+// Whatever the child does, the ride is the same ride and ends by itself
+let pressed = false, bladeK = 0, throwIn = 0.3, throws = 0, bigThrows = 0; const BLADE_Y = 0.6;
+canvas.addEventListener('pointerdown', (e) => { if (e.button || ST.phase !== 'ride' || rT < 0) return; pressed = true; sfx('clunk'); });
+for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { pressed = false; });
+function plough(dt, u) { const b = V.plough.blade, d = dt * SPEED; bladeK = clamp(bladeK + (pressed ? 1 : -1) * d / 0.15); b.position.y = BLADE_Y - 0.1 * bladeK;
+  throwIn -= d; if (throwIn > 0 || u >= 0.985) return; throwIn = Math.max(0.05, throwIn + 0.3); throws++; if (pressed) bigThrows++; const h = V.plough.root.rotation.y, at = b.localToWorld(new THREE.Vector3(1.35, -0.1, 0.25));
+  life.bursts.burst('snow', at, { size: pressed ? 'm' : 's', dir: [Math.cos(h) + Math.sin(h) * 0.25, 0.7, -Math.sin(h) + Math.cos(h) * 0.25], unit: unitFor(cam, at, view) }); }
+function startNight() { pressed = false; V.plough.blade.position.y = BLADE_Y; mood('far'); ST.phase = 'night'; ST.step = 'night'; nT = 0; X.park(); Object.assign(X.s, { eye: [...X.NIGHT.eye], at: [...X.NIGHT.at], fov: X.NIGHT.fov }); say([W.night]); }
 function nightStep(dt) { nT += dt * SPEED; const k = clamp(nT / TIMES.night), h = 18 + k * 12.5;
   setHour(h); V.setSnowfall(k < 0.7 ? 1 : (1 - k) / 0.3); X.yardSnow(smooth(clamp(k * 1.15))); const m = Math.round(18 * 60 + k * 12.5 * 60); S.setTime(Math.floor(m / 60) % 24, m % 60);
   if (k >= 1) { nT = -1; C.ride = +((performance.now() - ST.rideT0) / 1000).toFixed(1); C.night = TIMES.night; markRide(); settle(); } }
 function skipRide() { if (!['dive', 'ride', 'night'].includes(ST.phase)) return; C.moveOn++; acted(); diveT = -1; rT = -1; nT = -1; markRide(); buildValley(); setScene(X.s); fadeEl.classList.remove('on'); say([W.night]); settle(true); }
 // the camera settles in one move at a child's height in the tower room, and the room starts
-async function settle(quick = false) { ST.phase = 'settle'; setLeft([]); V.setSnowfall(0); S.setTime(6, 30); V.setHour(6.5); lastHour = 6.5;
+async function settle(quick = false) { ST.phase = 'settle'; mood(null); setLeft([]); V.setSnowfall(0); S.setTime(6, 30); V.setHour(6.5); lastHour = 6.5;
   X.room(true); ST.room = true; snd('ambience', 'tower'); X.setColour(CREAM); X.flagY(0);
   if (!quick) { Object.assign(X.s, { eye: [...X.NIGHT.eye], at: [...X.NIGHT.at], fov: X.NIGHT.fov }); await glide({ eye: [...X.ROOM.eye], at: [...X.ROOM.at], fov: X.ROOM.fov }, 1.8); }
   roomReady(); toColour(quick); }
@@ -331,11 +342,11 @@ function takePhoto() { const k = photoBtn.dataset.k; if (ST.phase !== 'look' || 
   if (SPOTS.every((q) => ST.photos[q]) && ST.phase === 'look') { ST.phase = 'result-wait'; later(1.4, () => result()); } }
 
 // ---- step 8: the result, evidence first --------------------------------------------------------------------------------------------------------------------
-async function result(quick = false) { ST.phase = 'result'; ST.step = 'result-1'; scopeOn(false); scope.hidden = true; photoBtn.hidden = true; roundV.hidden = true; writeRecord(); lookAt(V.tally.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)));
+async function result(quick = false) { if (!quick) heldBreath(0.5); ST.phase = 'result'; ST.step = 'result-1'; scopeOn(false); scope.hidden = true; photoBtn.hidden = true; roundV.hidden = true; writeRecord(); lookAt(V.tally.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)));
   for (const k of ORDER_SLIPS) { const p = pairs[k]; p.pr.classList.add('done'); p.join.classList.add('on'); p.under.replaceChildren(el('span', 'bs-saw', W.card[k])); }
   if (!quick) await tw(0.9, () => {});
   for (const k of ORDER_SLIPS) { const ok = k !== 'bridge'; pairs[k].under.append(el('i', `mark ${ok ? 'g' : 'p'}`, ok ? '✓' : '✕')); }
-  snd('chime', 'toy'); chime();
+  snd('chime', 'toy'); chime(); bright();
   await hold([W.result1], HOLD);
   ST.step = 'result-2'; lookChild(); await hold([W.result2], IFE_HOLD); ifeSay(null);
   endStep(); }
@@ -369,7 +380,7 @@ window.rescue = { get step() { return ST.step; }, get phase() { return ST.phase;
   florence: () => $('say').innerText, ife: () => (ifeB.hidden ? '' : ifeB.innerText), towerBuilt: () => !!X, worldDone: () => (WS ? [...WS.done] : null), pathCheck: () => checkPath(ridePath),
   sizes: () => { if (!X || !ST.room) return null; const h = (o) => { const r = X.rectOf(o); return Math.round(r.y1 - r.y0); }, w = (o) => { const r = X.rectOf(o); return Math.round(r.x1 - r.x0); };
     return { ife: h(P.ife.root), tally: h(V.tally.root), telescope: w(S.telescope.root), slips: ORDER_SLIPS.map((k) => Math.round(pairs[k].sl.getBoundingClientRect().width)), flags: Object.values(flagBtns).map((b) => Math.round(b.getBoundingClientRect().width)) }; },
-  scope: () => (X ? { yaw: X.yaw, onFlag: restOn(), view: !roundV.hidden } : null) };
+  scope: () => (X ? { yaw: X.yaw, onFlag: restOn(), view: !roundV.hidden } : null), snow: () => ({ throws, bigThrows, blade: V.plough.blade ? V.plough.blade.position.y : null }) };
 
 // ---- starting the level, or opening it at one step (?at=) -------------------------------------------------------------------------------------------------
 if (M) setScene(M); else { buildValley(); setScene(X.s); }

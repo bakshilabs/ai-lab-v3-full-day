@@ -16,6 +16,7 @@ import { board, BOARD, clock, hm } from '../../valley/day.js';
 import { slip, portrait } from '../../valley/cards.js';
 import { clickLevel } from '../../valley/click.js';
 import { SOUND } from '../../valley/valley-sound.js';
+import { heldBreath, bright } from '../../valley/tune.js';
 import { alive } from '../../valley/alive.js';
 import { makeScene, ORDER, PIECES, DOCK_DX, DOCK_DY } from './scene.js';
 
@@ -345,7 +346,7 @@ document.addEventListener('pointerdown', (e) => { if (performance.now() - bubAt 
 function arrival(p, place, h) { const sh = h === 2 ? 60 : 0;
   if (place === 'school') return BOARD.school[p]; const v = BOARD.can[p][place];
   if (typeof v === 'number') return v + sh; if (v === 'comfort') return (p === 'van' ? BOARD.vanComfortAt : BOARD.scoutComfortAt) + sh; if (v === 'lane') return BOARD.vanWithPlough + sh; return hm(12, 10) + sh; }
-function startHour() { if (ST.step !== 'place' || placedCount() < (ST.hour === 1 ? 3 : 1)) return; decide(); clearGhosts(); unturn(); bubbleHide();
+function startHour() { if (ST.step !== 'place' || placedCount() < (ST.hour === 1 ? 3 : 1)) return; decide(); heldBreath(); clearGhosts(); unturn(); bubbleHide();
   ST.step = 'hour'; startB.hidden = true; startB.classList.remove('rb-next'); standLine.hidden = true; slipEl.hidden = true; setTray([]);
   const h = ST.hour, r = res(), hr = hourOf(r), t0 = hm(11 + h), dur = (ST.tries[h].length ? 0.5 : 1) * (h === 1 ? 9 : 6);
   const moves = PIECES.filter((p) => ST.at[p].kind === 'dock').map((p) => ({ p, place: ST.at[p].place, i: ST.at[p].i, t: arrival(p, ST.at[p].place, h) }));
@@ -398,7 +399,7 @@ function drawShelf(waiting, h, r, after = false) { shelfList.replaceChildren();
     shelfList.append(e); } }
 function showMark(t) { const h = t.h, ST2 = t.hr; ST.step = `mark${h}`; const m = ST2.mark, sym = { tick: '✓', dash: '–', cross: '✕' }[m];
   markRow.replaceChildren(el('span', '', h === 1 ? W.mark1 : W.mark2), el('i', `mark ${({ tick: 'g', dash: 'f', cross: 'p' })[m]}`, sym)); markRow.hidden = false;
-  if (m === 'tick') chime(); else SOUND.knock();
+  if (m === 'tick') { chime(); bright(); } else SOUND.knock();
   const people = waitingOf(ST2).filter((p) => BOARD.places[p] && BOARD.places[p].people > 0); for (const id of ORDER) waits[id].classList.toggle('another', people.includes(id));
   const ringed = people.length > 0; if (ringed) ST.w5said = true; say(ringed ? [W.w5] : [W.result(Object.keys(ST2.done).length, waitingOf(ST2))]); // the band never grows (PROUD-PLAN item 2)
   const again = btn(W.tryAgain, `sun ${m === 'tick' ? 'rb-still' : ''}`, () => tryAgain());

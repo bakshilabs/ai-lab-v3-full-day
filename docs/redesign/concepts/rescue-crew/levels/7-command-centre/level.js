@@ -12,6 +12,7 @@ import { KINDS, EXTRAS, THING, EXTRA_PIC, TIME_PIC, SNOW_PIC, onWall } from './t
 import { PICTURES, GROUNDS, picIcon, groundIcon } from './emblem.js';
 import { sampleWorld } from './sample.js';
 import { W } from './words.js';
+import { run } from '../../../engage/base.js';
 
 const SHOT = QS.get('shot'); if (SHOT) document.body.dataset.shot = '';
 setPlace({ number: 7, town: 'Rescue Crew', level: 'My Rescue Command Centre', label: '' });
@@ -78,7 +79,8 @@ canvas.addEventListener('click', async (e) => { if (!ready() || !tool || perform
 
 // ---- the crew photograph ----
 let photoUp = false, paper = null; const veil = div('mc-veil');
-async function photograph() { photoed = true; phase = 'photo'; photoUp = false; tool = place = machine = null; mind(); draw(); if (!await X.gather() || phase !== 'photo') return; const pic = X.snap(), fl = div('mc-flash'); view.append(fl); SOUND.camera(); setTimeout(() => fl.remove(), 150);
+// RC-8: the photograph comes up out of its own plain paper in 1.2 seconds
+async function photograph() { photoed = true; phase = 'photo'; photoUp = false; tool = place = machine = null; mind(); draw(); if (!await X.gather() || phase !== 'photo') return; const pic = X.snap(), h = s.hemi, h0 = h.intensity; SOUND.camera(); run(0.2, (k) => { h.intensity = h0 * (1 + 0.5 * Math.sin(k * Math.PI)); }).then(() => { h.intensity = h0; });   // the light of the place rises and falls once (RC-8); never a white sheet
   paper = div('mc-photo', pic); view.append(veil, paper); photoUp = true; draw(); }
 function backFromPhoto() { if (phase !== 'photo') return; if (paper) paper.remove(); veil.remove(); paper = null; phase = 'build'; X.home(); X.look2('whole'); draw(); }
 

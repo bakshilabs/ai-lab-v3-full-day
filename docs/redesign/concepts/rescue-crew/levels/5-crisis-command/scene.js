@@ -13,7 +13,7 @@ import { mat } from '../../valley/folk.js';
 import * as record from '../../valley/record.js';
 
 export const HOUR0 = 15.5;
-const F = STATION.floor;
+const F = STATION.floor, F0 = STATION.front;
 
 export function makeScene() {
   const s = newScene(60), colour = record.colour();
@@ -95,6 +95,25 @@ export function makeScene() {
   for (const n of Object.keys(where)) setVehicle(n, 0);
   const vehicleHome = () => Object.keys(where).filter((n) => where[n] < 0.5);
 
+  // ---- the garage seen from the yard, for the small window that shows a stamped slip's vehicle going out (RC-6) ----------------------------------------
+  // The station's own front wall, with its three roll-up doors, is put back for this picture only, and everything is as it was afterwards.
+  const garC = document.createElement('canvas'); garC.width = 480; garC.height = 300; garC.className = 'cc-garage-pic'; const garX = garC.getContext('2d'), BAYN = ['plough', 'truck', 'van'];
+  const glowG = new THREE.PlaneGeometry(1, 1); glowG.rotateX(-Math.PI / 2); glowG.translate(0, 0, 0.5); const spill = BAYN.map((n) => { const m = new THREE.Mesh(glowG, new THREE.MeshBasicMaterial({ color: '#ff9c50', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); m.position.set(...st(BAY[n], 0.06, F0)); m.scale.set(2.5, 1, 6.5); m.visible = false; s.g.add(m); return m; });
+  // shows: a list of { v: the vehicle, door: how far its door is up, k: how far along its way it is } for the vehicles that are leaving now
+  function garage(shows) { const was = [], el = renderer.domElement, front = S.front.visible; S.front.visible = true; S.bayDoors(0);
+    for (const q of shows) { const v = V[q.v], r = v.root; if (!was.some((w) => w.r === r)) was.push({ r, p: r.position.clone(), y: r.rotation.y, on: r.visible }); const i = BAYN.indexOf(q.v); r.visible = true;
+      if (i >= 0) { S.bayDoors(q.door, [i]); spill[i].visible = true; spill[i].material.opacity = 0.55 * q.door; v.at(...st(BAY[q.v], 0.04, -0.4 + q.k * 12.2)).face(0); }
+      else if (q.v === 'scout') v.at(...st(PAD[0] - q.k * 4, PAD[1] - 0.6 - q.k * 1.4, PAD[2] + 1 + q.k * 13));
+      else v.at(...st(TRUNDLE_HOME[0] + 1.2, 0.02, TRUNDLE_HOME[2] + 1.6 + q.k * 11)).face(0); }
+    capCam.aspect = el.width / el.height; capCam.fov = 52; capCam.position.set(...st(12.6, 3.0, 12.2)); capCam.lookAt(...st(5.2, 1.5, 4.2)); capCam.updateProjectionMatrix(); capCam.updateMatrixWorld();
+    renderer.setRenderTarget(null); renderer.render(s.scene, capCam); const w = Math.min(el.width, el.height * 1.6), h = w / 1.6; garX.drawImage(el, (el.width - w) / 2, (el.height - h) / 2, w, h, 0, 0, garC.width, garC.height);
+    S.front.visible = front; S.bayDoors(0); for (const m of spill) m.visible = false; for (const w2 of was) { w2.r.position.copy(w2.p); w2.r.rotation.y = w2.y; w2.r.visible = w2.on; } }
+  // the watch tower's desk with its one great switch (RC-1): out of sight until the evening's end. The yellow grip is the part that is pressed
+  const desk = new THREE.Group(); desk.position.set(...st(-0.72, STATION.tower.floor, 1.16)); desk.rotation.y = Math.PI + 0.73; s.g.add(desk); desk.visible = false; const bx = (g, x, y, z, w, h, d, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof c === 'string' ? mat(c) : c); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  bx(desk, 0, 0.78, 0, 1.05, 0.06, 0.5, '#8a5a3a'); for (const dx of [-0.47, 0.47]) bx(desk, dx, 0.37, 0, 0.07, 0.76, 0.42, '#6a4630'); bx(desk, 0, 0.84, 0, 0.4, 0.07, 0.32, '#4a5266'); for (const dx of [-0.13, 0.13]) bx(desk, dx, 0.91, 0, 0.05, 0.12, 0.2, '#c8ccd4');
+  const arm = new THREE.Group(); arm.position.set(0, 0.92, 0); desk.add(arm); bx(arm, 0, 0.15, 0, 0.05, 0.3, 0.05, '#c8ccd4'); bx(arm, 0, 0.32, 0, 0.26, 0.09, 0.09, new THREE.MeshLambertMaterial({ color: '#ffd23f' }));
+  const gripAt = () => arm.localToWorld(new THREE.Vector3(0, 0.32, 0)); const switchTo = (k) => { arm.rotation.x = -0.75 + 1.5 * k; }; switchTo(0);
+
   // ---- the second camera, for Scout's photographs and the large view of the Snow Table --------------------------------------------------------------
   const capCam = new THREE.PerspectiveCamera(42, 1, 0.1, 400), SIDE = 420, pc = document.createElement('canvas'); pc.width = SIDE; pc.height = Math.round(SIDE * 0.72); const px = pc.getContext('2d');
   const view = (at, back, up, turn) => ({ eye: [at[0] + Math.sin(turn) * back, at[1] + up, at[2] + Math.cos(turn) * back], at: [...at] });
@@ -135,7 +154,7 @@ export function makeScene() {
     centre(c = CAMS.station) { V.setCentre([(c.eye[0] + c.at[0]) / 2, (c.eye[2] + c.at[2]) / 2], 24); },
     // the time on every clock, and the light: grey dusk at 15:30 to deep blue evening at 17:00
     setTime(min, _, warn) { const h = min / 60; V.setHour(h); S.setTime(Math.floor(min / 60), min % 60, warn); },
-    photo: shoot,
+    photo: shoot, garage, garagePic: garC, desk, gripAt, switchTo,
     showSnowman(on, hat) { snowman = { on, hat }; V.snowman.show(on, hat); },
     restoreSnowman() { V.snowman.show(snowman.on, snowman.hat); },
     // a world point from the station's frame, for placing the page's things over the picture

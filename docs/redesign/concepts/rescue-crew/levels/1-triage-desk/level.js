@@ -16,6 +16,7 @@ import { needCard, note, slip, sourceCard, openable, portrait, lamps } from '../
 import { speakable } from '../../../explorer/speak.js';
 import { clickLevel } from '../../valley/click.js';
 import { SOUND } from '../../valley/valley-sound.js';
+import { heldBreath, bright } from '../../valley/tune.js';
 import { alive } from '../../valley/alive.js';
 import { makeScene, LETTERS, SLOT } from './scene.js';
 
@@ -300,7 +301,7 @@ function afterHang() { hooksOn(false); const all = ST.hooks.every(Boolean);
 
 // ---- step 7: the test -------------------------------------------------------------------------------------------------------------------------
 let paused = false, pauseBtn = null;
-async function sendCrew() { if (ST.step !== 'ready') return; decide(); ST.step = 'test'; ST.run++; send.hidden = true; dropHeld(); hideReport(); hideSamBubble(); setTray([]); setLeft([]);
+async function sendCrew() { if (ST.step !== 'ready') return; decide(); heldBreath(); ST.step = 'test'; ST.run++; send.hidden = true; dropHeld(); hideReport(); hideSamBubble(); setTray([]); setLeft([]);
   const order = [...ST.hooks], R = triage(order), rungNow = [...ST.rung], sure = ST.known.has('D') && ST.known.has('B');
   for (const k of LETTERS) { cards[k].hidden = true; } rails.hidden = true; tslip.hidden = true; rack.hidden = true; firstSmall.hidden = true;
   const fast = ST.tries.length > 0, runSec = fast ? 5 : 10;
@@ -343,7 +344,7 @@ async function showResult(res, first) { ST.step = 'result'; ST.showing = ST.trie
   showMark(res); }
 function showMark(res) { ST.step = 'mark'; const sym = { tick: '✓', dash: '–', cross: '✕' }[res.mark];
   markRow.replaceChildren(el('span', '', W.markLine), el('i', `mark ${({ tick: 'g', dash: 'f', cross: 'p' })[res.mark]}`, sym)); markRow.hidden = false; stackResult();
-  if (res.mark === 'tick') chime(); else if (res.mark === 'cross') SOUND.knock();
+  if (res.mark === 'tick') { chime(); bright(); } else if (res.mark === 'cross') SOUND.knock();
   // the places reached later than they could safely wait carry the teal dashed ring
   rounds.querySelectorAll('.rc-round').forEach((w) => { const r = res.R.by[w.dataset.k]; w.classList.toggle('rc-another', (w.dataset.k === 'D' && r.state !== 'fresh') || (w.dataset.k === 'B' && r.state !== 'warm')); });
   const ringed = !!rounds.querySelector('.rc-another'); if (ringed) ST.w5said = true; say(ringed ? [W.w5] : [W.result(res.R)]); // the band never grows: w5 alone when something is ringed (PROUD-PLAN item 2)

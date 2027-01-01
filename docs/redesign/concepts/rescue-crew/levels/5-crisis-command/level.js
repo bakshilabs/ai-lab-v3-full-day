@@ -8,7 +8,7 @@
 // listed in ../../game/NEW-WORDS.md under "Crisis Command".
 import { $, btn, says, setTray, setPlace, MARK } from '../../../level-kit/shell.js';
 import { THREE, setScene, start, QS, tw, cam, view, SPEED, ease, glide, fit as fitCam } from '../../../level-kit/stage.js';
-import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { beep, chime } from '../../../level-kit/sound.js';
 import { pages, hold, point } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { speakable } from '../../../explorer/speak.js';
@@ -18,7 +18,13 @@ import * as record from '../../valley/record.js';
 import { command, COMMAND, clock, hm } from '../../valley/day.js';
 import { PLACES, ROADS } from '../../valley/layout.js';
 import { slip as slipPaper, note, photo, needCard, sourceCard, portrait, openable } from '../../valley/cards.js';
-import { clickLevel } from '../../valley/click.js';
+import { clickLevel, quietFor } from '../../valley/click.js';
+import { STATION } from '../../valley/layout.js';
+import { bright, hushed, opened } from '../../valley/tune.js';
+import { breath } from '../../../engage/breath.js';
+import { wave } from '../../../engage/wave.js';
+import { sfx, chord } from '../../../engage/sound.js';
+import { reduced, run } from '../../../engage/base.js';
 import { SOUND } from '../../valley/valley-sound.js';
 import { alive } from '../../valley/alive.js';
 import { makeScene } from './scene.js';
@@ -38,6 +44,7 @@ const W = {
   rooms: (n) => (n === 1 ? 'One room has a slip from Tally. Click the room to go in.' : `${NUM[n]} rooms have a slip from Tally. Click a room to go in.`),   // NEW-WORDS (from p3)
   towerNow: 'When you are ready, the button under the clock takes you up to the tower.',                                                         // NEW-WORDS (from p4)
   w10: 'Nothing happens there, but a room with a fluttering flag has something waiting in it.',                                                  // W10
+  switchSay: 'Click the big switch on the desk to see how the valley looks tonight.',   // W-RC-1 (../../../../engagement/WORDS-WRITTEN.md)
   windowsSay: 'Now you can see the valley from the tower, and a window comes on for each of the twelve decisions.',   // WORDS-WRITTEN, proud test round 2, item 2
   back: 'Back to the whole station', quarter: 'Let a quarter of an hour pass', tower: 'See the evening from the tower',
   go: 'Go ahead', look: 'Look first', change: 'Change it', waiting: 'Waiting for a look',
@@ -333,8 +340,21 @@ function stamp(k, kind) { const sl = SL[k]; closeSlip(); closeBig(); SOUND.flump
   const who = P[ROOM_WHO[sl.room]]; if (who) { who.nod(); const was = sl.room === 'call' ? 'write' : sl.room === 'map' ? 'point' : 'hold'; who.pose(sl.room === 'call' ? 'mug' : 'point'); setTimeout(() => who.pose(was), 1600); }
   if (sl.room === 'deck' && kind !== 'change') { X.setVehicle('scout', 0.04); setTimeout(() => X.setVehicle('scout', X.where.scout > 0.5 ? 1 : 0), 900); SOUND.hum(); }
   if (sl.room === 'call') SOUND.click();
-  const a = ST.A[k]; say([(k === 'b' || k === 'h') && a.final === 'go' ? W.plough : ST.q >= 6 ? W.towerNow : W.p4]);
+  const a = ST.A[k]; sendOut(k, kind); say([(k === 'b' || k === 'h') && a.final === 'go' ? W.plough : ST.q >= 6 ? W.towerNow : W.p4]);
   writeDaybook(); drawRoom(); backDraw(); }
+// a stamped slip sends its vehicle out (RC-6): a small window at the top of the picture shows the garage from the yard. The door rolls up in 0.4 seconds,
+// its light falls on the snow, and the vehicle drives past in 1 second. Slips that are stamped quickly send their vehicles one after another, 0.5 seconds apart.
+// Nothing else is changed by it: the quarters, the record and the place where each vehicle stands are the game's own, as before
+const gar = { list: [], t: 0, next: 0, shown: 0 }; const garW = el('div', 'cc-garage'); garW.hidden = true; garW.append(X.garagePic); box.append(garW);
+function vehicleOf(k, kind) { const a = ST.A[k], f = a.final;
+  if (kind === 'look') return ['c', 'e'].includes(k) || (SL[k].look && SL[k].look.kind === 'photo') ? 'scout' : null;
+  if (k === 'a') return f === 'nosend' ? null : 'trundle'; if (k === 'b') return 'plough'; if (k === 'c') return ['go', 'send'].includes(f) ? 'truck' : null; if (k === 'd') return 'van'; if (k === 'e') return f === 'truck' ? 'truck' : null;
+  if (k === 'h') return ['go', 'goafter'].includes(f) ? 'plough' : null; if (k === 'i') return f === 'go' ? 'truck' : f === 'plough' ? 'plough' : null; if (k === 'k') return ['go', 'search'].includes(f) ? 'truck' : null; return null; }
+function sendOut(k, kind) { const v = vehicleOf(k, kind); if (!v || X.where[v] > 0.5) return; const at = Math.max(gar.t, gar.next); gar.next = at + 0.5; gar.list.push({ v, at }); gar.shown++; }
+function garageTick(d) { if (!gar.list.length) return; gar.t += d; const few = reduced(), shows = [];
+  for (const q of [...gar.list]) { const u = gar.t - q.at; if (u < 0) continue; if (!q.said) { q.said = true; if (q.v !== 'scout') { sfx('ratchet'); setTimeout(() => SOUND.purr('task'), 400 / SPEED); } else SOUND.hum('task'); }
+    if (u > 1.75) { gar.list.splice(gar.list.indexOf(q), 1); continue; } const k = clamp((u - 0.4) / 1, 0, 1); shows.push({ v: q.v, door: few ? 1 : clamp(u / 0.4, 0, 1), k: few ? 0.5 : k * k * (2 - k) }); }
+  garW.hidden = !shows.length; if (shows.length) X.garage(shows); if (!gar.list.length) { garW.hidden = true; gar.t = gar.next = 0; } }
 function takeBack(k) { if (!canTouch() || !spiked(k)) return; decide(); const a = ST.A[k];
   if (a.final) { a.final = null; a.qa = null; } else if (a.look) { if (SL[k].sound) ST.soundLooks = Math.max(0, ST.soundLooks - 1); a.look = null; }
   SOUND.creak(); writeDaybook(); drawRoom(); backDraw(); }
@@ -427,11 +447,13 @@ async function toTower() { if (ST.step !== 'last') return; C.moveOn++; acted(); 
   P.ife.at(...X.st(X.IFE_TOWER[0], X.IFE_TOWER[1], X.IFE_TOWER[2])).face(X.IFE_TOWER[3]); P.ife.pose('stand'); V.lightAll(0.15, true);
   for (const k of IDS) { const g = PLACE[SL[k].place].glow; if (g) V.light(g, 0, true); }
   V.setSnowfall(0.35); P.ife.look([...X.CAMS.tower.eye]); await toCam(X.CAMS.tower, ST.repeat ? 1.2 : 2);
-  if (!R.lampsLit) { P.ife.pose('point'); SOUND.clunk(); V.lamps(1, false); lampRun(); await sleep(1.4); P.ife.pose('stand'); } else { P.ife.nod(); await sleep(ST.repeat ? 0.8 : 1.4); }
+  // a held breath, and then the one great switch on the desk is the next press; after 6 seconds without a press it is thrown by itself
+  hushed(0.5); const h0 = s.hemi.intensity; await breath({ sec: 0.8, music: false, dim: (k) => { s.hemi.intensity = h0 * (1 - 0.35 * k); } }); await bigSwitch(); P.ife.nod();
   // the camera looks out over the valley in the blue evening, and the twelve places show what happened, in the order of the clock
-  busy(true); say([W.windowsSay]); await toCam(resultCam(), ST.repeat ? 0.9 : 1.3); V.setCentre(resultCam().at ? [resultCam().at[0], resultCam().at[2]] : [0, 0], 70); ST.step = 'result';   // round 2 item 6: the band while the windows come on
+  busy(true); say([W.windowsSay]); quietFor(Infinity); await toCam(resultCam(), 1); X.desk.visible = false;   /* the switch has done its work: nothing yellow stays in the tower that cannot be pressed */
+  const lit = lightValley(R); V.setCentre(resultCam().at ? [resultCam().at[0], resultCam().at[2]] : [0, 0], 70); ST.step = 'result';   // round 2 item 6: the band while the windows come on
   const r = { R, answers: dayAnswers(), A: JSON.parse(JSON.stringify(ST.A)), counts: { onTime: R.onTime, late: R.late, wrong: R.wrong.length } }; ST.tries.push(r); ST.shown = ST.tries.length - 1;
-  writeRecord(r); await showPlaces(r, false); busy(false);
+  writeRecord(r); await showPlaces(r, false, lit); busy(false);
   showCards(r); if (R.onTime >= 10 && R.wrong.length === 0) found(DISCOVERIES, 'command.evening', { at: cards });
   await hold([resultSentence(R)], HOLD); showMarks(r); }
 // the result's view: from the valley camera's side, nearer, aimed at the middle of the twelve places
@@ -453,25 +475,38 @@ function resultCam() { if (RC) return RC; const c = new THREE.Vector3(); for (co
   const q0 = span(hi), perPx = 2 * hi * Math.tan((40 / 2) * Math.PI / 180) / 528, lift = ((182 + 440) / 2 - (q0.y0 + q0.y1) / 2) * perPx;
   const eye = c.clone().addScaledVector(d, hi).addScaledVector(q0.up, lift), at2 = new THREE.Vector3(...at).addScaledVector(q0.up, lift);
   RC = { eye: eye.toArray(), at: at2.toArray(), fov: 40 }; return RC; }
-function lampRun() { [0, 1, 2, 3, 4].forEach((i) => setTimeout(() => beep(520 + i * 90, 0.09, 'triangle', 0.05), i * 140 / SPEED)); }
+// the great switch: a yellow ring round its grip, with the turning outline, as round everything that can be pressed in this level's pictures
+const switchB = el('button', 'cc-ring cc-switch'); switchB.type = 'button'; switchB.hidden = true; switchB.setAttribute('data-rc-press', ''); switchB.setAttribute('aria-label', W.switchSay); box.append(switchB); let throwIt = null; switchB.addEventListener('click', (e) => { e.stopPropagation(); if (throwIt) throwIt(true); });
+const placeSwitch = () => { if (switchB.hidden) return; const [x, y] = proj(X.gripAt()); pos(switchB, x - 46, y - 46); };
+async function bigSwitch() { X.switchTo(0); X.desk.visible = true; P.ife.pose('point'); ST.step = 'switch'; busy(false); switchB.hidden = false; placeSwitch(); say([W.switchSay]); C.thrown = null;
+  const byChild = await new Promise((res) => { const t = setTimeout(() => throwIt(false), 6000 / SPEED); throwIt = (me) => { clearTimeout(t); throwIt = null; res(me); }; }); if (byChild) { C.moveOn++; acted(); } C.thrown = byChild ? 'child' : 'itself';
+  switchB.hidden = true; ST.step = 'tower'; sfx('clunk'); run(0.16, (k) => X.switchTo(k)); setTimeout(() => P.ife.pose('stand'), 900 / SPEED); }
+// RC-1: the five road lamps (the lamps of the valley in five parts, from the station outwards) and then the twelve places light in one wave of 2.4 seconds,
+// each with its note, ending in a large chord. A place that stays dark is a quiet gap: nothing lights and nothing sounds when its turn comes. Lamps that the
+// child has had lit already flare once more, so that they answer too
+function lightValley(R) { const order = IDS.slice().sort((p, q) => SL[p].q - SL[q].q), c = [STATION.at[0], STATION.at[1]], far = (l) => Math.hypot(l.lp.position.x - c[0], l.lp.position.z - c[1]), all = [...V.roadLamps].sort((a, b) => far(a) - far(b)), things = [];
+  for (let i = 0; i < 5; i++) things.push({ at: [i + 1, 0, 0], on: () => { for (const l of all.slice(Math.floor(i * all.length / 5), Math.floor((i + 1) * all.length / 5))) { l.want = 1; if (l.k > 0.5) l.k = 2; } } });
+  let last = 5; order.forEach((k, i) => { if (R.slips[k].end !== 'onTime') return; last = i + 6; things.push({ at: [last, 0, 0], on: () => { const g = PLACE[SL[k].place].glow; if (g) { V.light(g, 1, false); V.swell(g, 1); } addPool(k, 'onTime'); C.lit++; } }); });
+  clearPools(); C.lit = 0; for (const k of IDS) { const g = PLACE[SL[k].place].glow; if (g) { V.light(g, 0, true); V.swell(g, 0); } }
+  return run(0.3, () => {}).then(() => wave({ from: [0, 0, 0], things, sec: 2.4 * last / 17, size: 'l' })); }
 // round 2 item 6: a flat square of light on the snow in front of each place as its window comes on: amber when it went as it should, blue-grey when
 // late or not needed (the flag for "not needed" stays, so colour is never alone)
-const pools = []; const clearPools = () => { for (const m of pools.splice(0)) { m.parent && m.parent.remove(m); m.material.dispose(); } }; const poolGeo = new THREE.PlaneGeometry(2.2, 2.2); poolGeo.rotateX(-Math.PI / 2);
+const pools = []; const clearPools = () => { for (const m of pools.splice(0)) { m.parent && m.parent.remove(m); m.material.dispose(); } }; const poolGeo = new THREE.PlaneGeometry(2.2, 2.2); /* a lit place's pool is 40 per cent larger and warmer (RC-1) */ poolGeo.rotateX(-Math.PI / 2);
 function addPool(k, end) { const p = PLACE[SL[k].place].at, e = resultCam().eye, dx = e[0] - p[0], dz = e[2] - p[1], L = Math.hypot(dx, dz) || 1, x = p[0] + dx / L * 2.0, z = p[1] + dz / L * 2.0;
-  const ok = end === 'onTime', m = new THREE.Mesh(poolGeo, new THREE.MeshBasicMaterial({ color: ok ? '#ffb060' : '#7f93b8', transparent: true, opacity: ok ? 0.5 : 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
-  m.position.set(x, V.groundAt(x, z) + 0.05, z); m.renderOrder = 3; V.root.add(m); pools.push(m); }
-async function showPlaces(r, quick) { places.replaceChildren(); clearPools(); const R = r.R; X.showSnowman(true, R.slips.c.end === 'wrong' ? 'rescue' : 'plain');
+  const ok = end === 'onTime', m = new THREE.Mesh(poolGeo, new THREE.MeshBasicMaterial({ color: ok ? '#ffa848' : '#7f93b8', transparent: true, opacity: ok ? 0.72 : 0.25, blending: ok ? THREE.NormalBlending : THREE.AdditiveBlending, fog: !ok, depthWrite: false }));
+  if (ok) m.scale.set(1.4, 1, 1.4); m.position.set(x, V.groundAt(x, z) + 0.05, z); m.renderOrder = 3; V.root.add(m); pools.push(m); }
+async function showPlaces(r, quick, lit = null) { places.replaceChildren(); if (!lit) clearPools(); const R = r.R; X.showSnowman(true, R.slips.c.end === 'wrong' ? 'rescue' : 'plain');
   const order = IDS.slice().sort((p, q) => SL[p].q - SL[q].q);
-  for (const k of IDS) { const g = PLACE[SL[k].place].glow; if (g) V.light(g, 0, true); }
+  if (lit) { await lit; quietFor(3); opened(); } else for (const k of IDS) { const g = PLACE[SL[k].place].glow; if (g) { V.light(g, 0, true); V.swell(g, 0); } }
   for (const k of order) { const end = R.slips[k].end, m = el('div', `cc-place ${end}`); m.dataset.k = k;
     const ring = el('button', 'cc-ring cc-place-ring'); ring.type = 'button'; ring.setAttribute('data-rc-press', ''); ring.setAttribute('aria-label', SL[k].words); ring.addEventListener('click', (e) => { e.stopPropagation(); inspect(k); }); m.append(ring);
     if (end === 'late') m.append(el('span', 'cc-place-time rc-on-picture', lateTime(R, k)));
     if (end === 'wrong') { const f = el('span', 'cc-place-flag'); f.innerHTML = '<svg viewBox="0 0 40 46" aria-hidden="true"><rect x="3" y="2" width="3" height="42" fill="#3a3e48"/><path d="M6 4 H36 V24 H6 Z" fill="#f4f0e4" stroke="#1d2433" stroke-width="2"/><path d="M12 9 L30 19 M30 9 L12 19" stroke="#a8362a" stroke-width="3.2" stroke-linecap="round"/></svg>'; m.append(f); }
-    places.append(m); placePlaces(); addPool(k, end);
-    const g = PLACE[SL[k].place].glow; if (g) V.light(g, end === 'onTime' ? 1 : 0, false);   // amber when it went as it should, blue-grey when late or not needed (PROUD-PLAN item 10)
-    if (end === 'onTime') beep(660, 0.06, 'triangle', 0.04); else if (end === 'late') beep(440, 0.08, 'triangle', 0.035); else SOUND.knock();
+    places.append(m); placePlaces(); if (!lit || end !== 'onTime') addPool(k, end);
+    const g = PLACE[SL[k].place].glow; if (g && !lit) { V.light(g, end === 'onTime' ? 1 : 0, false); if (end === 'onTime') V.swell(g, 1); }   // amber when it went as it should, blue-grey when late or not needed (PROUD-PLAN item 10)
+    if (!lit) { if (end === 'onTime') beep(660, 0.06, 'triangle', 0.04); else if (end === 'late') beep(440, 0.08, 'triangle', 0.035); else SOUND.knock(); }
     if (k === 'c' && end === 'wrong') { SOUND.laugh(); }
-    if (!quick) await sleep(ST.repeat ? 0.17 : 0.33); }
+    }
   // the other windows of the valley stay softer than the windows of the twelve decisions that went as they should
   const mine = new Set(IDS.map((k) => PLACE[SL[k].place].glow).filter(Boolean)); const keep = {}; for (const k of IDS) { const g = PLACE[SL[k].place].glow; if (g) keep[g] = Math.max(keep[g] ?? 0, R.slips[k].end === 'onTime' ? 1 : 0); }
   V.lightAll(0.45, false); for (const g of mine) V.light(g, keep[g], false); }
@@ -498,7 +533,7 @@ function showCards(r) { cards.replaceChildren(cardsOf(r.counts)); if (ST.tries.l
 function markOf(m) { return el('i', `mark ${m === 'tick' ? 'g' : m === 'dash' ? 'f' : 'p'}`, MARK[m === 'tick' ? 'g' : m === 'dash' ? 'f' : 'p']); }
 function showMarks(r, quiet = false) { ST.step = 'marks'; const R = r.R; marks.replaceChildren();
   [[W.mark1, R.marks[0]], [W.mark2, R.marks[1]]].forEach(([w, m]) => { const line = el('div', 'cc-markline rc-on-picture'); line.append(el('span', '', w), markOf(m)); marks.append(line); }); marks.hidden = false;
-  if (!quiet) { if (R.marks[0] === 'tick' && R.marks[1] === 'tick') chime(); else SOUND.knock(); }
+  if (!quiet) { if (R.marks[0] === 'tick' && R.marks[1] === 'tick') { chime(); bright(); } else SOUND.knock(); }
   const both = R.marks[0] === 'tick' && R.marks[1] === 'tick';
   for (const m of places.children) m.classList.toggle('another', !both && m.classList.contains('late') || !both && m.classList.contains('wrong'));
   const ringed = [...places.children].some((m) => m.classList.contains('another')); if (ringed) ST.w5said = true; say(ringed ? [W.w5] : [resultSentence(R)]); // the band never grows (PROUD-PLAN item 2)
@@ -544,12 +579,12 @@ function writeDaybook() { const lines = []; for (const k of IDS) { const a = ST.
 async function runAgain() { if (!['marks', 'inspect', 'log'].includes(ST.step)) return; C.decisions++; acted(); ST.step = 'again'; closeSheet(); ST.step = 'again'; setTray([]); logB.hidden = true; marks.hidden = true; cards.hidden = true; triesEl.hidden = true; places.replaceChildren();
   await toCam(X.CAMS.station, 1.6); resetEvening(); const from = END, to = Q[0]; tw(1.6, (k) => X.setTime(Math.round(from + (to - from) * ease(k)))); SOUND.creak();
   await hold([W.backTo], HOLD); ST.step = 'station'; drawStation(); stationWords(); }
-function resetEvening() { clearPools(); clockBack(); ST.q = 0; ST.A = fresh(); ST.run++; ST.repeat = true; ST.warned = false; ST.room = null; ST.open = null; ST.big = null; X.barrier.visible = false; V.setSnowfall(0.55); V.lamps(0, true); V.lightAll(0, true);
+function resetEvening() { clearPools(); X.desk.visible = false; for (const k of IDS) { const g = PLACE[SL[k].place].glow; if (g) V.swell(g, 0); } clockBack(); ST.q = 0; ST.A = fresh(); ST.run++; ST.repeat = true; ST.warned = false; ST.room = null; ST.open = null; ST.big = null; X.barrier.visible = false; V.setSnowfall(0.55); V.lamps(0, true); V.lightAll(0, true);
   for (const v of ['plough', 'truck', 'van', 'trundle', 'scout']) X.setVehicle(v, 0); X.showSnowman(false, 'plain'); X.tallyAt('call'); X._tallyRoom = 'call';
   for (const [n, p] of Object.entries(X.HOME)) { P[n].at(...X.st(p[0], p[1], p[2])).face(p[3]); P[n].pose(n === 'sam' ? 'write' : n === 'ife' ? 'point' : n === 'kofi' ? 'stand' : 'hold'); P[n].look(null); }
   X.setTime(Q[0]); }
 async function toEnd() { if (!['marks', 'inspect', 'log'].includes(ST.step)) return; C.moveOn++; acted(); closeSheet(); ST.step = 'end'; setTray([]); logB.hidden = true; marks.hidden = true; cards.hidden = true; triesEl.hidden = true; places.replaceChildren();
-  await toCam(X.CAMS.tower, 2); P.ife.look([...X.CAMS.tower.eye]); P.ife.pose('point'); setTimeout(() => { P.ife.pose('stand'); if (P.ife.smile) P.ife.smile(4); }, 900); V.station.beacon(true); jingle();
+  await toCam(X.CAMS.tower, 2); P.ife.look([...X.CAMS.tower.eye]); P.ife.pose('point'); setTimeout(() => { P.ife.pose('stand'); if (P.ife.smile) P.ife.smile(4); }, 900); V.station.beacon(true); chord({ size: 'l' });   /* the recorded tune belongs to the reward */
   try { if (FRAMED) window.parent.postMessage({ rescueCrew: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   const R = ST.tries[ST.tries.length - 1].R;
   await hold([W.endIfe], IFE_HOLD); bubbleHide(); await hold([R.onTime === 12 ? W.endGood : W.endSome], HOLD); await hold([W.endHill], HOLD); say([W.endHill]);
@@ -564,7 +599,7 @@ view.addEventListener('click', (e) => { if (e.target.closest('button, .band, .pr
 
 // ---- every picture ---------------------------------------------------------------------------------------------------------------------------------------
 let heldFor = 0;   // "Pause" holds everything that moves: the valley's own time stands still
-s.tick = (t0, dt0) => { if (ST.paused) heldFor += dt0; const t = t0 - heldFor, dt = ST.paused ? 0 : dt0; V.tick(t, dt, cam.position); placeStation(); placeRings(); placeBubble(); if (places.childElementCount) placePlaces();
+s.tick = (t0, dt0) => { if (ST.paused) heldFor += dt0; const t = t0 - heldFor, dt = ST.paused ? 0 : dt0; garageTick(dt * SPEED); V.tick(t, dt, cam.position); placeSwitch(); placeStation(); placeRings(); placeBubble(); if (places.childElementCount) placePlaces();
   for (const r of ROOMS) if (!flags[r].hidden) flags[r].style.setProperty('--f', `${Math.sin(t * 5 + r.length) * 6}deg`); };
 window.addEventListener('resize', () => { fit(); });
 
@@ -572,8 +607,8 @@ window.addEventListener('resize', () => { fit(); });
 if (!FRAMED) cornerButton({ into: view, icon: 'map', says: W.mapWords, label: W.mapWords, buttonClass: 'btn sun', map: () => { location.href = '../../game/index.html'; } });
 glass(DISCOVERIES, { slip: 'top' });
 clickLevel({ press: '.cc-plate, .cc-quarter, .cc-clip, .cc-spike.ring, .cc-tok, .cc-ring, .cc-ans, .cc-choice, .cc-back, .cc-pause, .cc-logb, .cc-try',
-  next: '.cc-plate.cc-flagged, .cc-quarter.cc-ready, .cc-clip.cc-unanswered, .cc-back.cc-go, .cc-pause.cc-on', notNext: '.cc-still, .cc-logb, .cc-try, .cc-back:not(.cc-go)',
-  off: (e) => (ST.paused && !!e.closest('.cc-layer, .cc-left') && !e.matches('.cc-pause')) || (e.matches('.cc-plate, .cc-quarter') && (ST.room || ST.passing)) || (e.matches('.cc-clip, .cc-tok, .cc-ring:not(.cc-place-ring), .cc-spike') && !canTouch()) || (e.matches('.cc-place-ring') && !['marks', 'inspect', 'log'].includes(ST.step)),
+  next: '.cc-switch, .cc-plate.cc-flagged, .cc-quarter.cc-ready, .cc-clip.cc-unanswered, .cc-back.cc-go, .cc-pause.cc-on', notNext: '.cc-still, .cc-logb, .cc-try, .cc-back:not(.cc-go)',
+  off: (e) => (ST.paused && !!e.closest('.cc-layer, .cc-left') && !e.matches('.cc-pause')) || (e.matches('.cc-plate, .cc-quarter') && (ST.room || ST.passing)) || (e.matches('.cc-clip, .cc-tok, .cc-ring:not(.cc-place-ring):not(.cc-switch), .cc-spike') && !canTouch()) || (e.matches('.cc-place-ring') && !['marks', 'inspect', 'log'].includes(ST.step)),
   title: ['Rescue Crew', 'Crisis Command'] });
 
 // ---- what a play script may read -----------------------------------------------------------------------------------------------------------------------------
@@ -587,7 +622,7 @@ const targets = new Proxy({}, { get(o, key) { const [a, b] = String(key).split('
   return null; } });
 window.rescue = { get step() { return ST.step; }, counts: C, targets, state: ST, part: PART, record: () => record.get('command'), clock: () => clock(ST.q < 6 ? Q[ST.q] + ST.min : END), quarterLen, setQuarter: (sec) => { ST.quarterSec = sec; },   // setQuarter: a slow machine plays the sample path with longer quarters
   florence: () => $('say').innerText, bubble: () => (bub.hidden ? '' : bub.innerText), cards: () => (cards.hidden ? '' : cards.innerText), marks: () => (marks.hidden ? '' : marks.innerText),
-  result: () => (ST.R ? { onTime: ST.R.onTime, late: ST.R.late, wrong: ST.R.wrong.length, pop: clock(ST.R.pop), marks: ST.R.marks } : null), answers: () => dayAnswers(), where: () => ({ ...X.where }) };
+  result: () => (ST.R ? { onTime: ST.R.onTime, late: ST.R.late, wrong: ST.R.wrong.length, pop: clock(ST.R.pop), marks: ST.R.marks } : null), answers: () => dayAnswers(), where: () => ({ ...X.where }), sent: () => gar.shown, sendThree: () => { ST.A.b.final = ST.A.a.final = ST.A.d.final = 'go'; for (const k of ['b', 'd', 'a']) sendOut(k, 'go'); }, garageOn: () => !garW.hidden, garageNow: () => gar.list.map((q) => q.v), lit: () => C.lit, thrown: () => C.thrown };
 
 // ---- the start, and the address of each step (?at=) for single pictures -------------------------------------------------------------------------------------
 fit(); drawStation(); setScene(s); start(); setTimeout(() => { fit(); }, 100);

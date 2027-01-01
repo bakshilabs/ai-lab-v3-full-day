@@ -5,6 +5,7 @@
 //   SOUND.ambience(kind)  starts the bed of sound for a place, fading out the one before: 'tower', 'call', 'wood', 'map', 'override',
 //                         'command', 'yard', 'valley', or null for none
 //   SOUND.volume(k)       0 to 1 for everything; SOUND.muted(true) silences it all (the game's music button may call it)
+import { bed as engageBed } from '../../engage/sound.js';
 let ctx = null, master = null, amb = null, vol = 0.8, mute = false;
 const ready = () => { if (ctx) return ctx; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = mute ? 0 : vol; master.connect(ctx.destination); } catch { ctx = null; } return ctx; };
 // sound waits for the first press
@@ -46,11 +47,14 @@ export const SOUND = {
   laugh(lv = 'task') { [660, 784, 988].forEach((f, i) => tone(f, 0.14, { type: 'triangle', at: i * 0.12, peak: 0.18, lv })); },
   puff(lv = 'toy') { hiss(0.3, { f: 700, type: 'lowpass', peak: 0.14, a: 0.04, lv }); },
   // the bed of sound for each place
-  ambience(kind) { pendingAmb = kind; if (!unlocked || !ready()) return; if (amb) { const old = amb; old.g.gain.linearRampToValueAtTime(0.0001, now() + 1.2); setTimeout(() => old.stop(), 1400); amb = null; } if (!kind) return; amb = bed(kind); },
+  ambience(kind) { pendingAmb = kind; snowBed(unlocked && OUTSIDE.includes(kind)); if (!unlocked || !ready()) return; if (amb) { const old = amb; old.g.gain.linearRampToValueAtTime(0.0001, now() + 1.2); setTimeout(() => old.stop(), 1400); amb = null; } if (!kind) return; amb = bed(kind); },
   volume(k) { vol = k; if (master) master.gain.value = mute ? 0 : vol; },
   muted(m) { mute = m; if (master) master.gain.value = mute ? 0 : vol; },
 };
 let pendingAmb;
+// the shared quiet bed of snow lies under every place that is out in the valley (docs/redesign/engagement/BUILD-PLAN.md, section 2.19)
+const OUTSIDE = ['tower', 'wood', 'yard', 'valley']; let snowUnder = null;
+const snowBed = (on) => { if (on === !!snowUnder) return; if (snowUnder) snowUnder.stop(); snowUnder = on ? engageBed('snow') : null; };
 // a bed: soft wind (filtered noise that breathes), and the place's own small sounds at random moments
 const BEDS = {
   tower: { wind: 0.16, wf: 500, every: [[9, () => { tone(392, 1.6, { peak: 0.05, lv: 'toy' }); tone(330, 1.8, { at: 1.4, peak: 0.05, lv: 'toy' }); }], [4, () => SOUND.creak('toy')]] },

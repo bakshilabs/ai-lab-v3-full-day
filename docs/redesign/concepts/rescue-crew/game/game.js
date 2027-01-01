@@ -26,7 +26,7 @@ import { DISCOVERIES, REWARDS, KEYS as CLEAR_KEYS, NAMES } from './rewards-data.
 import { $, btn, ui, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, project, fit, newScene } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
-import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow, stage, dip, state as musicState } from '../../game/music.js';
 import { watchPressable, cornerButton } from '../../pressable/pressable.js';
 import { buildValley } from '../valley/valley.js';
 import { alive } from '../valley/alive.js';
@@ -301,7 +301,7 @@ function styleSigns() { const nx = firstOpen(), col = COLOURS[((field('crew') ||
   SPOTS.forEach((L, i) => { const sg = S.signs[i], st2 = i === PLAY ? 'open' : has(i) ? 'played' : i === nx ? 'next' : isOpen(i) ? 'open' : 'locked'; sg.set(st2, col);
     const hs = home.hits[i]; hs.classList.toggle('is-next', st2 === 'next'); hs.setAttribute('aria-label', L.name); }); }
 function showHome(from = -1) {
-  played = readDone(); buildHome(); showSigns(true);
+  played = readDone(); buildHome(); if (S.V.trees) S.V.trees.reset(); showSigns(true);   // the trees have their snow again
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren();
   const box = $('names'), hits = $('signs'); box.replaceChildren(); hits.replaceChildren();
   home = { names: [], hits: [] };
@@ -372,6 +372,7 @@ const EVENING = [0, 1, 2, 3, 4, 5];
 const showReveal = () => new Promise((go) => { playing = -1; ended = -1; clearInterval(watcher); frame = null; home = null; buildHome(); app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); $('names').replaceChildren(); $('signs').replaceChildren();
   busy = true; document.body.classList.add('rc-sheet'); played = readDone(); dress(EVENING); showSigns(false);
   setScene(S.s); cam.far = 1400; Object.assign(S.s, { eye: [...S.C.eye], at: [...S.C.at], fov: S.C.fov }); fit(); placeSigns(); try { SOUND.ambience('valley'); } catch (e) { /* no sound */ } music();
+  dip(0.5);   // a rest before the recorded tune of the reward (rule MU-d)
   reveal({ ...REWARDS, stamped: mine.stamped(), onDone: () => { busy = false; go(); } }); });
 
 // ---- clicking a signboard ------------------------------------------------------------------------------------------------------------------------
@@ -387,7 +388,7 @@ function clickSign(i) { if (playing >= 0 || busy || performance.now() < guardUnt
 // The level's own page in a frame that fills the page. Its address carries ?next= with the words of its last button (the closing's is W2, which leads
 // to the world map), and speed and fx from this page's address. whole: the opening of a new game, with its title screen, world map and ride, and no
 // round map button until the tower room appears.
-function open(i, extra = '', whole = false) { playing = i; ended = -1; try { SOUND.ambience(null); } catch (e) { /* no sound */ } home = null; $('names').replaceChildren(); $('signs').replaceChildren();
+function open(i, extra = '', whole = false) { playing = i; ended = -1; if (i === 0) begun = false; try { SOUND.ambience(null); } catch (e) { /* no sound */ } home = null; $('names').replaceChildren(); $('signs').replaceChildren();
   const q = new URLSearchParams(); q.set('next', i === 6 ? W.toWorld : W.goOn); for (const k of ['speed', 'fx', 'plain', 'fps', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
   frame = document.createElement('iframe'); frame.title = SPOTS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
   const qs = [q.toString(), extra].filter(Boolean).join('&'); frame.src = `${page(i)}${qs ? `?${qs}` : ''}`; $('hold').replaceChildren(frame);
@@ -414,10 +415,15 @@ const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3
 // ---- music ------------------------------------------------------------------------------------------------------------------------------------------
 let heard = false;
 const tune = () => (playing < 0 || playing === PLAY ? MUSIC.home : MUSIC.levels[playing]);
-function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
+// how full the music is (the engagement round, rule MU-a), set again when a level begins and on the way home: far away until the child's first press in the
+// opening, low and plain for the first level and the first home, full from two finished levels, bright from four and in the ending
+let begun = false;
+function fullness() { const n = played.filter((i) => i > 0).length; stage(ending || n >= 4 || (n === 0 && playing !== 0 && mine.everComplete()) ? 3 : !begun && !n && (playing === 0 || !played.length) ? 0 : n >= 2 ? 2 : 1); }
+const begins = () => { if (playing !== 0 || begun) return; begun = true; fullness(); };
+function music() { fullness(); if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
 addEventListener('pointerdown', first, true);
-function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); } catch (e) { /* the music starts on the next press on the valley map */ } }
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); f.contentWindow.addEventListener('pointerdown', begins, true); } catch (e) { /* the music starts on the next press on the valley map */ } }
 document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- what the play script reads ---------------------------------------------------------------------------------------------------------------------
@@ -438,7 +444,10 @@ window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastG
     for (const b of document.querySelectorAll('.view .press-corner-btn')) { const m = rectMid(b); if (m) t[W.world] = m; }
     for (const b of document.querySelectorAll('#corner .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
     return t; },
-  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }), tune: () => ({ playing: musicNow(), state: musicState() }),
+  // for the proof of the engagement round (engage.mjs): where the trees stand on the screen, nearest first, and how many have dropped their snow
+  treesSeen: () => { const r = canvas.getBoundingClientRect(), out = []; for (const q of S.V.trees.list) { const [x, y] = project(q.x, q.y + 1.3, q.z, r); if (x > r.left + 80 && x < r.right - 80 && y > r.top + 60 && y < r.bottom - 60) out.push({ x: Math.round(x), y: Math.round(y), d: Math.hypot(q.x - S.C.eye[0], q.z - S.C.eye[2]) }); } return out.sort((a, b) => a.d - b.d); },
+  woods: () => ({ trees: S.V.trees.list.length, shed: S.V.trees.list.filter((q) => q.bare).length, birds: S.life.birds }) };
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
 // the ready-made record when levels 0 to n-1 are done (the briefs' ready-made values, ../valley/record.js), for ?map= and ?step=

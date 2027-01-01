@@ -7,7 +7,7 @@
 // listed in ../../game/NEW-WORDS.md under "Lanterns on the Hill".
 import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { THREE, setScene, start, QS, tw, cam, view, SPEED, ease, glide } from '../../../level-kit/stage.js';
-import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { beep, chime } from '../../../level-kit/sound.js';
 import { hold } from '../../../instruct/instruct.js';
 import { glass } from '../../../discovery/discovery.js';
 import { use, board, question } from '../../../debrief/debrief.js';
@@ -19,6 +19,8 @@ import { slip as slipPaper, note, photo, needCard } from '../../valley/cards.js'
 import { speakable } from '../../../explorer/speak.js';
 import { clickLevel } from '../../valley/click.js';
 import { SOUND } from '../../valley/valley-sound.js';
+import '../../valley/tune.js';
+import { chord } from '../../../engage/sound.js';
 import { alive } from '../../valley/alive.js';
 import * as PIC from './pics.js';
 import { makeScene } from './scene.js';
@@ -369,7 +371,7 @@ async function goodNight() {
   tw(4, (k) => X.climb(ease(k))); busy(false);
   ST.step = 'end'; tell('end');
   await hold([W.ifeRocket], IFE_HOLD); bubbleHide();
-  say([W.goodNight]); X.S.setTime(18, 5); jingle(); saveClosing(true);
+  say([W.goodNight]); X.S.setTime(18, 5); chord({ size: 'l' }); /* the recorded tune belongs to the reward */ saveClosing(true);
   setTray([btn(NEXT || (FRAMED ? W.toMap : W.playAgain), 'sun', () => { moveOn(); try { if (FRAMED) window.parent.postMessage({ rescueCrew: 'next', part: PART }, '*'); else location.href = location.pathname; } catch (e) { location.href = location.pathname; } })]); }
 
 // ---- the things over the picture follow their places every frame ---------------------------------------------------------------------------------------------------

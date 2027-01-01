@@ -125,7 +125,7 @@ function vehicle(parent, { len = 4, wid = 2, cab = 1.6, hgt = 1.9, body = CORAL,
 }
 export function plough(parent, colour) { const V = vehicle(parent, { len: 4.6, wid: 2.2, cab: 1.9, hgt: 2.0, colour, box: true }); V.kind = 'plough'; V.name = 'plough';
   // the blade in front, angled, steel grey with a coral frame
-  const blade = new THREE.Group(); blade.position.set(0, 0.6, 2.75); V.g.add(blade); const b = box(blade, 0, 0.2, 0, 3.0, 0.9, 0.16, '#8a94a4'); b.rotation.y = 0.18; b.rotation.x = -0.15; box(blade, 0, 0.66, 0.05, 3.0, 0.08, 0.2, CORAL).rotation.y = 0.18; for (const s of [-1, 1]) box(blade, s * 0.6, 0.3, -0.5, 0.12, 0.12, 0.9, '#3a3e48');
+  const blade = new THREE.Group(); blade.position.set(0, 0.6, 2.75); V.g.add(blade); const b = box(blade, 0, 0.2, 0, 3.0, 0.9, 0.16, '#8a94a4'); b.rotation.y = 0.18; b.rotation.x = -0.15; box(blade, 0, 0.66, 0.05, 3.0, 0.08, 0.2, CORAL).rotation.y = 0.18; for (const s of [-1, 1]) box(blade, s * 0.6, 0.3, -0.5, 0.12, 0.12, 0.9, '#3a3e48'); V.blade = blade;
   return V; }
 export function truck(parent, colour) { const V = vehicle(parent, { len: 5.2, wid: 2.2, cab: 2.0, hgt: 2.3, colour }); V.kind = 'truck'; V.name = 'truck';
   for (let i = 0; i < 3; i++) box(V.g, 0, 2.5 + i * 0.01, -1.2 + i * 0.9, 1.8, 0.08, 0.1, '#c8ccd4'); return V; }

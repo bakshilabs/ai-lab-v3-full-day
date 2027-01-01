@@ -31,6 +31,9 @@ export const instructOff = (el) => { const m = document.body.dataset.instruct; i
 // for the 3D picture: a level wraps each hitBox's can() with this, so that nothing in the picture can be pressed while pages show
 export const canNow = (can) => () => !document.body.dataset.instruct && can();
 
+// after a great moment nothing on the page is marked as the next press for a while; the level hides its yellow rings for the same time (body[data-rc-quiet])
+let quietTimer = 0;
+export const quietFor = (sec) => { clearTimeout(quietTimer); document.body.dataset.rcQuiet = ''; document.querySelectorAll('.pc-next').forEach((el) => el.classList.remove('pc-next')); if (sec < Infinity) quietTimer = setTimeout(() => { delete document.body.dataset.rcQuiet; }, sec * 1000); };
 export function clickLevel({ press = '', pick = '', next = '', off = () => false, notNext = '', title = false } = {}) {
   const all = [KIT, press].filter(Boolean).join(', ');
   const isOff = (el) => el.matches(OFF_CLASS) || (el.parentElement && el.parentElement.closest(OFF_ROUND)) || getComputedStyle(el).pointerEvents === 'none' || off(el) || instructOff(el);
@@ -40,7 +43,7 @@ export function clickLevel({ press = '', pick = '', next = '', off = () => false
   const tick = () => {
     document.querySelectorAll(RING_NO).forEach((el) => { if (el.dataset.pressRing !== 'no') el.dataset.pressRing = 'no'; });
     const band = waiting(BAND_NEXT).filter((el) => !el.matches(never)), more = waiting(next), picks = waiting(pick);
-    const one = band[0] || (more.length === 1 ? more[0] : null) || (!more.length && picks.length === 1 ? picks[0] : null);
+    const one = 'rcQuiet' in document.body.dataset ? null : band[0] || (more.length === 1 ? more[0] : null) || (!more.length && picks.length === 1 ? picks[0] : null);
     document.querySelectorAll('.pc-next').forEach((el) => { if (el !== one) el.classList.remove('pc-next'); }); if (one) one.classList.add('pc-next'); };
   tick(); const timer = setInterval(tick, 250);
   const w = watchPressable({ press: all, next: '.pc-next', off: isOff });

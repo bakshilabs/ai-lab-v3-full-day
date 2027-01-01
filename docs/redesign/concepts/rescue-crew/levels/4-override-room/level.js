@@ -18,6 +18,10 @@ import { speakable } from '../../../explorer/speak.js';
 import { clickLevel } from '../../valley/click.js';
 import { SOUND } from '../../valley/valley-sound.js';
 import { alive } from '../../valley/alive.js';
+import { heldBreath, bright } from '../../valley/tune.js';
+import { sfx, chord } from '../../../engage/sound.js';
+import { burstDom } from '../../../engage/burst.js';
+import { run, reduced } from '../../../engage/base.js';
 import { makeScene } from './scene.js';
 
 const PART = '4-override-room', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
@@ -205,7 +209,27 @@ function placeBubble() { if (bub.hidden) return; const h = P.ife.head.getWorldPo
 
 // ---- drawing the table -------------------------------------------------------------------------------------------------------------------------
 function drawSlip() { const d = dd(); slipBox.replaceChildren(slip({ words: d.slip, lamps: d.lamps, sure: d.sure })); }
-function drawLinks() { const d = dd(); links.forEach((b, i) => { b.querySelector('.ov-link-words').textContent = d.links[i].words; b.classList.remove('snapped', 'lift', 'another', 'held', 'open'); }); }
+function drawLinks() { const d = dd(); links.forEach((b, i) => { b.querySelector('.ov-link-words').textContent = d.links[i].words; b.classList.remove('snapped', 'lift', 'another', 'held', 'open'); b.style.transform = ''; b.style.transformOrigin = ''; b.style.transition = ''; }); }
+// one chain: bow is how far its middle hangs to the side, in table pixels (0 is a chain that is pulled straight)
+const chainAt = [], chainBow = [0, 0, 0];
+function drawChain(i) { if (!chainAt[i]) return; const [x0, x1, y0, y1] = chainAt[i], g = chains[i], snapped = links[i].classList.contains('snapped'), n = 5; g.replaceChildren();
+  for (let k = 0; k < n; k++) { const u = (k + 0.5) / n; if (snapped && k >= 2 && k <= 3) continue; g.append(svgEl('ellipse', { cx: x0 + (x1 - x0) * u + Math.sin(u * Math.PI) * chainBow[i], cy: y0 + (y1 - y0) * u, rx: 3.2, ry: 5, class: 'ov-chain-link' })); } }
+// the weak link: its chain trembles, then it breaks with a few sparks, and the card that hung from it swings down by 20 degrees and settles
+async function breaks(i) { const b = links[i], few = reduced(); sfx('creak');
+  b.classList.remove('drop', 'lift'); if (!few) b.style.transition = 'none';
+  await run(0.4, (k) => { if (few) return; const w = Math.sin(k * 60); chainBow[i] = w * 3.5; drawChain(i); b.style.transform = `translate(${(w * 2.2).toFixed(1)}px, 0) rotate(${(Math.sin(k * 47) * 0.8).toFixed(2)}deg)`; });
+  chainBow[i] = 0; const mid = chains[i].children[2]; b.classList.add('snapped'); if (mid) burstDom(mid, 'sparks', { size: 's' }); drawChain(i); SOUND.clink();
+  if (few) { b.style.transform = ''; b.style.transition = ''; return; }
+  b.style.transformOrigin = '100% 0'; setTimeout(() => SOUND.flump(), 200 / SPEED);
+  // it swings about its top right corner and is drawn up a little as it settles, so that it comes to rest exactly where a broken link has always rested
+  const w = b.offsetWidth, h = b.offsetHeight;
+  await run(1, (k) => { const down = 0.2, q = Math.max(0, (k - down) / (1 - down)), a = k < down ? 20 * Math.sin(k / down * Math.PI / 2) : 4 + 16 * Math.cos(q * Math.PI * 2.5) * (1 - q) ** 1.5, r = a * Math.PI / 180, x = (w / 2 * (Math.cos(r) - 1) - h / 2 * Math.sin(r)) * q, y = 5 * Math.min(1, k * 5) - (w / 2 * Math.sin(r) + h / 2 * (Math.cos(r) - 1)) * q; b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(-a).toFixed(2)}deg)`; swing = Math.max(swing, a); });
+  b.style.transition = 'none'; b.style.transformOrigin = ''; b.style.transform = ''; void b.offsetWidth; b.style.transition = ''; }
+// a link that holds: its chain pulls straight, the card rides up a little and comes to rest, and a warm chord sounds
+async function holds(i) { const b = links[i]; chord({ size: 'm' }); if (reduced()) return; b.classList.remove('drop', 'lift');
+  await run(0.5, (k) => { chainBow[i] = (i === 2 ? -1 : 1) * (k < 0.3 ? 9 * Math.sin(k / 0.3 * Math.PI / 2) : 9 * Math.cos((k - 0.3) / 0.7 * Math.PI * 1.5) * (1 - (k - 0.3) / 0.7)); drawChain(i); b.style.transform = `translateY(${(Math.sin(k * Math.PI) * 5).toFixed(1)}px)`; });
+  chainBow[i] = 0; drawChain(i); b.style.transform = ''; }
+let swing = 0;   // the widest swing, for the play script
 function layout() {
   pos(slipBox, L.slip[0], L.slip[1], L.slip[2]);
   // the links hang at least 14 table pixels under the slip, however many lines the slip has
@@ -214,8 +238,7 @@ function layout() {
   // the middle of the table, where a source card, a note shown large, or the result lies, starts 10 table pixels under the lowest link
   Z = Math.max(L.zoneY, lt + Math.max(...links.map((b) => b.offsetHeight)) + 10); bigBox.style.top = `${Z}px`;
   // the chains hang from the slip's lower edge to each link
-  chains.forEach((g, i) => { g.replaceChildren(); const x0 = L.slip[0] + L.slip[2] * (0.2 + 0.3 * i), x1 = L.linkX[i], y0 = sb - 4, y1 = lt + 4, snapped = links[i].classList.contains('snapped');
-    const n = 5; for (let k = 0; k < n; k++) { const u = (k + 0.5) / n; if (snapped && k >= 2 && k <= 3) continue; const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; g.append(svgEl('ellipse', { cx: x, cy: y, rx: 3.2, ry: 5, class: 'ov-chain-link' })); } });
+  chains.forEach((g, i) => { chainAt[i] = [L.slip[0] + L.slip[2] * (0.2 + 0.3 * i), L.linkX[i], sb - 4, lt + 4]; drawChain(i); });
   // the rod from the hub of the lever to the slip, under everything
   const [hx, hy] = L.hub; rodLine.setAttribute('d', `M ${hx + 20} ${hy - 20} C ${hx + 220} ${hy - 160}, ${L.slip[0] + L.slip[2] + 70} ${sb + 160}, ${L.slip[0] + L.slip[2] - 30} ${sb - 8}`);
   // the lever: arc, notches, plates
@@ -360,18 +383,18 @@ function give() { if (ST.step !== 'decide' || ST.notch === 0 || ST.locked) retur
   links.forEach((b) => { b.classList.remove('lift'); void b.offsetWidth; b.classList.add('lift'); }); }
 async function nameLink(i) { if (!ST.naming || ST.locked) return; decide(); const b = links[i];
   if (BROKEN[ST.d].includes(i)) {
-    if (ST.named == null) ST.named = i + 1; ST.locked = true; ST.step = 'snap'; b.classList.add('snapped'); layout(); SOUND.clink(); setTimeout(() => SOUND.flump(), 160 / SPEED);
+    if (ST.named == null) ST.named = i + 1; ST.locked = true; ST.step = 'snap'; await breaks(i);
     if (ST.picks === 0 && (ST.d === 0 || ST.d === 2) && !got('override.reason')) setTimeout(() => found(DISCOVERIES, 'override.reason', { at: b }), 400 / SPEED);
-    ST.picks++; await sleep(0.7); ST.step = 'held'; P.ife.look(X.eye); await hold([dd().ife], IFE_HOLD); bubbleHide(); result('change'); return; }
+    ST.picks++; await sleep(0.3); ST.step = 'held'; P.ife.look(X.eye); await hold([dd().ife], IFE_HOLD); bubbleHide(); result('change'); return; }
   ST.picks++;
-  b.classList.remove('held'); void b.offsetWidth; b.classList.add('held'); SOUND.clink();
+  holds(i);
   if (ST.d === 1 && ST.picks >= 2) { say([W.allSound]); anywayB.hidden = false; return; }
   say([dd().links[i].sound || W.sound]); }
 
 // ---- the result, evidence first ---------------------------------------------------------------------------------------------------------------------------------------
 const got = (id) => { try { return window.discovery && window.discovery.got().includes(id); } catch (e) { return false; } };
 function outcome(i, answer, asked) { const ans = D.map((_, k) => (k === i ? { answer, asked } : { answer: 'go', asked: null })); return override(ans, TREE).decisions[i]; }
-async function result(answer, quiet = false) {
+async function result(answer, quiet = false) { if (!quiet) heldBreath();
   const i = ST.d, d = dd(); ST.step = 'result'; ST.locked = true; ST.naming = false; document.body.classList.remove('ov-naming'); giveB.hidden = true; anywayB.hidden = true; foldQuestions(); closeSource(); closeBig(); bubbleHide(); say([]); setTray([]);
   if (answer === 'go') setNotch(-1, false); else setNotch(1, false);
   const r = outcome(i, answer, ST.asked), tr = { d: i, answer, asked: ST.asked, named: answer === 'change' ? ST.named : null, time: r.time, mark: r.mark, opened: new Set(ST.opened) };
@@ -393,7 +416,7 @@ function drawStamp(target, tr) { target.replaceChildren(); const k = tr.answer; 
   if (tr.asked != null) { const q = el('i', 'ov-stamp-q'); q.innerHTML = PIC.look; s2.append(q); } target.append(s2); }
 function showMark(tr) { const i = tr.d; ST.step = 'mark'; const m = tr.mark;
   markRow.replaceChildren(el('span', '', W.fitted), el('i', `mark ${m === 'tick' ? 'g' : 'p'}`, m === 'tick' ? '✓' : '✕')); markRow.hidden = false; pos(markRow, L.mark[0], plates[1].offsetTop - 12 - markRow.offsetHeight); /* 12 table pixels above the "Look first" plate (PROUD-PLAN item 28) */
-  if (m === 'tick') { chime(); if (P.ife.nod) P.ife.nod(); if (P.ife.smile) P.ife.smile(3); } else SOUND.knock();
+  if (m === 'tick') { chime(); bright(); if (P.ife.nod) P.ife.nod(); if (P.ife.smile) P.ife.smile(3); } else SOUND.knock();
   links.forEach((b, k) => b.classList.toggle('another', m === 'cross' && !tr.opened.has(k)));
   // the band never grows (PROUD-PLAN item 2): w5 alone when something is ringed, else the result sentence alone
   const ringed = links.some((b) => b.classList.contains('another')); if (ringed) ST.w5said = true; say(ringed ? [W.w5] : [dd().why[tr.answer]]);
@@ -491,7 +514,7 @@ const targets = new Proxy({}, { get(o, key) { const [a, b] = String(key).split('
   if (a === 'table') { const p = toPage(640, 300); return ST.open != null || ST.big ? null : [Math.round(p.x), Math.round(p.y)]; }
   return null; } });
 window.rescue = { get step() { return ST.step; }, counts: C, targets, state: ST, part: PART, record: () => record.get('override'), clock: () => clock(ST.clockM),
-  florence: () => $('say').innerText, bubble: () => (bub.hidden ? '' : bub.innerText), fact: () => (factEl.hidden ? '' : factEl.textContent), lever: () => ST.notch,
+  florence: () => $('say').innerText, bubble: () => (bub.hidden ? '' : bub.innerText), get swing() { return swing; }, chain: (i) => +chainBow[i].toFixed(2), fact: () => (factEl.hidden ? '' : factEl.textContent), lever: () => ST.notch,
   last: () => { const t = ST.last[ST.d]; return t ? { d: ST.d, answer: t.answer, asked: t.asked, named: t.named, time: clock(t.time), mark: t.mark } : null; } };
 
 // ---- the start, and the address of each step (?at=) for single pictures -------------------------------------------------------------------------------------------------------
