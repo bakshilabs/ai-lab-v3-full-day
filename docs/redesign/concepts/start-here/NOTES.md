@@ -38,3 +38,7 @@ What a design agent may still want to look at:
 - In scene 6 one of Joss's feet still stands on the back edge of the left outline, and the flower bed hides the right end of the other outline.
 - In the closing view at 1280 by 720 the paper lines cover part of Florence on the path. At 1366 by 768 she is clear.
 - In the offer picture Gran's pose, `lean`, gives her a sad mouth, and a piece of the gate's sign shows at the right edge.
+
+## Engagement round
+
+Every item of section 2.0 of `../../engagement/BUILD-PLAN.md` is built. What was done, what was pictured and what a person must still judge are in `ENGAGE-NOTES.md`. The game now also has birds under the park, and its music opens out as the scenes are finished.

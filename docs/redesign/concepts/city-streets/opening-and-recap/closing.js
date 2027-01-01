@@ -9,13 +9,14 @@
 import { ui, btn, setPlace, says, setTray, $ } from '../../level-kit/shell.js';
 import { use as useDebrief, board as dqBoard, question } from '../../debrief/debrief.js';
 import { facts, columns, questions, shelter, questionCase, lamp, SAMPLE, POOR } from './shelter-poster.js';
-import { newScene, setScene, start, plate, glowMarks, hitBox, project, hover, SPEED, cur, tw, wait } from '../../level-kit/stage.js';
+import { newScene, setScene, start, plate, glowMarks, hitBox, project, hover, SPEED, cur, tw, wait, cam, canvas } from '../../level-kit/stage.js';
 import { frame } from '../../level-kit/blocks.js';
-import { beep, chime, jingle } from '../../level-kit/sound.js';
+import { beep, chime } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook } from '../district/district.js';
-import { tag } from '../alive/alive.js';
+import { tag, hopThings } from '../alive/alive.js'; import { addLure } from '../game/click.js'; import { restRings } from '../game/engage-round.js';
+import { setSpeed, unitFor } from '../../engage/base.js'; import { pull } from '../../engage/hand.js'; import { breath, music } from '../../engage/breath.js'; import { wave } from '../../engage/wave.js'; import { makeBursts } from '../../engage/burst.js';   // the engagement round (../game/ENGAGE-NOTES.md, CS-2)
 import { aliveDistrict, looseThing } from '../alive/district-things.js';
-import { B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, PAPER, TEAL, readRecord, writeRecord, tellParent, cut, board, R, T, WORDS, card, cardPic, person, kid, walkers, car, bus as makeBus, family, fromBus,
+import { THREE, B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, PAPER, TEAL, readRecord, writeRecord, tellParent, cut, board, R, T, WORDS, card, cardPic, person, kid, walkers, car, bus as makeBus, family, fromBus,
   lookFrom, gateway, tree, waits, el, setLabel } from './common.js';
 
 setPlace({ number: 2, town: 'City Streets', level: 'The town’s own goals' }); setLabel();
@@ -163,25 +164,37 @@ function onBridge() { ride = null; busV = 0; standing.visible = false; theBus.po
 async function openDistrict() { if (busy || !chosen().length) return; busy = true; G.step = 'open'; writeRecord({ districtGoals: chosen().map((id) => WORDS[id]) }); chime();
   await cut(() => { onBridge();
     ui({ step: 'The goals go on the bridge', say: ['Your goals are on the bridge for everyone to see.'] }); });
-  for (let n = 1; n <= 3; n++) { await wait(0.55); gate.light(n); beep(520 + n * 130, 0.14); } await wait(0.4); await tw(1.3, (k) => gate.lift(k * k * (3 - 2 * k))); jingle();
+  await leverPulled(); G.pulled = true; await breath({ sec: 0.4 }); music({ mood: 'bright' });
+  for (const [x, y, z] of gate.posts) { const at = { x, y, z }; bursts.burst('streamers', at, { size: 'l', dir: [-0.25, 1, Math.sign(z) * 0.55], unit: unitFor(cam, at, $('view'), { person: 2 }) }); }
+  restRings(4.6); tw(0.45, (k) => gate.lift(1 - (1 - k) ** 3)); await wave({ from: [-66, 0, 0], things: hopThings(), sec: 1.6, size: 'l' });   // the barrier flies up, streamers leave the gate, and every thing of the district hops, from the gate to the far end. The large chord takes the place of the tune
   if (SEG === 'goals') { G.step = 'set'; tellParent('complete', 'closing'); ui({ step: 'The goals go on the bridge', say: ['Your goals are on the bridge for everyone to see.'], tray: [btn(QS.get('alone') ? TO_START : GO_ON, 'sun', () => tellParent('next', 'goals'))] }); busy = false; return; }
   await busesGo(); }
+// CS-2: the child opens the town with a lever beside the gate. The three gate lights come on at a third, two thirds and the whole of the pull. A plain click does it all, and a child who does nothing
+// sees it go down by itself after five seconds, as the lights came on by themselves before
+const bursts = makeBursts(THREE, s.scene); setSpeed(SPEED); let handle = null, lastB = 0; const leverOn = () => !!handle;
+const halo = group(g, 0, 0, 0); halo.rotation.z = PI / 2;   // the ring of a next press stands upright round the handle, facing the camera, and goes with it
+addLure(halo, { at: () => { halo.position.set(...gate.lever.tipAt(handle ? handle.k() : 0)); return [0, 0, 0]; }, r: 1.25, can: leverOn });
+function leverPulled() { return new Promise((res) => { gate.lever.g.visible = true; let lit = 0; const view = $('view'), px = (k) => project(...gate.lever.tipAt(k), canvas.getBoundingClientRect()), near = (e) => { const r = canvas.getBoundingClientRect(), a = px(handle ? handle.k() : 0), f = project(...gate.lever.foot, r), d = [a[0] - f[0], a[1] - f[1]], q = Math.max(0, Math.min(1, ((e.clientX - f[0]) * d[0] + (e.clientY - f[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1))); return Math.hypot(e.clientX - f[0] - d[0] * q, e.clientY - f[1] - d[1] * q) < 34; };
+  const over = (e) => view.classList.toggle('can', near(e)); addEventListener('pointermove', over);
+  const light = (k) => { const n = Math.min(3, Math.floor(k * 3 + 0.02)); if (n === lit) return; if (n > lit) beep(520 + n * 130, 0.14); lit = n; gate.light(n); };
+  handle = pull({ view, hit: near, from: () => px(0), to: () => px(1), idle: 5, autoSec: 0.9, onHint: (k) => gate.lever.pull(k), onProgress: (k, i) => { gate.lever.pull(k, i.shake); light(k); }, onDone: () => { light(1); gate.lever.used(); handle = null; removeEventListener('pointermove', over); view.classList.remove('can'); res(); } }); G.lever = { px, get k() { return handle ? handle.k() : 1; } }; }); }
 // the family's bus drives home over the bridge and the green bus comes in; then the line for the leader
 async function busesGo() { await tw(6.5, (k) => { const e = k * k * (3 - 2 * k); theBus.position.x = -50 - 26 * e; greenBus.position.x = -79 + 36 * e; });
   G.step = 'end'; tellParent('end', 'closing'); const lead = el('div', 'leader', '<b>For the leader.</b> Ask the group the question from the brief: “When Florence followed your goal but the town still turned out badly, what was missing from the goal or the plan?”');
   ui({ step: 'The town is open', say: ['Your goals are on the bridge for everyone to see.', 'You decided what is best here, and I will work towards it.'], tray: [lead, SEG ? btn(TO_START, 'sun', () => tellParent('next', 'farewell')) : btn('Play again', '', () => location.reload())], wide: true }); busy = false; }
 // the farewell piece: the bridge with the child's goals on it and the gate already open
 function farewell() { busy = true; G.step = 'open'; const ids = list(rec.districtGoals).map((w) => GOALS.find((id) => WORDS[id] === w)).filter(Boolean).slice(0, 3); G.picked = [0, 1, 2].map((n) => ids[n] || null);
-  onBridge(); for (let n = 1; n <= 3; n++) gate.light(n); gate.lift(1); ui({ step: 'The town is open', say: ['Your goals are on the bridge for everyone to see.'], tray: [] }); }
+  onBridge(); for (let n = 1; n <= 3; n++) gate.light(n); gate.lift(1); gate.lever.used(); ui({ step: 'The town is open', say: ['Your goals are on the bridge for everyone to see.'], tray: [] }); }
 
 // ---- every picture ----------------------------------------------------------------------------------------------------------------------------------
 let lastT = 0;
 s.tick = (t) => { const dt = Math.min(1.5, lastT ? t - lastT : 0) * SPEED; lastT = t; walkers.tick(t, dt);
   for (const r of rolling) { r.o.position.x += r.v * dt; if (r.o.position.x > X2 - 2) r.o.position.x = X1 + 2; if (r.o.position.x < X1 + 2) r.o.position.x = X2 - 2; }
   if (busV && theBus.position.x > busTo) { theBus.position.x = Math.max(busTo, theBus.position.x - busV * dt); pod.position.x = theBus.position.x + 15; }
+  bursts.tick(Math.min(0.1, Math.max(0, t - lastB))); lastB = t;
   rideCam(); const h = cur === s && hover && G.step === 'goals' ? (hover.id || G.picked[hover.slot]) : null; gb.hover(h || null); waits.tick(); };
 
-window.part = { G, s, better, street, route, D, quiz, debrief: showDebrief, ask, get busy() { return busy; }, spot: (name, id) => gb.at(id) }; window.partProject = project;
+window.part = { G, s, gate, better, street, route, D, quiz, debrief: showDebrief, ask, get busy() { return busy; }, spot: (name, id) => gb.at(id) }; window.partProject = project;
 async function go() { try { await document.fonts.load('800 20px Nunito'); } catch (e) { /* the boards still draw with the next font in the list */ } gb.paint();
   if (SEG === 'farewell') { farewell(); setScene(s); start(); busesGo(); return; }   // the buses go after setScene, which stops every movement that has begun
   if (SEG === 'debrief') { atStop(); setScene(s); if (QS.get('at') === 'q1') ask(0); else showDebrief(); start(); return; }

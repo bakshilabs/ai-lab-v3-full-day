@@ -1,6 +1,7 @@
 // Level 6, "A school for everyone": the parts that both pictures of this level are built from. The valley seen from across
 // the river (valley.js) and the walking bus (bus.js) use the same homes, trees, school, cars and children, so that
 // the child sees the same world from far away and from close by. Everything is made of the shared blocks in ../../level-kit/blocks.js.
+import { scenery } from '../land/beats.js';   // the engagement round, 31 Dec 2026: trees, reeds and the flag answer a click
 import { THREE, B, blk, group, fig, M, hash, FAMILY, SHIRTS, SKIN, HAIR, tone } from '../../level-kit/blocks.js';
 import { hot } from '../../level-kit/stage.js';
 
@@ -17,11 +18,11 @@ flagMat.emissive = new THREE.Color(FLAGS[0][1]).multiplyScalar(0.25); vestMat.em
 export let flagN = 0; export const setFlag = (n) => { flagN = n; for (const m of [flagMat, vestMat]) { m.color.set(FLAGS[n][1]); m.emissive.set(FLAGS[n][1]).multiplyScalar(m === vestMat ? 0.3 : 0.25); } };
 
 // ---- trees, hay and small things ----------------------------------------------------------------------------------------------------------
-export function tree(g, x, z, h = 6, col = AUTUMN[0]) { const p = group(g, x, 0, z), w = h * 0.52; B(p, 0, 0, h * 0.11, h * 0.11, 0, h * 0.5, '#6e4a2c', { tex: 'bark' });
+export function tree(g, x, z, h = 6, col = AUTUMN[0]) { const p = scenery(group(g, x, 0, z), 'plant'), w = h * 0.52; B(p, 0, 0, h * 0.11, h * 0.11, 0, h * 0.5, '#6e4a2c', { tex: 'bark' });
   B(p, 0, 0, w, w, h * 0.4, h * 0.34, col, { tex: 'leaf' }); B(p, w * 0.08, -w * 0.05, w * 0.72, w * 0.72, h * 0.74, h * 0.2, col, { tex: 'leaf' }); B(p, -w * 0.3, w * 0.2, w * 0.5, w * 0.5, h * 0.3, h * 0.22, col, { tex: 'leaf' }); return p; }
 export function appleTree(g, x, z, h = 4.4) { const p = tree(g, x, z, h, '#6fae3a'), w = h * 0.52; for (let k = 0; k < 7; k++) B(p, (hash(k, x) - 0.5) * w, w / 2 + 0.03, 0.26, 0.1, h * (0.44 + hash(x, k) * 0.24), 0.26, '#e23b2e', { raw: true }); return p; }
 export function bale(g, x, z, k = 1) { const p = group(g, x, 0, z); p.scale.setScalar(k); B(p, 0, 0, 1.5, 1.1, 0, 1, '#e9c04e', { tex: 'stripe' }); return p; }
-export function reeds(g, x, z, y = 0, n = 5) { for (let k = 0; k < n; k++) { const h = 1.3 + hash(x + k, z) * 1.3, a = x + (hash(k, x) - 0.5) * 1.6, b = z + (hash(x, k * 3) - 0.5) * 0.8; B(g, a, b, 0.12, 0.12, y, h, k % 2 ? '#a8a23a' : '#7f9a3a', { shadow: false }); if (k % 2) B(g, a, b, 0.2, 0.2, y + h, 0.5, '#7a4a22', { shadow: false }); } }
+export function reeds(g, x, z, y = 0, n = 5) { for (let k = 0; k < n; k++) { const h = 1.3 + hash(x + k, z) * 1.3, a = x + (hash(k, x) - 0.5) * 1.6, b = z + (hash(x, k * 3) - 0.5) * 0.8; scenery(B(g, a, b, 0.12, 0.12, y, h, k % 2 ? '#a8a23a' : '#7f9a3a', { shadow: false }), 'plant'); if (k % 2) B(g, a, b, 0.2, 0.2, y + h, 0.5, '#7a4a22', { shadow: false }); } }
 export function duck(g, x, y, z, k = 1) { const p = group(g, x, y, z); p.scale.setScalar(k); B(p, 0, 0, 0.9, 0.55, 0, 0.42, '#fffdf4'); B(p, 0.38, 0, 0.36, 0.36, 0.36, 0.38, '#fffdf4'); B(p, 0.62, 0, 0.2, 0.2, 0.44, 0.1, '#f2932b', { raw: true }); B(p, -0.48, 0, 0.14, 0.3, 0.3, 0.2, '#fffdf4'); blk(p, 0.44, 0.19, 0.06, 0.02, 0.56, 0.07, INK, { shadow: false, mat: M(INK, { unlit: true, raw: true }) }); return p; }
 export function cloud(g, x, y, z, k = 1) { const p = group(g, x, y, z), m = { unlit: true, raw: true, shadow: false }; p.scale.setScalar(k); B(p, 0, 0, 9, 3, 0, 1.6, '#ffffff', m); B(p, -1.5, 0, 4.5, 3, 1.6, 1.3, '#ffffff', m); B(p, 2.6, 0, 3, 3, 1.6, 0.8, '#ffffff', m); return p; }
 
@@ -49,7 +50,7 @@ export function school(g, x, z) { const p = group(g, x, 0, z), body = group(p, 0
   B(body, 0, 0, 1.5, 1.5, 4.85, 1.0, '#fff3d6', { tex: 'board' }); for (const a of [-1, 1]) for (const b of [-1, 1]) B(body, a * 0.62, b * 0.62, 0.22, 0.22, 5.85, 1.3, '#fffaf0');
   B(body, 0, 0, 1.9, 1.9, 7.15, 0.35, '#d2553a', { tex: 'tile' }); B(body, 0, 0, 1.2, 1.2, 7.5, 0.35, '#d2553a', { tex: 'tile' }); B(body, 0, 0, 0.5, 0.5, 7.85, 0.3, '#d2553a');
   const bell = group(body, 0, 7.1, 0); blk(bell, 0, 0, 0.7, 0.7, -0.95, 0.6, '#ffc23a', { mat: bellMat }); blk(bell, 0, 0, 0.46, 0.46, -0.4, 0.3, '#ffc23a', { mat: bellMat }); blk(bell, 0, 0, 0.16, 0.16, -1.1, 0.16, '#8a5a22', { mat: M('#8a5a22') });
-  B(body, 0, 0, 0.1, 0.1, 8.1, 2.0, '#fffaf0'); const flag = blk(body, 0.62, 0, 1.2, 0.06, 9.3, 0.75, '#fff', { mat: flagMat });
+  B(body, 0, 0, 0.1, 0.1, 8.1, 2.0, '#fffaf0'); const flag = scenery(blk(body, 0.62, 0, 1.2, 0.06, 9.3, 0.75, '#fff', { mat: flagMat }), 'cloth');
   p.body = body; p.bell = bell; p.flag = flag; return p; }
 
 // ---- a grey car with a child's head at the window. Cars are plain and dull on purpose: walking must look nicer ---------------------------

@@ -14,6 +14,9 @@ import { paper, sparks, dust, swell, soft, inView } from './feel.js';
 import * as BK from './book.js';
 import * as MD from './mission-debrief.js';
 import { skyPress } from '../../press/press.js';
+import { makeFlight } from '../../drone-playground/flight.js';
+import { setSpeed, unitFor } from '../../../engage/base.js';
+import { makeBursts } from '../../../engage/burst.js';
 
 // The closing in pieces (game/PART-2-PLAN.md, section 7.1), so that the joined game can put the reveal between them:
 //   no ?seg=        the whole closing, without the jobs; it sends 'end' and 'next' as before
@@ -428,8 +431,8 @@ async function stepFarewell(thanked = false) {
   const starG = new THREE.BufferGeometry(); starG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
   const starM = new THREE.PointsMaterial({ color: new THREE.Color('#fff4dc').multiplyScalar(1.6), size: 12, sizeAttenuation: false, fog: false, transparent: true, opacity: 0, depthWrite: false, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })() }), star = new THREE.Points(starG, starM); star.frustumCulled = false; s.g.add(star);
   const haloM = new THREE.PointsMaterial({ color: '#ffe7b0', size: 44, sizeAttenuation: false, fog: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })() }), halo = new THREE.Points(starG, haloM); halo.frustumCulled = false; s.g.add(halo);
-  const people = [...fam, gran].filter(Boolean); let lift = 0, liftTo = 0, flying = false, starOn = 0, droneHum = null;
-  const prevTick = s.tick; s.tick = (t, dt) => { prevTick(t, dt); for (const p of fam) p.tick(t); d.tick(t);
+  let ownTick = null; const people = [...fam, gran].filter(Boolean); let lift = 0, liftTo = 0, flying = false, starOn = 0, droneHum = null;
+  const prevTick = s.tick; s.tick = (t, dt) => { prevTick(t, dt); for (const p of fam) p.tick(t); d.tick(t); if (ownTick) ownTick(dt);
     // B2.2: the drone lifts 0.3 units while the pointer rests on its ring
     if (!flying) { lift += (liftTo - lift) * Math.min(1, dt * 10); d.set(D0[0], D0[1] + lift, D0[2], SW); }
     if (starOn) { starM.opacity = starOn * (0.82 + 0.18 * Math.sin(t * 5.3) * Math.sin(t * 2.1)); haloM.opacity = starOn * (0.55 + 0.2 * Math.sin(t * 1.7)); } };
@@ -443,9 +446,23 @@ async function stepFarewell(thanked = false) {
   const ring = document.createElement('button'); ring.className = 'ring big'; ring.dataset.pressShine = 'no'; ring.dataset.k = 'drone'; ring.setAttribute('aria-label', 'Your drone'); ov.append(ring);
   ring.onpointerenter = () => { liftTo = 0.3; }; ring.onpointerleave = () => { liftTo = 0; };
   let gone = false, ended = false;
+  // the engagement round, SR-4: the last flight is the child's. The drone follows the pointer over the hills with the flight of the Drone Playground (its lean included) for up to 15 seconds;
+  // while the mouse button is held, seeds fall from it in the fleet's colour. After that, or when the pointer has not moved for 4 seconds, it flies away by itself. Nothing is counted
+  setSpeed(SPEED); const FL = makeFlight({ town, tell: () => {}, onNear: () => {}, onStep: () => {} }), W = FL.weight, bursts = makeBursts(THREE, s.g), PT = { x: 0, y: 0, t: 0, held: false }, own = { on: false, t: 0, acc: 0, seed: 9, seeds: 0, done: null };
+  bursts.mesh.material.emissive.set(COL); bursts.mesh.material.emissiveIntensity = 0.8;   // the seeds shine a little, or nobody would see them against the night
+  const DEEP = 24, ray = new THREE.Vector3(), fwd = new THREE.Vector3(), seen = (e) => { const r = view.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 2 - 1, y = 1 - ((e.clientY - r.top) / r.height) * 2; if (Math.abs(x) > 1 || Math.abs(y) > 1) return; if (Math.hypot(e.clientX - PT.px, e.clientY - PT.py) >= 1 || PT.px === undefined) { PT.t = 0; PT.px = e.clientX; PT.py = e.clientY; } PT.x = x; PT.y = y; };
+  view.addEventListener('pointermove', seen); view.addEventListener('pointerdown', (e) => { if (e.button === 0 && own.on) { PT.held = true; seen(e); } }); for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { PT.held = false; });
+  // the point the pointer shows, on a sheet of air 24 units in front of the camera, never below the top of the grass
+  const pointAt = () => { ray.set(PT.x, PT.y, 0.5).unproject(cam).sub(cam.position).normalize(); cam.getWorldDirection(fwd); const k = DEEP / ray.dot(fwd), p = [0, 1, 2].map((i) => cam.position.getComponent(i) + ray.getComponent(i) * k); p[1] = Math.max(8, Math.min(26, p[1])); return p; };
+  function ownFlight(dt) { bursts.tick(dt); if (!own.on) return; dt = Math.min(dt, 0.25) * SPEED; own.t += dt; PT.t += dt; own.seed += dt; own.acc += dt; const F = FL.F, p = pointAt();
+    F.auto = { pts: [p], i: 0, slow: Math.hypot(p[0] - F.x, p[1] - F.y, p[2] - F.z) < 5 }; while (own.acc >= 1 / 60) { FL.flyStep(1 / 60); own.acc -= 1 / 60; }
+    d.set(F.x, F.y, F.z, F.h); d.setTilt(F.pitch, F.roll); starG.attributes.position.array.set([F.x, F.y + 0.25, F.z]); starG.attributes.position.needsUpdate = true; if (droneHum) droneHum.near(0.75);
+    if (PT.held && own.seed >= 0.3) { own.seed = 0; own.seeds++; const at = new THREE.Vector3(F.x, F.y - 0.6, F.z); bursts.burst('leaves', at, { size: 'm', dir: [0, -1, 0], colour: COL, unit: unitFor(cam, at, view) }); }
+    if (own.t >= 15 || PT.t >= 4) { own.on = false; own.done(); } }
+  sky.own = () => ({ on: own.on, t: +own.t.toFixed(2), still: +PT.t.toFixed(2), seeds: own.seeds, at: [d.x, d.y, d.z].map((v) => +v.toFixed(1)), weight: W.now(), bursts: bursts.alive() });   // for checking only
   const end = () => { if (ended) return; ended = true; BK.write({ done: true }); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: '6-closing' }, '*'); } catch (e) { /* played by itself */ } };
   const follow = () => { if (gone || !ring.isConnected) return; const q = toPage([d.x, d.y + 0.4, d.z]); ring.style.left = `${q.x}px`; ring.style.top = `${q.y}px`; requestAnimationFrame(follow); }; follow();
-  ring.onclick = () => {
+  const NOSE = 8 * Math.PI / 180; ring.onclick = async () => {
     // B2.1: the note, the drone swells and settles, a ring of sparks opens from it, and the camera leans towards it (B1.3)
     beep(700); sparks(ov, parseFloat(ring.style.left), parseFloat(ring.style.top), COL); ring.remove(); leanTo(D0); counts.longestWait = Math.max(counts.longestWait, 6);
     tw(0.18, (k) => { d.group.scale.setScalar(1 + 0.15 * Math.sin(Math.min(1, k) * Math.PI)); });
@@ -455,9 +472,12 @@ async function stepFarewell(thanked = false) {
       : btn('Play again', 'sun', () => { counts.moveOn++; location.reload(); });
     setTray([last]); soft(['tray']);
     // it rises, then flies away to the south-west towards the far lights, growing small, in 6 seconds; its light becomes one more star in the sky above Robot Farm
-    const P1 = [D0[0], 15, D0[2]], P2 = [-160, 36, 74], hd = SW; flying = true;
-    tw(6, (k) => { let p; if (k < 0.2) { const e = ease(k / 0.2); p = [D0[0], D0[1] + lift + (P1[1] - D0[1] - lift) * e, D0[2]]; } else { const e = (k - 0.2) / 0.8, f = e * e * (3 - 2 * e) * 0.35 + e * 0.65; p = P1.map((v, i) => v + (P2[i] - v) * f); }
-      d.set(p[0], p[1], p[2], hd); d.setTilt(k > 0.2 ? TILT : 0, 0); sky.droneAt = p; starG.attributes.position.array.set([p[0], p[1] + 0.25, p[2]]); starG.attributes.position.needsUpdate = true;
+    const P0 = [D0[0], 15, D0[2]], P2 = [-160, 36, 74]; flying = true; const up = lift; ownTick = ownFlight;
+    await tw(1.2, (k) => { d.set(D0[0], D0[1] + up + (P0[1] - D0[1] - up) * ease(k), D0[2], SW); d.setTilt(0, 0); });
+    Object.assign(FL.F, { x: P0[0], y: P0[1], z: P0[2], h: SW, phase: 'fly' }); W.begin(7); PT.t = 0; own.on = true; await new Promise((ok) => { own.done = ok; });   // the child flies it
+    const F = FL.F, P1 = [F.x, F.y, F.z], h1 = F.h, turnBy = Math.atan2(Math.sin(SW - h1), Math.cos(SW - h1)), p1 = F.pitch, r1 = F.roll; for (const p of people) if (p.wave) p.wave(5);
+    tw(4.8, (q) => { const k = 0.2 + 0.8 * q, f = q * q * (3 - 2 * q) * 0.35 + q * 0.65, p = P1.map((v, i) => v + (P2[i] - v) * f), e = ease(Math.min(1, q * 4));
+      d.set(p[0], p[1], p[2], h1 + turnBy * e); d.setTilt(p1 + (NOSE - p1) * e, r1 * (1 - e)); sky.droneAt = p; starG.attributes.position.array.set([p[0], p[1] + 0.25, p[2]]); starG.attributes.position.needsUpdate = true;
       starOn = Math.min(1, Math.max(0, (k - 0.25) / 0.5)); if (droneHum) droneHum.near(Math.max(0, 1 - k * 1.4) * 0.9);
       if (k >= 1) { gone = true; d.group.visible = false; starOn = 1; if (droneHum) droneHum.stop(); says('Well done, sky planner. Sky Routes is flying by your rules.'); soft(['say']); jingle(); end(); sky.step = 'end';
         // and the lights of Robot Farm come on one after another, as if in answer

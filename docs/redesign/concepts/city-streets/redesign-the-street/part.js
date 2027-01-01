@@ -7,10 +7,12 @@ import { newScene, setScene, start, glide, tw, wait, ease, plate, drawSky, cam, 
 import { group } from '../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook } from '../district/district.js';
-import { claim } from '../alive/alive.js'; import { aliveDistrict } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
+import { claim, flyBird } from '../alive/alive.js'; import { aliveDistrict } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { addLure } from '../game/click.js';   // the pressable effects in the picture (../CLICK-AUDIT.md, 7 Dec 2026)
 import { glass, found } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../district/discoveries.js';   // the discovery glass in Florence's band (../game/PART-2-PLAN.md, section 3)
 import { speakable } from '../../explorer/speak.js';   // the yellow button that reads a card aloud
+import { setSpeed, unitFor } from '../../engage/base.js'; import { sfx } from '../../engage/sound.js'; import { wave } from '../../engage/wave.js'; import { makeBursts } from '../../engage/burst.js'; import { carryDom } from '../../engage/carry.js'; import { music } from '../../engage/breath.js';   // the engagement round (../game/ENGAGE-NOTES.md)
+import { trial, bright, restRings } from '../game/engage-round.js'; import { airEdge, airWhole } from './air.js';
 import { KINDS, STOCK, FIRST, GOALS, work, marks, arrange } from './model.js';
 import { X0, X1, LEN, XC, laneZ, TOP, ROOFS, junctions, buildStrip, buildSlot, buildCrossing, buildLamps, makeSim, family, friend } from './street.js';
 
@@ -95,6 +97,7 @@ const FAM_MID = { eye: [-64, 5.6, 0], at: [-30, 3.4, 0], fov: 44 };   // between
 const CORNER_N = [-52.4, -11.4], CORNER_S = [-52.4, 11.4], CROSSINGS = [XC, -31.5, -19.5];   // the three places a crossing can go: clear of the bus stop, the parking bays and the trees
 const SHELTERS = [X0 + 6, X0 + 13, X0 + 25], NOSHELTER = X0 - 4000;   // the three places for the bus shelter (PART-2-PLAN.md, 5.2). The first is one unit west of the plan's X0 + 7, as in the Street Studio, because the pavement's own lamp at X0 + 9 would go through its roof
 
+setSpeed(SPEED);
 let S = null;   // everything about the game in play; made again by boot()
 function boot() {
   setPlace({ number: 2, town: 'City Streets', level: 'Redesign the Street', label: W.label }); $('over').className = 'over'; $('over').innerHTML = ''; $('first').hidden = true;
@@ -102,7 +105,7 @@ function boot() {
   const better0 = 0.12, lk = districtLook({ better: better0 }), s = newScene(46, lk); Object.assign(s, { ...BOARD, eye: [...FAM_N.eye], at: [...FAM_N.at], fov: FAM_N.fov, still: true, minAspect: 1.7, bloom: lk.bloom });
   s.sun.shadow.camera.far = 260; s.sun.position.set(-33 - 52, 72, 22); s.sun.target.position.set(-33, 0, 0);
   S = { s, better: better0, townBetter: -1, town: null, design: [...FIRST], stock: null, runs: [], sel: null, drag: null, press: null, phase: 'intro', sim: null, lampsLit: 0, colour: ROOFS[0], xc: XC, crossing: false, stopX: undefined, more: { crossing: 0, shelter: null, colour: 0 }, kinds: new Set(), from: null, friendHere: false, goal: undefined, asked: 0, plates: {} };
-  S.fixed = group(s.g, 0, 0, 0); junctions(S.fixed); S.streetG = group(s.g, 0, 0, 0); S.slotG = group(s.g, 0, 0, 0); S.slots = [0, 1, 2, 3, 4, 5].map((i) => buildSlot(S.slotG, i)); S.slotG.visible = false;
+  S.bursts = makeBursts(THREE, s.scene); S.fixed = group(s.g, 0, 0, 0); junctions(S.fixed); S.streetG = group(s.g, 0, 0, 0); S.slotG = group(s.g, 0, 0, 0); S.slots = [0, 1, 2, 3, 4, 5].map((i) => buildSlot(S.slotG, i)); S.slotG.visible = false;
   S.lamps = buildLamps(S.fixed, -51.25, -9.9); S.famG = group(s.g, CORNER_N[0], 0.25, CORNER_N[1]); pose('wait', -0.6);
   S.plates.family = plate(s, W.family, [CORNER_N[0], 3.6, CORNER_N[1]], 'num'); S.plates.bus = plate(s, W.bus7, [0, 0, 0], 'num'); S.plates.van = plate(s, W.vanP, [0, 0, 0], 'num'); S.plates.friend = plate(s, W.friendP, [0, 0, 0], 'num'); for (const k of ['family', 'bus', 'van', 'friend']) S.plates[k].hide = true;
   S.cross3 = group(s.g, 0, 0, 0); S.crossPlates = CROSSINGS.map((x) => { const y = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.08, 17.6), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffdf3d').multiplyScalar(1.3), transparent: true, opacity: 0.88 })); y.position.set(x, 0.42, 0); S.cross3.add(y); const p = plate(s, W.here, [x, 1.2, 0], 'on'); p.hide = true; return p; }); S.cross3.visible = false;
@@ -124,26 +127,34 @@ function town(b) { if (S.town) S.town.dispose(); S.town = buildDistrict(S.s.g, {
   // two things of the district are put out of sight, because this part lays Cross Street itself: the lamps that stand where the lanes go, and street trees along Cross Street that the child did not lay
   for (const c of S.town.group.children) { const p = c.position, z = Math.abs(p.z); if (c.isGroup && ((Math.abs(z - 3.5) < 0.01 && p.x < -9 && p.x > X0 - 7) || (Math.abs(z - 4.6) < 0.01 && p.x < 60))) c.visible = false;
     if (c.isMesh && Math.abs(p.x + 54.8) < 0.1 && Math.abs(z - 12.5) < 0.1) c.visible = false; } }   // and the two flower tubs that the improved district puts on the square, which the child did not lay either
-function applyAir(b) { const look = districtLook({ better: b }), air = drawSky(0, 0, look.skies), s = S.s; s.scene.fog.color.copy(air); s.scene.fog.density = look.haze * (1 + 0.5 * (1 - b)); /* the haze of a polluted street is a little thicker here than the district's own, so that it also shows from the high camera, which sees no sky */ s.sun.color.set(look.sunColour); s.sun.intensity = look.sunPower; s.hemi.intensity = look.lightPower; S.better = b; }
+function applyAir(b) { airWhole(); const look = districtLook({ better: b }), air = drawSky(0, 0, look.skies), s = S.s; s.scene.fog.color.copy(air); s.scene.fog.density = look.haze * (1 + 0.5 * (1 - b)); /* the haze of a polluted street is a little thicker here than the district's own, so that it also shows from the high camera, which sees no sky */ s.sun.color.set(look.sunColour); s.sun.intensity = look.sunPower; s.hemi.intensity = look.lightPower; S.better = b; }
 const airTo = (b, sec = 1.2) => { const a = S.better; return tw(sec, (k) => applyAir(a + (b - a) * ease(k))); };
+// CS-1 (engagement round): the cleaner air of a street that has just been tested comes in from left to right, as a curtain is drawn. Behind the edge the haze is already the new one (air.js), and the
+// light grows with the edge. The things that answer in order are the six strips of the street, and over each of them one of the district's birds comes back
+async function airAcross(b, sec = 1.6) { const a = S.better, s = S.s, old = districtLook({ better: a }), look = districtLook({ better: b }), air = new THREE.Color().copy(drawSky(0, 0, look.skies)), haze = look.haze * (1 + 0.5 * (1 - b)), sun = [new THREE.Color(old.sunColour), new THREE.Color(look.sunColour)], mix = (p, q, k) => p + (q - p) * k;
+  const r = canvas.getBoundingClientRect(), y = r.top + r.height / 2, x = (z) => project(X0 + 12, 2, z, r)[0];
+  const strips = [0, 1, 2, 3, 4, 5].map((i) => ({ at: { x: x(laneZ(i)), y }, on: () => { flyBird(new THREE.Vector3(X0 + 10 + (i % 3) * 5, 4.5 + (i % 2) * 1.6, laneZ(i)), new THREE.Vector3(1, 0, i % 2 ? 0.7 : -0.5), 2.6); } }));
+  sfx('rustle'); await Promise.all([tw(sec, (k) => { S.airAt = k; airEdge(k, air, haze); s.sun.color.copy(sun[0]).lerp(sun[1], k); s.sun.intensity = mix(old.sunPower, look.sunPower, k); s.hemi.intensity = mix(old.lightPower, look.lightPower, k); }), wave({ from: { x: r.left, y }, things: [...strips, { at: { x: r.right, y } }], sec, size: 'm' })]); }
 const freshTown = (b) => { if (Math.abs(b - S.townBetter) > 0.08) town(b); };
 // lays the strips of S.design. unroll is the space whose strip unrolls towards the clock tower, or true for all of them, one after another
-function lay(unroll) { const g = S.streetG; g.clear(); S.strips = S.design.map((k, i) => (k ? buildStrip(g, i, S.design, { roof: S.colour, stopX: S.stopX }) : null));
+// hand is true when the child has just put this strip down: it ends with a slap and a little dust at the far end (CS-4)
+function lay(unroll, hand = false) { const g = S.streetG; g.clear(); S.strips = S.design.map((k, i) => (k ? buildStrip(g, i, S.design, { roof: S.colour, stopX: S.stopX }) : null));
   if (S.crossing) buildCrossing(g, S.design, S.xc, S.colour === ROOFS[0] ? '#ff9a2d' : S.colour);
-  S.strips.forEach((p, i) => { if (!p || !(unroll === true || unroll === i)) return; const delay = unroll === true ? i * 0.28 : 0; p.scale.x = 0.001; p.visible = false; tw(delay + 0.001, () => {}).then(() => { p.visible = true; beep(150 + i * 12, 0.14, 'triangle', 0.1); return tw(0.5, (k) => { p.scale.x = Math.max(0.001, ease(k)); }); }); });
+  S.strips.forEach((p, i) => { if (!p || !(unroll === true || unroll === i)) return; const delay = unroll === true ? i * 0.28 : 0; p.scale.x = 0.001; p.visible = false; tw(delay + 0.001, () => {}).then(() => { p.visible = true; beep(150 + i * 12, 0.14, 'triangle', 0.1); return tw(0.5, (k) => { p.scale.x = Math.max(0.001, ease(k)); }); }).then(() => { if (hand && p.parent) thump(i); }); });
   S.slots.forEach((q, i) => { q.visible = !S.design[i]; }); }
+function thump(i) { const at = { x: X1 - 0.4, y: TOP[S.design[i]] + 0.2, z: laneZ(i) }, unit = unitFor(cam, at, view, { person: 2 }), free = unitFor(cam, at, view, { person: 99 }); sfx('slap'); S.bursts.burst('dust', at, { size: free > unit + 0.01 ? 'm' : 's', unit }); }   // far away the blocks may not grow any more, so there are more of them (GATE.md, rule 2)
 function pose(mood, turn) { const g = S.famG; g.clear(); family(g, mood); if (turn !== undefined) g.rotation.y = turn; S.mood = mood; }
 // between runs a quiet street: no traffic, only the things the strips brought
 const idleSim = () => null;
 function stopSim() { if (S.sim) S.sim.dispose(); S.sim = null; for (const k of ['bus', 'van', 'friend']) S.plates[k].hide = true; S.friendHere = false; }
 
 // ---- every picture: the traffic moves, the count fills, the air follows --------------------------------------------------------------------
-function tick(now) { const R = S.running; let real = Math.min(1, now - (S.last ?? now)) * SPEED; S.last = now;   // the traffic keeps real time even when the machine draws slowly, in small steps
+function tick(now) { const R = S.running, dt = Math.min(0.1, Math.max(0, now - (S.last ?? now))); S.bursts.tick(dt); if (carry) carry.tick(dt); let real = Math.min(1, now - (S.last ?? now)) * SPEED; S.last = now;   // the traffic keeps real time even when the machine draws slowly, in small steps
   if (S.sim) { for (; real > 0; real -= 0.05) S.sim.tick(Math.min(0.05, real)); follow(); }
   if (R) { const t = S.sim.t, k = Math.min(1, t / R.D); for (const [m] of MODE) { const want = R.done ? R.r.people[m] : Math.min(R.r.people[m], Math.floor(R.r.people[m] * Math.min(1, Math.max(0, (t - 1.5) / (R.D - 3.5))) + 0.0001)); if (want > R.c[m]) { R.c[m] = want; R.dirty = true; if (now - R.beepT > 0.12) { R.beepT = now; beep(620 + MODE.findIndex((q) => q[0] === m) * 90, 0.06, 'triangle', 0.035); } } }
     const pol = Math.round(R.pol0 + (R.r.pollution - R.pol0) * k); if (pol !== R.pol) { R.pol = pol; R.dirty = true; }
     if (R.dirty) { R.dirty = false; R.counts.set(R.c); R.checks.set({ lamps: S.lampsLit, pollution: R.pol }); }
-    if (!R.done) { applyAir(R.b0 + (R.r.better - R.b0) * ease(k)); const min = 30 + Math.floor(25 * k); if (min !== R.min) { R.min = min; S.town.setClock(12, min); } if (k > 0.5 && !R.fresh) { R.fresh = true; freshTown(R.r.better); S.town.setClock(12, R.min); } } }
+    if (!R.done) { if (!R.curtain) applyAir(R.b0 + (R.r.better - R.b0) * ease(k)); /* cleaner air waits for the end of the test, and then comes as a curtain */ const min = 30 + Math.floor(25 * k); if (min !== R.min) { R.min = min; S.town.setClock(12, min); } if (k > 0.5 && !R.fresh) { R.fresh = true; freshTown(R.r.better); S.town.setClock(12, R.min); } } }
   S.plates.family.hide = S.view !== 'board' || S.phase === 'keep'; S.plates.family.pos.set(S.famG.position.x, 3.6, S.famG.position.z); }
 // the small signs over the number 7 bus that is held up and over the delivery van follow them
 function follow() { const sim = S.sim, hold = (p, obj, y) => { p.hide = !obj || S.view !== 'board'; if (obj) p.pos.set(obj.position.x, y, obj.position.z); };
@@ -169,8 +180,8 @@ function busCalls(sim) { sim.clearStop(); S.friendFig = friend(sim.g, sim.stop.x
 async function runStreet(key) { const me = run, street = [...S.design], r = work(street), prev = S.runs[S.runs.length - 1], crossT = r.lamps === null ? 4 : Math.max(1, 2.2 * r.lamps) + 10.1;
   S.phase = 'run'; S.sel = null; S.slotG.visible = false; S.cross3.visible = false; S.shel3.visible = false; S.stopX = undefined; S.xc = XC; S.crossing = true; lay(false); S.lampsLit = 0; S.lamps.set(0); S.famG.position.set(CORNER_N[0], 0.25, CORNER_N[1]); pose('wait', -0.6); S.town.setClock(12, 30);
   const counts = countsBox(), checks = checksBox(), pol0 = Math.round((1 - (S.better - 0.04) / 0.92) * 10); S.sim = startSim(street);
-  S.running = { key, r, D: 7.5 + crossT + 4.6, c: { car: 0, bus: 0, bike: 0, foot: 0 }, counts, checks, pol0, pol: pol0, b0: S.better, beepT: 0, min: 30, dirty: true };
-  ui({ step: W.runT, say: [W.runSay], tray: [], over: '' }); acts(); own([counts.el, checks.el]); showSnaps(); beep(392, 0.12); await look(BOARD, 'board', 1.4); if (me !== run) return;
+  S.running = { key, r, D: 7.5 + crossT + 4.6, c: { car: 0, bus: 0, bike: 0, foot: 0 }, counts, checks, pol0, pol: pol0, b0: S.better, curtain: r.better > S.better + 0.01, beepT: 0, min: 30, dirty: true };
+  ui({ step: W.runT, say: [W.runSay], tray: [], over: '' }); acts(); own([counts.el, checks.el]); showSnaps(); beep(392, 0.12); trial(); await look(BOARD, 'board', 1.4); if (me !== run) return;
   await wait(4.5); if (me !== run) return; await look(FAM_N, 'family'); if (me !== run) return;
   if (r.lamps === null) { says(W.noPave); pose('worry'); await wait(4); if (me !== run) return; }
   else { says(r.lamps ? W.waiting : W.atOnce); if (!r.lamps) await wait(1);
@@ -179,8 +190,8 @@ async function runStreet(key) { const me = run, street = [...S.design], r = work
     await walk([-51.7, -9.1], 0.7); if (me !== run) return; await walk([XC, -8.8], 0.7); if (me !== run) return; look(FAM_MID, 'family', 2.2).then(() => { if (me === run) look(FAM_S, 'family', 2.2); }); await walk([XC, 8.8], 4.4); if (me !== run) return;   // round the corner of the first shop, and then straight across
     await walk([-51.7, 9.1], 0.6); if (me !== run) return; await walk(CORNER_S, 0.6); if (me !== run) return;
     S.famG.rotation.y = Math.PI + 0.6; pose(S.friendHere ? 'cheer' : r.friend === 'arrives' ? 'wait' : 'worry'); await wait(2); if (me !== run) return; S.sim.walk = false; }
-  await look(BOARD, 'board'); if (me !== run) return; await wait(3); if (me !== run) return;
-  S.sim.walk = true;   /* when the lunchtime is over the traffic waits at the crossing, so that no vehicle is left standing on its stripes */ const R = S.running; R.done = true; R.c = { ...r.people }; R.pol = r.pollution; applyAir(r.better); freshTown(r.better); S.town.setClock(12, 55); counts.set(R.c, marks(r).people); checks.set({ lamps: r.lamps || 0, pollution: r.pollution }, r); chime();
+  await look(BOARD, 'board'); if (me !== run) return; const clears = S.running.curtain; if (!clears) await wait(3); else { await wait(0.6); if (me !== run) return; await airAcross(r.better); if (me !== run) return; applyAir(r.better); restRings(); await wait(0.8); } if (me !== run) return;
+  S.sim.walk = true;   /* when the lunchtime is over the traffic waits at the crossing, so that no vehicle is left standing on its stripes */ const R = S.running; R.done = true; R.c = { ...r.people }; R.pol = r.pollution; applyAir(r.better); freshTown(r.better); S.town.setClock(12, 55); counts.set(R.c, marks(r).people); checks.set({ lamps: r.lamps || 0, pollution: r.pollution }, r); if (!clears) chime();   /* the curtain has just ended with its own chord */
   S.runs = S.runs.filter((q) => q.key !== key); S.runs.push({ key, street, r }); S.phase = 'result'; S.running = null;
   const haveMine = S.runs.some((q) => q.key === 'mine'), haveF = S.runs.some((q) => GOALS.includes(q.key));
   const bChange = btn(W.change, key === 'first' ? 'sun' : '', () => toBuild(key === 'first' ? null : street)), bAsk = btn(haveF ? W.again : W.ask, key === 'mine' && !haveF ? 'sun' : '', toAsk), bKeep = btn(W.keep, 'sun', toKeep);
@@ -194,7 +205,7 @@ function showSnaps() { const q = S.runs[S.runs.length - 1]; $('snaps').innerHTML
 
 // ---- the child builds a street -----------------------------------------------------------------------------------------------------------------
 function toBuild(from) { stopSim(); S.phase = 'build'; S.crossing = false; S.stopX = undefined; S.from = from ? { street: [...from], r: work(from) } : null; S.design = from ? [...from] : [null, null, null, null, null, null]; S.sel = null; S.famG.position.set(CORNER_N[0], 0.25, CORNER_N[1]); pose('wait', -0.6); S.lamps.set(0); S.lampsLit = 0;
-  lay(false); S.slotG.visible = true; look(BOARD, 'board'); airTo(0.55).then(() => { if (S.phase === 'build') freshTown(0.55); }); showSnaps(); ui({ step: W.buildT, say: W.build, tray: [], over: '' }); drawBuild(); beep(300, 0.1); }
+  lay(false); S.slotG.visible = true; look(BOARD, 'board'); const calm = Math.min(0.55, S.better); /* the haze of a polluted street stays until a cleaner street has been tested, so that the curtain has something to clear (CS-1) */ airTo(calm).then(() => { if (S.phase === 'build') freshTown(calm); }); showSnaps(); ui({ step: W.buildT, say: W.build, tray: [], over: '' }); drawBuild(); beep(300, 0.1); }
 const stockNow = () => { const left = { ...STOCK }; for (const k of S.design) if (k) left[k]--; return left; };
 function drawBuild(hint) { const left = stockNow(), full = S.design.every(Boolean), box = document.createElement('div'); box.className = 'strips'; if (S.sel && !left[S.sel]) S.sel = null;
   for (const k of KINDS) { const b = document.createElement('button'); b.className = `tok strip${S.sel === k ? ' on' : ''}${left[k] ? '' : ' used'}`; b.dataset.kind = k; b.innerHTML = `<span class="sw6 k-${k}">${SHORT[k]}</span><span>${NAME[k]}<small>${W.left(left[k])}</small></span>`;
@@ -205,9 +216,9 @@ function drawBuild(hint) { const left = stockNow(), full = S.design.every(Boolea
 // the hint about how strips work together, for the strip that was just laid
 function hintFor(i) { const d = S.design, k = d[i], by = (a, b) => d.some((x, j) => x === a && (d[j - 1] === b || d[j + 1] === b));
   if (k === 'bus' || (k === 'walking' && d.includes('bus'))) return by('bus', 'walking') ? W.hintStop : k === 'bus' ? W.hintNoStop : null; if ((k === 'trees' || k === 'walking') && by('trees', 'walking')) return W.hintShade; if (k === 'parking') return W.hintPark; return null; }
-function placeAt(i, kind) { S.design[i] = kind; S.sel = null; lay(i); drawBuild(hintFor(i)); }
+function placeAt(i, kind) { S.design[i] = kind; S.sel = null; lay(i, true); drawBuild(hintFor(i)); }
 function takeBack(i) { S.design[i] = null; lay(false); drawBuild(); beep(240, 0.08); }
-function moveStrip(from, to) { const a = S.design[from]; S.design[from] = S.design[to]; S.design[to] = a; lay(to); drawBuild(hintFor(to)); }
+function moveStrip(from, to) { const a = S.design[from]; S.design[from] = S.design[to]; S.design[to] = a; lay(to, true); drawBuild(hintFor(to)); }
 // which of the six spaces the mouse is over, or -1
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
 function ground(e) { const r = canvas.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return null; v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); const o = ray.ray.origin, d = ray.ray.direction; if (d.y >= 0) return null; const t = (0.2 - o.y) / d.y; return [o.x + d.x * t, o.z + d.z * t]; }
@@ -216,13 +227,18 @@ claim((x, y) => { if (!S) return false; const e = { clientX: x, clientY: y }; if
 // which of the three places for the shelter the mouse is over, or -1
 function shelterAt(e) { const p = ground(e); return p && Math.abs(p[1] - S.shel3.position.z) < 2 ? SHELTERS.findIndex((x) => Math.abs(p[0] - x) < 3.2) : -1; }
 function spaceAt(e) { const p = ground(e); return p && p[0] > X0 - 4 && p[0] < X1 + 2 && Math.abs(p[1]) < 9 ? Math.floor((p[1] + 9) / 3) : -1; }
-let ghost = null; const showGhost = (kind, e) => { if (!ghost) { ghost = document.createElement('div'); ghost.className = 'ghost'; document.body.append(ghost); } ghost.innerHTML = `<span class="sw6 k-${kind}">${SHORT[kind]}</span>${NAME[kind]}`; ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`; };
+// the label that the child carries has weight (CS-4): it follows a little behind the mouse and leans as it goes. Where the strip lands is decided from the mouse and never from the label
+let ghost = null, carry = null, held = [0, 0]; const spacesNow = () => { const r = canvas.getBoundingClientRect(); return [0, 1, 2, 3, 4, 5].map((i) => { const p = project(X0 + LEN / 2, 0.2, laneZ(i), r); return [p[0] + held[0], p[1] + held[1]]; }); };
+const showGhost = (kind, e) => { if (!ghost) { ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.innerHTML = `<span class="sw6 k-${kind}">${SHORT[kind]}</span>${NAME[kind]}`; ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`; document.body.append(ghost); const b = ghost.getBoundingClientRect(); held = [b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY]; carry = carryDom(ghost, { weight: 'normal', places: spacesNow() }); }
+  carry.to([e.clientX + held[0], e.clientY + held[1]]); };
+// back = true: the strip came from the band and was let go off the street, so its label goes back to where it was picked up
+const dropGhost = (back) => { if (!ghost) return; const g = ghost, c = carry; ghost = null; carry = null; if (back) c.miss().then(() => { c.stop(); g.remove(); }); else { c.stop(); g.remove(); } };
 canvas.addEventListener('pointerdown', (e) => { if (!S) return; if (S.phase === 'shelter') { const i = shelterAt(e); if (i >= 0) chooseShelter(i); return; } if (S.phase === 'crossing') { const p = ground(e); if (p && Math.abs(p[1]) < 9.5) { const i = CROSSINGS.findIndex((x) => Math.abs(p[0] - x) < 3.4); if (i >= 0) chooseCrossing(i); } return; }
   if (S.phase !== 'build') return; const i = spaceAt(e); S.press = i; if (i >= 0 && S.design[i] && !S.sel) S.drag = { kind: S.design[i], from: i, x: e.clientX, y: e.clientY, moved: false }; });
 addEventListener('pointermove', (e) => { if (!S) return; if (S.phase === 'shelter') { view.classList.toggle('can', shelterAt(e) >= 0); return; } if (S.phase === 'crossing') { const p = ground(e); view.classList.toggle('can', !!p && Math.abs(p[1]) < 9.5 && CROSSINGS.some((x) => Math.abs(p[0] - x) < 3.4)); return; }
   if (S.phase !== 'build') return; const d = S.drag; if (d) { if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) { d.moved = true; drawBuild(); } if (d.moved) showGhost(d.kind, e); }
   const i = spaceAt(e); view.classList.toggle('can', i >= 0 && (!!S.sel || !!S.design[i] || !!(d && d.moved))); S.slots.forEach((q, j) => { q.userData.yellow.scale.y = j === i ? 2.2 : 1; }); });
-addEventListener('pointerup', (e) => { if (!S || S.phase !== 'build') return; const d = S.drag, i = spaceAt(e); S.drag = null; if (ghost) { ghost.remove(); ghost = null; }
+addEventListener('pointerup', (e) => { if (!S || S.phase !== 'build') return; const d = S.drag, i = spaceAt(e); S.drag = null; dropGhost(!!d && d.moved && d.from === 'tray' && i < 0);
   if (d && d.moved) { if (d.from === 'tray') { if (i >= 0) placeAt(i, d.kind); else drawBuild(); } else if (i >= 0 && i !== d.from) moveStrip(d.from, i); else if (i < 0) takeBack(d.from); else drawBuild(); return; }
   if (d && d.from === 'tray') { S.sel = S.sel === d.kind ? null : d.kind; beep(520, 0.06); drawBuild();
     if (S.sel) { S.kinds.add(S.sel); if (S.kinds.size > 1 && !S.design.every(Boolean)) found(DISCOVERIES, 'street.strip', { at: document.querySelector(`[data-kind="${S.sel}"]`) }); } return; }
@@ -241,7 +257,7 @@ function toKeep() { stopSim(); S.phase = 'keep'; look(BOARD, 'board'); $('snaps'
   o.innerHTML = list.map((q, n) => { const r = q.r, k = marks(r); return `<div class="card"><h3>${esc(W.title[q.key])}</h3>${mini(q.street)}<div class="res big"><span><b>${r.total}</b> people got through</span>${markHtml(k.people)}</div>`
     + res(dots(r.lamps || 0, ''), r.lamps === null ? 'No pavement.' : r.lamps === 0 ? 'Crossed at once.' : `Waited: ${r.lamps} of the 5 waiting lights.`, k.crossing) + res(meter(r.pollution, ''), `Pollution: ${r.pollution} of 10.`, k.pollution) + res(r.cars ? meter(r.speed, '', 5) : '', speedWords(r), k.speed) + `<p class="gives">${esc(givesUp(r))}</p><button class="btn sun" data-keep="${n}">${W.keepThis}</button></div>`; }).join('');
   o.onclick = (e) => { const b = e.target.closest('[data-keep]'); if (b) kept(list[+b.dataset.keep]); }; ui({ step: W.keepT, say: W.keepSay, tray: [], over: null }); own([]); acts(); o.querySelectorAll('.card').forEach((c) => speakable(c)); }
-function kept(q) { S.kept = q; S.design = [...q.street]; S.more = { crossing: 0, shelter: null, colour: ROOFS.indexOf(S.colour) }; save(q.street); $('over').className = 'over'; $('over').innerHTML = ''; S.phase = q.r.busStop ? 'shelter' : 'crossing'; S.crossing = false; S.stopX = q.r.busStop ? NOSHELTER : undefined; lay(false); airTo(q.r.better).then(() => freshTown(q.r.better)); chime(); if (q.r.busStop) shelterStep(); else crossingStep(); }
+function kept(q) { S.kept = q; S.design = [...q.street]; S.more = { crossing: 0, shelter: null, colour: ROOFS.indexOf(S.colour) }; save(q.street); music({ mood: 'full' }); $('over').className = 'over'; $('over').innerHTML = ''; S.phase = q.r.busStop ? 'shelter' : 'crossing'; S.crossing = false; S.stopX = q.r.busStop ? NOSHELTER : undefined; lay(false); airTo(q.r.better).then(() => freshTown(q.r.better)); chime(); if (q.r.busStop) shelterStep(); else crossingStep(); }
 // a street with a bus stop: the child first puts the shelter at one of three places on the pavement beside the bus lane (PART-2-PLAN.md, 5.2)
 function shelterStep() { const r = S.kept.r, z = laneZ(r.bus) + (S.design[r.bus - 1] === 'walking' ? -1 : 1) * 3; S.shel3.position.z = z; S.shel3.visible = true; S.shelPlates.forEach((p) => { p.pos.set(p.pos.x, 1.2, z); p.hide = false; }); ui({ step: W.crossT, say: W.shelterSay, tray: [], over: null }); own([]); }
 function chooseShelter(i) { S.stopX = SHELTERS[i]; S.more.shelter = i; save(S.kept.street); S.shel3.visible = false; S.shelPlates.forEach((p) => { p.hide = true; }); view.classList.remove('can'); lay(false); beep(300, 0.12); S.phase = 'crossing'; crossingStep(); }
@@ -271,7 +287,7 @@ async function finale() { const me = run, r = S.kept.r, xc = S.xc, d = S.design;
   const how = off ? near(xc) : r.friend === 'no stop' ? 'The number 7 had no stop on this street, so your friend walked from the clock tower.' : r.friend === 'stuck' ? 'The number 7 was stuck among the cars, so your friend got off early and walked.' : 'No bus can use this street, so your friend walked from the clock tower.';
   ui({ step: W.crossT, say: [how, 'The traffic stops at your crossing, and your family crosses.'], tray: [], over: null }); own([]); await look(sd > 0 ? LOW : { eye: LOW.eye, at: [xc + 0.5, 2, 6.2], fov: 46 }, 'end', 1.8); if (me !== run) return; await wait(1.4); if (me !== run) return; chime();
   await walk([xc - 0.4, sd > 0 ? -2 : zc + 3.6], sd > 0 ? 2.6 : 1.8); if (me !== run) return; while (S.hold) { await wait(0.2); if (me !== run) return; }   // the script that plays the part may hold the family here for its picture
-  const end = sd > 0 ? endZ : zc - 6; look(sd > 0 ? { eye: LOW.eye, at: [xc + 0.5, 2, 6.2], fov: 46 } : { eye: LOW.eye, at: [xc + 0.6, 1.9, -7], fov: 42 }, 'end', 2.6); await walk([xc - 0.5, end], sd > 0 ? 2.6 : 3.4); if (me !== run) return; pose('cheer', Math.atan2(-5, zc - end)); jingle(); await wait(1.4); if (me !== run) return;   // the traffic goes on waiting, because the family and the friend are still at the crossing
+  const end = sd > 0 ? endZ : zc - 6; look(sd > 0 ? { eye: LOW.eye, at: [xc + 0.5, 2, 6.2], fov: 46 } : { eye: LOW.eye, at: [xc + 0.6, 1.9, -7], fov: 42 }, 'end', 2.6); await walk([xc - 0.5, end], sd > 0 ? 2.6 : 3.4); if (me !== run) return; pose('cheer', Math.atan2(-5, zc - end)); jingle(); bright(); await wait(1.4); if (me !== run) return;   // the traffic goes on waiting, because the family and the friend are still at the crossing
   S.phase = 'end'; const framed = window.parent !== window && QS.get('next'), tell2 = (what) => { try { window.parent.postMessage({ cityStreetsPart: what, part: 'redesign-the-street', street: S.kept.street }, '*'); } catch (e) { /* alone */ } }; if (window.parent !== window) tell2('end');
   ui({ step: W.endT, say: ['Your family crossed the street and met the friend.', `You kept ${W.kept[S.kept.key]}. It is saved for the rest of City Streets.`], tray: [], over: null });
   own([]); acts(...(framed ? [btn(QS.get('next'), 'sun', () => tell2('next'))] : []), btn(W.replay, framed ? '' : 'sun', boot)); }

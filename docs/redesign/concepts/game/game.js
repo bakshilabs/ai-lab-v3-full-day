@@ -8,7 +8,7 @@
 import { $, btn, ui, esc, setPlace, says, setTray } from '../level-kit/shell.js';
 import { setScene, start, plate, wait, QS, project } from '../level-kit/stage.js';
 import { beep, chime, jingle } from '../level-kit/sound.js';
-import { playFor, stop as stopMusic, isOn as musicOn, setOn as setMusic } from './music.js';
+import { playFor, stop as stopMusic, isOn as musicOn, setOn as setMusic, stage as musicStage, dip, rise } from './music.js';
 import { makeTown } from './town.js';
 import { use as useDebrief, board, question } from '../debrief/debrief.js';
 import { SAMPLE, POOR } from './records.js';
@@ -82,6 +82,8 @@ const QUIZ_KEY = 'eco-town-quiz-1', saveQuiz = () => { if (REC_Q) return; try { 
 const shown = new Set(done);                                    // the places that the town already shows as built
 const nextOf = () => LEVELS.findIndex((_, i) => !done.has(i));   // the first level that is not done, or -1 when all six are done
 let town = null, playing = -1, frame = null;
+// the music opens out through the hour (the engagement round, 31 Dec 2026; docs/redesign/engagement/BUILD-PLAN.md, section 2.19): far away until the child begins, then stage 1, stage 2 from two finished levels on, and stage 3 from four on and in the closing
+const hourStage = () => musicStage(done.size > 3 ? 3 : done.size > 1 ? 2 : 1);
 // Part 2: the mission's record, the names of the places, whether the town at dusk is on the stage, whether a briefing card is open, whether the three questions were answered, and whether a
 // place that already stands has to be built again because its level was played again
 const m = mission('eco'), names = LEVELS.map((l) => l.name), disc = discoveries(D, { names, finished: () => done.size === 6 }), CARD_KEY = 'ecogame.postcard.v1', LOOK_Q = LOOKS[QS.get('looks')] || null;
@@ -134,7 +136,7 @@ function home() { duskOn = false; closeBoard(); town = setScene(lookedTown({ bui
 async function open(i) { if (playing >= 0 || briefed || !town || !town.open) return; if (!m.briefed()) { const s = town; briefed = true; s.open = false; await briefing({ id: 'eco', text: REWARDS.briefing }); briefed = false; if (town !== s) return; s.open = true; } playing = i; beep(660, 0.08);
   const q = new URLSearchParams({ next: W.goOn }); for (const k of ['speed', 'fx', 'plain', 'fps', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
   frame = document.createElement('iframe'); frame.title = `${W.levelOf(i + 1)}: ${LEVELS[i].name}`; frame.style.cssText = 'flex:1;border:0;width:100%'; frame.src = `${LEVELS[i].page}?${q}`; frame.addEventListener('load', () => addExtras(i));
-  $('hold').replaceChildren(frame); playCorner(i); $('play').hidden = false; app.classList.add('asleep'); playFor(i); }
+  $('hold').replaceChildren(frame); playCorner(i); $('play').hidden = false; app.classList.add('asleep'); playFor(i); hourStage(); }
 // The glass, the discoveries, the child's colours and the speaker buttons are put into the level's page from here (level-extras.js), so that the levels' own files stay as they are
 function addExtras(i) { try { const d = frame.contentDocument, e = d.createElement('script'); e.type = 'module'; e.src = new URL(`./level-extras.js?level=${i}`, import.meta.url).href; d.head.append(e); } catch (e) { /* a page that may not reach into its frame plays the level without them */ } }
 // While a level is played there is no bar over it (owner, 7 Dec 2026: the top bar does not always show). Owner, 8 Dec 2026: no drop-down list either.
@@ -147,7 +149,7 @@ function ended() { if (playing < 0) return; if (!done.has(playing)) jingle(); do
 // all six levels are done: the mission is complete, once in each attempt, and the postcard keeps the town as it stands now (sections 3.2 and 3.3)
 function complete() { if (REC_Q || LOOK_Q || m.isComplete()) return; m.complete(D); put(CARD_KEY, { look: looksNow() }); }
 // back to the town: the frame is taken away, and if the level was done for the first time its place is built in front of the child
-function leave() { if (playing < 0) return; const i = playing; playing = -1; stopMusic(); frame = null; $('hold').replaceChildren(); if (corner) corner.el.remove(); corner = null; $('play').hidden = true; app.classList.remove('asleep'); arrive(i); }
+function leave() { if (playing < 0) return; const i = playing; playing = -1; stopMusic(); frame = null; $('hold').replaceChildren(); if (corner) corner.el.remove(); corner = null; $('play').hidden = true; app.classList.remove('asleep'); hourStage(); arrive(i); }
 async function arrive(i) { const s = town, fresh = done.has(i) && !shown.has(i); if (stale) { stale = false; s.relook(i); } s.open = false; signs(); band(i, true); disc.refresh();
   if (fresh) { await wait(0.7); if (town !== s) return; if (!await s.build(i)) return; chime(); shown.add(i); signs(); if (nextOf() < 0) { await wait(1.4); if (town === s) ending(); return; } }
   if (!await s.walkTo(nextOf())) return; s.open = true; signs(); band(i); }
@@ -157,7 +159,8 @@ addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWin
 // ---- the ending of the hour ------------------------------------------------------------------------------------------------------------------------
 // One closing picture: the finished town at dusk with every window lit, and the family in the middle of it. Then the ending of Part 2, whose order the shared closing() keeps (section 6)
 function dusk() { document.body.classList.remove('home'); homeTools.hidden = true; duskOn = true; town = setScene(lookedTown({ built: new Set(LEVELS.keys()), next: -1, dusk: true })); town.open = false; town.toys = true; town.onPoke = () => beep(560, 0.09); return town; }
-function ending() { dusk(); chime(); town.closer(); showTitle($('view'), W.title, W.endT, 3000);   // the step's title shows as the fading opening title, because the top row is not shown
+// The child lights the town first: every window is dark, and each place lights as the pointer passes over it (ET-10, town.js). A child who does nothing sees it light by itself
+async function ending() { const s = dusk(); musicStage(3); s.toys = false; ui({ stepHtml: '', say: [], tray: [], over: '' }); if (!await s.lightUp() || town !== s) return; s.toys = true; town.closer(); showTitle($('view'), W.title, W.endT, 3000);   // the step's title shows as the fading opening title, because the top row is not shown
   ui({ step: W.endT, say: W.endSay, tray: [btn(W.next, 'sun', theEnd)], over: '' }); }
 
 // ---- the Mission Debrief and Florence's three questions (docs/redesign/DEBRIEF-AND-QUIZ.md, game 1) ----------------------------------------------------------
@@ -182,11 +185,11 @@ function finishedTown() { dusk(); town.closer(); ui({ step: '', say: W.endSay, t
 // the creative play (creative/create.js) with the town as the postcard keeps it. It brings its own scene, so the page puts its own scene on the stage again afterwards
 const create = (o = {}) => new Promise((onLeave) => { document.body.classList.remove('home'); homeTools.hidden = true; openCreative({ look: cardLooks(), picture: REWARDS.creative.invite, onLeave, ...o }); }).then(() => { duskOn = false; });
 // "Next" in the closing picture. closing() keeps how far the child has come; coming back later goes on from there. Without a complete mission (only when a check uses ?record=) the debrief follows at once
-async function theEnd() { if (!m.isComplete()) return debrief();
+async function theEnd() { musicStage(3); if (!m.isComplete()) return debrief();
   await closing({ id: 'eco', D, steps: {
     creative: async () => { if (!duskOn) dusk(); const again = m.attempt() > 1 && hasWorld(CREATIVE_KEY); return create({ fresh: again ? await askReplaceWorld(worlds({ look: cardLooks() })) : false }); },
     debrief: () => new Promise((ok) => { duskClose(); debrief(ok); }), questions: () => new Promise((ok) => { duskClose(); ask(0, ok); }),
-    reveal: () => { const R = nowRewards(); duskClose(); ui({ stepHtml: '', say: [], tray: [], over: '' }); return reveal({ ...R, stamped: m.stamped(), names }); },
+    reveal: () => { const R = nowRewards(); dip(0.35, 0.3); wait(0.5).then(() => rise()); duskClose(); ui({ stepHtml: '', say: [], tray: [], over: '' }); return reveal({ ...R, stamped: m.stamped(), names }); },
     farewell: () => new Promise((ok) => farewell(ok)) } }); home(); }
 // a finished Eco Town, opened again: the town by day with nothing in it to press, and the three choices (section 3.4)
 function quietTown() { document.body.classList.remove('home'); homeTools.hidden = true; duskOn = false; town = setScene(lookedTown({ built: shown, next: -1 })); town.open = false; ui({ stepHtml: '', say: nextOf() < 0 ? [W.all] : [], tray: [], over: '' }); }
@@ -197,7 +200,7 @@ function emptied() { done.clear(); shown.clear(); records = Array(6).fill(null);
 // ---- what the page does when it opens (section 3.4), after it is known which child is playing in this browser ----
 // ?at=debrief, q1, q2 or q3 opens those screens straight away, for checking (the debrief plan's section 3); ?at=brief, invite, create, reveal, reveal-stamp, farewell and choices do the same
 // for the screens of Part 2, with the looks of ?looks=a, b or c, and write nothing to the device until something in them is pressed
-async function boot() { if (!REC_Q && !LOOK_Q && nextOf() < 0) complete();                   // a town that was finished before there were rewards is completed now
+async function boot() { if (done.size) hourStage(); else musicStage(0); if (!REC_Q && !LOOK_Q && nextOf() < 0) complete();                   // a town that was finished before there were rewards is completed now
   const at = QS.get('at'), q = { q1: 0, q2: 1, q3: 2 }[at], how = QS.get('open'), test = 'ecogame.creative.test', ready = () => { window.game = api; };
   if (at === 'debrief' || q !== undefined) { ready(); dusk(); town.closer(); if (q === undefined) debrief(); else ask(q); }
   else if (at === 'brief') { home(); town.open = false; ready(); await briefing({ id: 'eco', text: REWARDS.briefing }); town.open = true; }

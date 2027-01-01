@@ -114,3 +114,7 @@
 
 /* 28 Dec 2026 (Part 2): Florence sometimes says five lines here, and the handle of the discovery glass touched the first word of the last one; the glass stands 8 pixels further to the left */
 .band .disc-glass { left: 86px; }
+
+/* ---- the engagement round (31 Dec 2026): for three seconds after a wave or a large burst the turning outline is not drawn (engage-round.js, restRings) ---- */
+.cs-rest [data-press="next"]::before { visibility: hidden; }
+.cs-rest [data-press="next"][data-press-ring="no"] { animation: none; }

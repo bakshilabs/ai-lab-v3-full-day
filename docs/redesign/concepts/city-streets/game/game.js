@@ -13,7 +13,8 @@ import { B, group, fig, FAMILY } from '../../level-kit/blocks.js';
 import { beep, jingle } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook } from '../district/district.js';
 import { tag } from '../alive/alive.js'; import { aliveDistrict } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
-import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow, stage as musicStage, mood as musicMood, state as musicState, loudness } from '../../game/music.js';
+import { breath } from '../../engage/breath.js'; import { setSpeed } from '../../engage/base.js';   // the music that listens (ENGAGE-NOTES.md)
 import { mission } from '../../explorer/record.js'; import { closing, endingWaits } from '../../explorer/closing.js'; import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
 import { finishedChoices, askReplay } from '../../explorer/finished.js'; import { hasWorld, askReplaceWorld } from '../../explorer/creative.js'; import { briefing } from '../../explorer/briefing.js'; import { offerStartHere } from '../../explorer/start-here.js';
 import { DISCOVERIES, REWARDS, KEYS, NAMES } from './rewards-data.js'; import { worldPicture } from '../street-studio/picture.js'; import { bus, somebody } from '../redesign-the-street/street.js';
@@ -222,7 +223,7 @@ async function runEnding() { if (ending) return; ending = true; const me = ++end
       const p = until('left'); openStudio(fresh); return p; },
     debrief: () => { const p = until('debriefed'); closingAt('seg=debrief'); return p; },
     questions: () => { const p = until('asked'); if (playing !== N - 1) closingAt('seg=debrief&at=q1'); return p; },
-    reveal: () => new Promise((onDone) => { bare('green'); music(); reveal({ ...REWARDS, stamped: m.stamped(), onDone }); }),
+    reveal: () => new Promise(async (onDone) => { bare('green'); music(); await breath({ sec: 0.5 }); reveal({ ...REWARDS, stamped: m.stamped(), onDone }); }),
     farewell: () => { const p = until('next'); closingAt('seg=farewell'); return p; } } });
   if (me !== endingRun) return; ending = false; showChoices(); }
 
@@ -238,7 +239,13 @@ addEventListener('message', (e) => { if (pre && e.data && typeof e.data === 'obj
 // A browser allows no sound before a press. The press may be on this page ("Start", "Carry on") or inside a part's frame (when a step is opened directly),
 // so the game listens in both. On the start screen nothing plays
 let heard = false;
-function music() { if (!heard) return; const t = pre ? MUSIC.journey : studio ? MUSIC['street-studio'] : playing >= 0 ? MUSIC[STEPS[playing].id] : ending ? MUSIC.closing : null; if (t) playPiece(t.piece, t.vol); else stopMusic(); }
+function music() { if (!heard) return; const t = pre ? MUSIC.journey : studio ? MUSIC['street-studio'] : playing >= 0 ? MUSIC[STEPS[playing].id] : ending ? MUSIC.closing : null; if (t) { setTheScene(); playPiece(t.piece, t.vol); } else stopMusic(); }
+// The music tells how far the town is (engagement round, 31 Dec 2026). How full it is comes from the parts that have been finished: stage 0 on the map before the child sets off, 1 for the first two
+// parts, 2 for the next two, and 3 from the fifth on and through the ending. How clear it is comes from the child's own work: far away while the street is full of cars, low after the first change
+// the child keeps (the bus route), full after the child's street is tested and kept, and bright once the town is open. A part may ask for another mood for a moment; { mood: null } gives this one back
+const moodOfTown = () => { const r = readRecord(); if (ending || 'districtGoals' in r) return 'bright'; if (Array.isArray(r.street)) return 'full'; return r.route ? 'low' : 'far'; };
+function setTheScene() { musicStage(pre ? 0 : ending || studio ? 3 : at <= 1 ? 1 : at <= 3 ? 2 : 3); musicMood(moodOfTown()); }
+addEventListener('engage:music', (e) => { if (heard && e.detail && e.detail.mood === null) musicMood(moodOfTown()); });
 const first = () => { if (heard) return; heard = true; music(); };
 addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
 // a press inside a frame that has not finished loading is not heard there, but it takes the focus away from this page, which this page does hear
@@ -250,7 +257,7 @@ document.addEventListener('visibilitychange', () => hush(document.hidden));
 // "?step=4" opens step 4 directly with the ready-made record of steps 1 to 3, for checking only. "&part=" adds a piece of the part's own address,
 // for example "?step=5&part=at%3Dplate" opens the Shuttle Test at its plate
 // ?step= starts from a known state: the attempt and the ledger are cleared too, and what the child keeps (the rewards) is never touched
-await playerReady; readAt();
+setSpeed(QS.get('speed')); await playerReady; readAt();
 const fromNothing = () => { try { localStorage.removeItem('citystreets.attempt.v1'); localStorage.removeItem(DISCOVERIES.key); } catch (e) { /* no memory */ } };
 const jump = Math.floor(+QS.get('step') || 0);
 if (jump >= 1 && jump <= N) { fromNothing(); at = jump - 1; save(); writeRecord(readyBefore(jump - 1)); open(jump - 1, QS.get('part') || ''); } else begin();
@@ -267,4 +274,4 @@ async function begin() { const want = QS.get('open');
 oneNext();   // one turning outline on the start screen too (8 Dec 2026)
 start();
 // for the script that plays the game through and takes its pictures
-window.game = { STEPS, W, READY, open, leave, record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } }, get at() { return at; }, get step() { return playing; }, get ended() { return ended; }, get frame() { return frame; }, music: () => ({ heard, on: musicOn(), now: musicNow() }), get home() { return scenes.car || scenes.green || null; }, get journey() { return pre; }, get studio() { return studio; }, get ending() { return ending; }, get choices() { return choices; }, get alone() { return alone; }, mission: m, bare, showChoices };
+window.game = { STEPS, W, READY, open, leave, record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } }, get at() { return at; }, get step() { return playing; }, get ended() { return ended; }, get frame() { return frame; }, music: () => ({ heard, on: musicOn(), now: musicNow(), state: musicState(), loudness: loudness() }), get home() { return scenes.car || scenes.green || null; }, get journey() { return pre; }, get studio() { return studio; }, get ending() { return ending; }, get choices() { return choices; }, get alone() { return alone; }, mission: m, bare, showChoices };

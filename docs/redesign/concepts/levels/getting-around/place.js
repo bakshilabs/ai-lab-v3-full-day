@@ -3,9 +3,12 @@
 // Everything here belongs to this level. The page, Florence's band, the order of the steps and the block style come from ../../level-kit/.
 // The left of the picture is +x and the camera looks along +z, away from the shops' forecourt and towards the homes.
 import { THREE, blk, group, hash, fig, tone, M, B, texBox, tileMat, patTex, FAMILY, familyGroup, SHIRTS, SKIN, HAIR } from '../../level-kit/blocks.js';
-import { run, cur, cam, glide, tw, wait, ease, back, plate, hitBox, hot, glowMarks, newScene, canvas, view } from '../../level-kit/stage.js';
+import { run, cur, cam, glide, tw, wait, ease, back, plate, hitBox, hot, glowMarks, newScene, canvas, view, SPEED } from '../../level-kit/stage.js';
 import { beep, chime } from '../../level-kit/sound.js';
 import * as BD from './board.js';
+import { bursts, unit, scenery, reduced } from '../land/beats.js';   // the engagement round, 31 Dec 2026 (docs/redesign/engagement/BUILD-PLAN.md, section 2.1)
+import { sfx, scale, chord } from '../../engage/sound.js';
+import { pulse } from '../../engage/wave.js';
 
 const { N, key, cOf, rOf, cx: X, cz: Z, GATES, SHOP } = BD;
 // the four sides of a square as steps in the world: away from the shops, right, towards the shops, left
@@ -40,9 +43,9 @@ function blossomTree(g, x, z, k = 1, seed = 0) {
   B(t, -lean, lean * 0.6, 2 * k, 2 * k, 4.8 * k, 0.9 * k, c(3), { tex: 'leaf' }); B(t, 1.5 * k, 0.4 * k, 1.7 * k, 1.7 * k, 1.9 * k, 1 * k, c(4), { tex: 'leaf' });
   // fallen petals on the grass under the tree
   for (let i = 0; i < 7; i++) { const a = hash(seed + i, 9) * 6.3, r = (0.8 + hash(seed + i, 11) * 1.6) * k; B(t, Math.cos(a) * r, Math.sin(a) * r, 0.22, 0.22, 0.01, 0.04, '#ffd3e4', { ...NS, unlit: true }); }
-  return t;
+  return scenery(t, 'plant');
 }
-function youngTree(g, x, z, seed = 0) { const t = group(g, x, 0, z); B(t, 0, 0, 0.16, 0.16, 0, 1.1, BARK); B(t, 0.2, 0, 0.08, 0.08, 0, 1.3, '#c9a36a'); B(t, 0, 0, 0.9, 0.9, 1, 0.7, BLOSSOM[seed % 4], { tex: 'leaf' }); return t; }
+function youngTree(g, x, z, seed = 0) { const t = group(g, x, 0, z); B(t, 0, 0, 0.16, 0.16, 0, 1.1, BARK); B(t, 0.2, 0, 0.08, 0.08, 0, 1.3, '#c9a36a'); B(t, 0, 0, 0.9, 0.9, 1, 0.7, BLOSSOM[seed % 4], { tex: 'leaf' }); return scenery(t, 'plant'); }
 function stump(g, x, z, k = 1) { const t = group(g, x, 0, z); T(t, 0, 0, 0.9 * k, 0.9 * k, 0, 0.45, 'bark', BARK, 0.7, 0.7); B(t, 0, 0, 0.7 * k, 0.7 * k, 0.45, 0.04, '#e8c99a', NS); B(t, 0, 0, 0.3 * k, 0.3 * k, 0.49, 0.02, '#c9a36a', NS);
   for (let i = 0; i < 4; i++) B(t, (hash(x + i, z) - 0.5) * 2.2, (hash(z + i, x) - 0.5) * 2.2, 0.5, 0.18, 0.01, 0.12, '#a8794e'); return t; }
 // A home with two floors, a tiled roof that steps up, a coloured door and a small front garden with a gate. Its front looks towards +z before it is turned
@@ -56,7 +59,7 @@ function cottage(g, x, z, face, i) {
   win(-1.9, 1.1); win(1.9, 1.1); win(-1.6, 3.2); win(1.6, 3.2);
   for (const sx of [-1, 1]) for (const wy of [1.1, 3.2]) { B(h, sx * 3.03, 0, 0.06, 1.3, wy, 1.3, '#bfe3f5', G); }
   // the front garden: a hedge with a gate in the middle, and a path of stones to the door
-  for (const sx of [-1, 1]) { B(h, sx * 2.05, 4.3, 2.2, 0.5, 0, 0.8, '#5aa84a', { tex: 'leaf' }); B(h, sx * 3.05, 3.6, 0.5, 1.9, 0, 0.8, '#5aa84a', { tex: 'leaf' }); }
+  for (const sx of [-1, 1]) { scenery(B(h, sx * 2.05, 4.3, 2.2, 0.5, 0, 0.8, '#5aa84a', { tex: 'leaf' }), 'plant'); scenery(B(h, sx * 3.05, 3.6, 0.5, 1.9, 0, 0.8, '#5aa84a', { tex: 'leaf' }), 'plant'); }
   T(h, 0, 3.9, 1.3, 1.3, 0, 0.07, 'pave', PAVE, 1.3, 1.3);
   const gate = group(h, -0.65, 0, 4.3); B(gate, 0.65, 0, 1.3, 0.12, 0.15, 0.75, door); B(gate, 0.65, 0, 1.4, 0.16, 0.9, 0.1, '#fffaf0', NS); h.userData.gate = gate;
   return h;
@@ -112,9 +115,9 @@ export function makePlace(W, hooks) {
   T(g, 0, 40, 260, 260, -1, 1, 'grass', GRASS, 5, 5);
   for (let i = 0; i < 26; i++) B(g, (hash(i, 1) - 0.5) * 110, 10 + hash(i, 2) * 75, 5 + hash(i, 3) * 8, 4 + hash(i, 4) * 7, 0, 0.02, i % 2 ? GRASS2 : '#9bdc72', NS);
   T(g, -1.5, -4, 23, 30, 0, 0.1, 'pave', '#f1e4c8', 2.2, 2.2); T(g, 0, 10.6, 5, 1.2, 0, 0.1, 'pave', '#f1e4c8', 2.2, 2.2);
-  B(g, -34.5, 30, 5, 180, 0, 0.05, '#63bdea', { ...NS, unlit: true }); for (let i = 0; i < 22; i++) B(g, -34.5 + (hash(i, 6) - 0.5) * 3.6, -40 + i * 7.3, 0.9, 2.2, 0.05, 0.02, '#a8e0fa', { ...NS, unlit: true });
+  scenery(B(g, -34.5, 30, 5, 180, 0, 0.05, '#63bdea', { ...NS, unlit: true }), 'water'); for (let i = 0; i < 22; i++) B(g, -34.5 + (hash(i, 6) - 0.5) * 3.6, -40 + i * 7.3, 0.9, 2.2, 0.05, 0.02, '#a8e0fa', { ...NS, unlit: true });
   for (const sx of [-31.6, -37.4]) B(g, sx, 30, 0.9, 180, 0, 0.14, '#6fb24f');
-  B(g, -1, 28.5, 62, 2.2, 0, 0.06, '#63bdea', { ...NS, unlit: true }); for (let i = 0; i < 16; i++) B(g, -30 + i * 3.9 + hash(i, 8), 28.5 + (hash(i, 9) - 0.5) * 1.3, 1.5, 0.3, 0.06, 0.02, '#a8e0fa', { ...NS, unlit: true });
+  scenery(B(g, -1, 28.5, 62, 2.2, 0, 0.06, '#63bdea', { ...NS, unlit: true }), 'water'); for (let i = 0; i < 16; i++) B(g, -30 + i * 3.9 + hash(i, 8), 28.5 + (hash(i, 9) - 0.5) * 1.3, 1.5, 0.3, 0.06, 0.02, '#a8e0fa', { ...NS, unlit: true });
   for (const sz of [27.2, 29.8]) B(g, -1, sz, 62, 0.5, 0, 0.12, '#6fb24f'); B(g, 0, 28.5, 3.6, 3.6, 0, 0.07, '#63bdea', { ...NS, unlit: true });
   for (let i = 0; i < 9; i++) { const x = -27 + i * 6.3 + hash(i, 4) * 2; B(g, x, 27.2, 0.14, 0.14, 0, 0.9 + hash(i, 2) * 0.5, '#4f9a3f'); B(g, x + 0.3, 29.9, 0.14, 0.14, 0, 0.8, '#4f9a3f'); B(g, x, 27.2, 0.2, 0.2, 0.9 + hash(i, 2) * 0.5, 0.3, '#8a5a3c'); }
   // the road for cars, which goes around the outside of the neighbourhood and comes to the forecourt from the right
@@ -177,12 +180,17 @@ export function makePlace(W, hooks) {
     return p;
   }
   const layer = group(g); let lorries = [];
+  // a new stone drops 0.3 units onto its square, is squashed to 90 per cent of its height and lies flat after 0.12 seconds. The board is drawn again for every stone, so the time of each drop is kept by its square
+  const drops = new Map(), pieceOf = (k) => layer.children.find((p) => p.position.x === X(cOf(k)) && p.position.z === Z(rOf(k)));
+  const dropNow = (k) => { const p = pieceOf(k), t = Math.min(1, (performance.now() - drops.get(k)) * SPEED / 120); if (t >= 1) drops.delete(k); if (!p) return; p.position.y = t < 0.5 ? 0.3 * (1 - 4 * t * t) : 0; p.scale.y = t < 0.5 ? 1 : 1 - 0.1 * Math.sin((t - 0.5) * 2 * Math.PI); };
+  const dropStone = (k) => { if (!reduced()) { drops.set(k, performance.now()); dropNow(k); } sfx('clack'); };
   // draws a whole board of pieces. plan decides whether the pieces are streets or footpaths; the child's words decide whether they wind and whether the road is busy
   function drawBoard(b, own = false) { layer.clear(); lorries = []; const road = b.plan === 2 ? 0 : s.style === 2 ? 2 : 1, wig = s.style === 0;
     b.cells.forEach((p, k) => { if (p) drawPiece(layer, k, p, { road, wig, mat: own ? mine : stone, bridgeLike: p.kind === 'bridge' || b.ground[k] === 'road-bridge' }); });
     // the last stretch from the first square to the forecourt
     if (b.cells[key(SHOP.c, SHOP.r)]) texBox(layer, 0, 10.6, road ? 5.2 : 2, 1.2, 0.02, 0.16, own ? mine : stone, 1.5, 1.5);
     for (const k of b.young || []) youngTree(layer, X(cOf(k)), Z(rOf(k)), k).scale.setScalar(2.1);
+    for (const k of drops.keys()) dropNow(k);
     if (s.style === 2) for (let i = 0; i < 3; i++) { const l = lorry(layer); l.visible = false; lorries.push({ l, i }); } }
   // the middle of a square, as a point on the ground
   const mid = (k) => [X(cOf(k)), Z(rOf(k))];
@@ -259,7 +267,8 @@ export function makePlace(W, hooks) {
   shops.forEach((sh, i) => hitBox(s, g, 9.2, 0, sh.zc, 1.6, 4, 6.6, () => !lines.visible, () => { sh.ring = 1; beep(1320, 0.2, 'sine', 0.07); setTimeout(() => beep(1760, 0.25, 'sine', 0.05), 120); if (sh.keeper.visible) hop(sh.keeper, 0.4); }, { toy: true }));
   people.forEach((p, i) => hitBox(s, p, 0, 0, 0, 1.5, 2.4, 1.5, () => p.visible && !lines.visible, () => { hop(p); beep(520 + i * 45, 0.1); }, { toy: true }));
   hitBox(s, family, 0, 0, -0.5, 3.6, 2.6, 2.4, () => family.visible, () => { hop(family, 0.4); beep(700, 0.1); setTimeout(() => beep(930, 0.12), 100); }, { toy: true });
-  s.tick = (t, dt) => { if (snapWant) { const r = snapWant; snapWant = null; takeNow(r); } petal.forEach((p, i) => { p.y -= p.v * dt; if (p.y < 0.05) p.y = 9 + hash(i, t) * 4; dummy.position.set(p.x + Math.sin(t * 0.7 + p.ph) * 0.9, p.y, p.z + Math.cos(t * 0.5 + p.ph) * 0.6); dummy.rotation.set(t * p.v + p.ph, p.ph, t * 0.8 + p.ph); dummy.updateMatrix(); petalM.setMatrixAt(i, dummy.matrix); }); petalM.instanceMatrix.needsUpdate = true;
+  s.noScenery = () => lines.visible;   // on the board every square can be pressed
+  s.tick = (t, dt) => { for (const k of drops.keys()) dropNow(k); if (snapWant) { const r = snapWant; snapWant = null; takeNow(r); } petal.forEach((p, i) => { p.y -= p.v * dt; if (p.y < 0.05) p.y = 9 + hash(i, t) * 4; dummy.position.set(p.x + Math.sin(t * 0.7 + p.ph) * 0.9, p.y, p.z + Math.cos(t * 0.5 + p.ph) * 0.6); dummy.rotation.set(t * p.v + p.ph, p.ph, t * 0.8 + p.ph); dummy.updateMatrix(); petalM.setMatrixAt(i, dummy.matrix); }); petalM.instanceMatrix.needsUpdate = true;
     for (const sh of shops) { sh.bell.rotation.x = Math.sin(t * 9) * 0.5 * (sh.ring || 0); sh.ring = Math.max(0, (sh.ring || 0) - dt * 0.7); }
     for (const q of strollers) { const k = (t * q.v + q.ph) % 2, u = k < 1 ? k : 2 - k; along(q.o, k < 1 ? q.pts : q.back, k < 1 ? u : 1 - u, 0.12); }
     for (const q of lorries) if (q.pts) { q.l.visible = true; const k = (t * 0.05 + q.i * 0.37) % 1; along(q.l, q.pts, k); } };
@@ -296,7 +305,7 @@ export function makePlace(W, hooks) {
   canvas.addEventListener('pointerdown', (e) => { if (cur !== s || !s.pen || e.button) return; const k = cellAt(e); if (k < 0) return; try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* the press still works */ } s.pen.down(k); });
   canvas.addEventListener('pointermove', (e) => { if (cur !== s || !s.pen) return; const k = cellAt(e); view.classList.toggle('can', k >= 0 && s.pen.can(k)); if (e.buttons & 1) s.pen.move(k); });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { if (cur === s && s.pen) s.pen.up(); });
-  s.playBreak = async (pick, api) => { const me = run, b = BD.newBoard(pick, s.park === 2), left = BD.stock(pick), state = GATES.map(() => 'home'), toks = {}, best = BD.bestSteps(pick, s.park === 2); let sel = 'pave', told = '', finished = false, slotN = 0, nextBtn = null, last = -1, down = false, stuck = -1;
+  s.playBreak = async (pick, api) => { const me = run, b = BD.newBoard(pick, s.park === 2), left = BD.stock(pick), state = GATES.map(() => 'home'), toks = {}, best = BD.bestSteps(pick, s.park === 2); let climb = null, sel = 'pave', told = '', finished = false, slotN = 0, nextBtn = null, last = -1, down = false, stuck = -1;
     s.child = { plan: pick, board: b }; s.pen = null; granHome.el.textContent = W.granHome; granHome.el.classList.add('on'); granHome.pos.set(homeAt[granI][0], 4.2, 47.6); quiet(); showPlan(pick); atHome(); lines.visible = true; granHome.hide = false; zonePlate.hide = true; glide(VIEW.play, 1.8);
     GATES.forEach((q, i) => { people[i].position.set(gatePt[i][0] + DX[q.side] * 0.9, 0, gatePt[i][1] + DZ[q.side] * 0.9); people[i].rotation.y = Math.atan2(-DX[q.side], -DZ[q.side]); });
     const kinds = ['pave', ...(left.bridge ? ['bridge'] : []), ...(left.young ? ['young'] : []), 'lift'];
@@ -309,7 +318,10 @@ export function makePlace(W, hooks) {
       api.say(finished ? doneSay(hs) : [told || W.joined(joined), how]); };
     // what happens at each home when the paths change: a family whose walk is short enough sets off for the shops; if the way is too long, the car comes out
     const react = () => { const hs = BD.homes(b); drawBoard(b, true); granHome.el.textContent = hs[granI].joined ? W.granWalk(hs[granI].steps + 1) : W.granHome; hs.forEach((h, i) => { const within = h.joined && h.steps <= BD.limitOf(pick, s.style);
-        if (within && state[i] !== 'walked') { state[i] = 'walked'; cars[i].visible = false; people[i].visible = true; openGate(i, 1); const sl = h.gran ? 10 : slotN++ % 10, pts = walkWay(i, h.way, sl); tw(2 + lengthOf(pts) * 0.07, (k) => along(people[i], pts, k, 0.14)).then(() => faceShops(people[i], sl)); told = h.gran ? W.granWalks : W.homeWalks; beep(660, 0.1); setTimeout(() => beep(880, 0.12), 110); }
+        if (within && state[i] !== 'walked') { state[i] = 'walked'; const sl = h.gran ? 10 : slotN++ % 10, pts = walkWay(i, h.way, sl); told = h.gran ? W.granWalks : W.homeWalks;
+          // a light runs along the new path from the shops to the gate, and then the family sets off
+          chord({ size: 's' }); pulse({ THREE, scene: s.scene, path: [[0, 0.4, 10.6], ...h.way.map((k) => [X(cOf(k)), 0.4, Z(rOf(k))]).reverse(), [gatePt[i][0], 0.4, gatePt[i][1]]], sec: 0.8, unit: unit([0, 0, 28], { pulse: true }) }).then(() => { if (me !== run || !s.pen || s.child?.board !== b) return;
+            cars[i].visible = false; people[i].visible = true; openGate(i, 1); tw(2 + lengthOf(pts) * 0.07, (k) => along(people[i], pts, k, 0.14)).then(() => faceShops(people[i], sl)); beep(660, 0.1); setTimeout(() => beep(880, 0.12), 110); }); }
         else if (h.joined && !within && state[i] === 'home') { state[i] = 'car'; openGate(i, 1); cars[i].visible = true; cars[i].position.set(backPt[i][0], 0, backPt[i][1]); cars[i].rotation.y = homeAt[i][2]; told = best[i] <= BD.limitOf(pick, s.style) ? W.tooFar : W.tooFarAll; beep(200, 0.15, 'sawtooth', 0.04); }
         else if (!h.joined && state[i] === 'car') { state[i] = 'home'; cars[i].visible = false; } });
       const all = hs.every((h) => h.joined); if (all && !finished) { finished = true; chime(); api.done(doneSay(hs)); nextBtn = document.querySelector('#tray .btn.sun'); setTray(); } else if (!all && finished) { finished = false; setTray(); } show(); };
@@ -324,13 +336,13 @@ export function makePlace(W, hooks) {
       if (t === 'bridge' || t === 'stream') { told = left.bridge || t === 'bridge' ? W.needBridge : W.streamHere; show(); return false; }
       if (!BD.paves(b, k)) return false;
       if (!left.pave) { told = W.noneLeft; beep(200, 0.1, 'sawtooth', 0.03); show(); return false; }
-      if (!BD.pave(b, k, from)) return false; left.pave--; beep(440 + (k % 5) * 30, 0.07, 'triangle'); petals(k); react(); return true; };
+      if (!BD.pave(b, k, from)) return false; left.pave--; (climb ||= scale({ steps: 11 })).next(); petals(k); react(); dropStone(k); return true; };   // while the button is held, each stone sounds one step higher than the stone before it
     // while the button is held, the path follows the mouse from square to square
     const towards = (a, k) => { const dc = cOf(k) - cOf(a), dr = rOf(k) - rOf(a); return Math.abs(dc) >= Math.abs(dr) ? key(cOf(a) + Math.sign(dc), rOf(a)) : key(cOf(a), rOf(a) + Math.sign(dr)); };
     s.pen = { can: (k) => (sel === 'lift' ? !!b.cells[k] || b.young.includes(k) : sel === 'pave' ? !!b.cells[k] || (left.pave > 0 && BD.frontier(b).includes(k)) : targets().includes(k) || (sel === 'young' && b.young.includes(k))),
-      down: (k) => { if (me !== run || !s.child || s.child.board !== b) return; down = true; last = k; stuck = -1; act(k); },
+      down: (k) => { if (me !== run || !s.child || s.child.board !== b) return; down = true; last = k; stuck = -1; climb = null; act(k); },
       move: (k) => { if (!down || k < 0 || k === last || sel === 'bridge' || sel === 'young' || me !== run) return; let n = 0; while (last !== k && n++ < 8) { const nx = towards(last, k); if (nx === stuck) break; if (sel === 'lift') act(nx); else if (!act(nx, b.cells[last] ? last : -1)) { stuck = nx; break; } stuck = -1; last = nx; } },
-      up: () => { down = false; last = -1; stuck = -1; } };
+      up: () => { climb = null; down = false; last = -1; stuck = -1; } };
     // the tray: the paving, the bridge, the young trees, one button to take things back, the colours of the paving, and a quiet button that shows one way to do it
     for (const kd of kinds) { const el = document.createElement('button'); el.innerHTML = `${hooks.pieceIcon(kd)}<span>${W.piece[kd]}<small></small></span>`; el.onclick = () => { sel = kd; told = ''; show(); }; toks[kd] = el; }
     const sw = document.createElement('div'); sw.innerHTML = `<div class="sws-h">${W.colour}</div>`; const row = document.createElement('div'); row.className = 'sws three'; sw.append(row);

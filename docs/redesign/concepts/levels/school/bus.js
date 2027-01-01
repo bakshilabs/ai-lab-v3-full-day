@@ -6,16 +6,19 @@
 // choose one of two good ways at the fork, click the button on the crossing and wait for the green figure, and drag the bell rope.
 // There is no score, no timer and no way to fail. If the child does nothing for twenty seconds at any step, Florence offers to walk the rest of the way.
 import { THREE, B, blk, group, fig, place, frame, M, hash, texBox, tileMat, FAMILY, SHIRTS, SKIN, HAIR } from '../../level-kit/blocks.js';
-import { newScene, tw, wait, run, ease, back, hitBox, plate, glowMarks, glide, hot, canvas, project } from '../../level-kit/stage.js';
+import { newScene, tw, wait, run, ease, back, hitBox, plate, glowMarks, glide, hot, canvas, project, cam } from '../../level-kit/stage.js';
 import { btn } from '../../level-kit/shell.js';
 import { beep, chime } from '../../level-kit/sound.js';
+import { scenery } from '../land/beats.js';   // the engagement round, 31 Dec 2026 (docs/redesign/engagement/BUILD-PLAN.md, section 2.1)
+import { pull } from '../../engage/hand.js';
+import { music } from '../../engage/breath.js';
 import { LIGHT, AUTUMN, GRASS, INK, FLAGS, flagMat, flagN, setFlag, tree, appleTree, bale, duck, cloud, home, fence, school, car, tractor, puffs, KIDS, person, teacher, TEACHER2, badgeMat, bellMat, leaves } from './parts.js';
 
-// the bell rope is dragged down with the mouse. A plain click on it rings the bell too, so that nobody gets stuck
-let ROPE = null, drag = null;
-canvas.addEventListener('pointerdown', (e) => { if (!ROPE || !ROPE.can()) return; const r = canvas.getBoundingClientRect(), p = project(...ROPE.at(), r); if (Math.hypot(e.clientX - p[0], e.clientY - p[1]) < 110) drag = { y: e.clientY }; });
-canvas.addEventListener('pointermove', (e) => { if (!drag || !ROPE) return; const k = Math.max(0, Math.min(1, (e.clientY - drag.y) / 70)); ROPE.pull(k); if (k >= 1) { drag = null; ROPE.ring(); } });
-addEventListener('pointerup', () => { if (drag && ROPE && ROPE.can()) ROPE.pull(0); drag = null; });
+// the bell rope is pulled down with the mouse. It grows heavier towards the end, and it springs back when it is let go early. A plain click on it pulls it too, so that nobody gets stuck
+let ROPE = null, hand = null;
+const ropeAt = () => project(...ROPE.at(), canvas.getBoundingClientRect()), ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+const onRope = (e) => { const r = canvas.getBoundingClientRect(), p = ropeAt(); if (Math.hypot(e.clientX - p[0], e.clientY - p[1]) < 110) return true; v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); return ray.intersectObject(ROPE.box, false).length > 0; };
+const takeRope = () => { hand?.stop(); const R = ROPE, can = () => ROPE === R && R.can(); hand = pull({ view: canvas, hit: (e) => can() && onRope(e), from: ropeAt, to: () => { const p = ropeAt(); return [p[0], p[1] + 60]; }, enough: 1, stay: false, next: can, onProgress: (k) => { if (can()) R.pull(k); }, onDone: () => { if (can()) R.ring(); } }); };
 
 const bell = () => { beep(830, 1.5, 'sine', 0.13); beep(1245, 1.1, 'sine', 0.06); beep(1660, 0.7, 'sine', 0.03); };
 const W = {   // every word here is a placeholder. Florence says one short sentence for each step
@@ -33,9 +36,9 @@ export function walkingBus(s, cfg, api) { const n = cfg.ids.length, nb = n > 3 ?
   const xc = gates[n - 1] + 1.3 * n + 5.6,   /* the road is well beyond the place where the teacher stops for the last friend, so nobody stands on it */ xs = xc + 11, L = xs + 30, c = cfg.cars.length, m = cfg.other.length, me = run;
   const b = newScene(56, { ...LIGHT, tx: L / 2 - 4, sun: [-14, 36, 30] }), g = b.g, G = (hex) => tileMat('grass', hex);
   // ---- the ground, the river behind the camera, the path and the land behind ----
-  texBox(g, L / 2, -46, L + 160, 108, -1, 1, G(GRASS), 3, 3); B(g, L / 2, 38, L + 160, 60, -1.3, 1.05, '#2b7fd8'); texBox(g, L / 2, 0, L + 80, 1.8, 0, 0.1, tileMat('pave', '#f3dfae'), 0.9, 0.9);
+  texBox(g, L / 2, -46, L + 160, 108, -1, 1, G(GRASS), 3, 3); scenery(B(g, L / 2, 38, L + 160, 60, -1.3, 1.05, '#2b7fd8'), 'water'); texBox(g, L / 2, 0, L + 80, 1.8, 0, 0.1, tileMat('pave', '#f3dfae'), 0.9, 0.9);
   for (let k = 0; k < 60; k++) B(g, -12 + hash(k, 41) * (L + 30), 1.6 + hash(k, 42) * 5.6, 0.16, 0.16, 0, 0.2, ['#fff', '#ffd257', '#ff8fb8'][k % 3], { raw: true, shadow: false });
-  texBox(g, L / 2, -26, L + 160, 10, 0, 2.4, G('#93c450'), 3, 3); for (let k = 0; k < (L + 60) / 4.6; k++) { tree(g, -30 + k * 4.6 + hash(k, 4) * 2, -24 - hash(k, 5) * 4, 6 + hash(k, 6) * 4, AUTUMN[Math.floor(hash(k, 7) * 6)]).position.y = 2.4; B(g, -30 + k * 4.6, -20.6, 4.7, 0.7, 0, 1.3, '#5f9a3c', { tex: 'leaf' }); }
+  texBox(g, L / 2, -26, L + 160, 10, 0, 2.4, G('#93c450'), 3, 3); for (let k = 0; k < (L + 60) / 4.6; k++) { tree(g, -30 + k * 4.6 + hash(k, 4) * 2, -24 - hash(k, 5) * 4, 6 + hash(k, 6) * 4, AUTUMN[Math.floor(hash(k, 7) * 6)]).position.y = 2.4; scenery(B(g, -30 + k * 4.6, -20.6, 4.7, 0.7, 0, 1.3, '#5f9a3c', { tex: 'leaf' }), 'plant'); }
   texBox(g, L / 2, -44, L + 200, 14, 0, 7, G('#a3c657'), 4, 4); for (let k = 0; k < (L + 80) / 9; k++) { B(g, -40 + k * 9 + hash(k, 8) * 3, -37.4, 7.4, 1.4, 2.4, 4.6, ['#e9c04e', '#b7c94f', '#c98a4a', '#f0d06a'][k % 4], { tex: 'stripe', shadow: false }); tree(g, -40 + k * 9 + hash(k, 9) * 4, -44, 8 + hash(k, 10) * 4, AUTUMN[k % 5]).position.y = 7; }
   B(g, L / 2, -75, L + 260, 30, 0, 13, '#98b96a', { shadow: false }); B(g, L / 2, -120, L + 400, 30, 0, 22, '#a9c2d2', { shadow: false }); for (let k = 0; k < 6; k++) cloud(g, -50 + k * 44 + hash(k, 3) * 20, 34 + hash(k, 2) * 8, -150, 1.4 + hash(k, 1));
   const blow = leaves(g, 46, { w: 34, size: 0.2, y: 0.2, h: 3.2, z0: -5, zd: 11 });
@@ -91,7 +94,7 @@ export function walkingBus(s, cfg, api) { const n = cfg.ids.length, nb = n > 3 ?
   const bellG = group(tower, 0, 3.7, 0); blk(bellG, 0, 0, 0.9, 0.9, -1.15, 0.7, '#ffc23a', { mat: bellMat }); blk(bellG, 0, 0, 0.6, 0.6, -0.5, 0.4, '#ffc23a', { mat: bellMat }); blk(bellG, 0, 0, 0.2, 0.2, -1.35, 0.2, '#8a5a22', { mat: M('#8a5a22') });
   const rope = group(tower, 0.52, 2.3, 0.3), cord = B(rope, 0, 0, 0.07, 0.07, -0.9, 0.9, '#e8d9bd', { shadow: false }), grip = group(rope, 0, -0.9, 0); B(grip, 0, 0, 0.3, 0.3, -0.36, 0.36, '#ffdf3d', { unlit: true, raw: true }); const ropeMark = glowMarks(frame(grip, 0, -0.9, 0.2, 1.4, 1.5)); ropeMark.visible = false;
   const rings = [0, 1, 2].map(() => { const q = new THREE.Mesh(new THREE.RingGeometry(0.955, 1, 64), new THREE.MeshBasicMaterial({ color: '#ffd257', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); q.visible = false; g.add(q); return q; });
-  hitBox(s, g, bx + 0.52, 0.2, bz + 0.3, 2.2, 3, 2, () => want === 'rope' || done, () => ROPE && ROPE.ring());
+  const ropeBox = hitBox(s, g, bx + 0.52, 0.2, bz + 0.3, 2.2, 3, 2, () => want === 'rope' || done, () => { if (ROPE && ROPE.can() && hand) hand.auto(); }).mesh;
   // ---- the people: the teacher with the flag, the bus from the other end, and the children who are driven ----
   const lead = teacher(g), lead2 = teacher(g, TEACHER2), others = cfg.other.map((id) => person(g, { ...KIDS[id], vest: true })), driven = cfg.cars.map((id) => { const p = person(g, KIDS[id]); p.visible = false; return p; }); lead2.visible = false; for (const p of others) p.visible = false;
 
@@ -119,7 +122,7 @@ export function walkingBus(s, cfg, api) { const n = cfg.ids.length, nb = n > 3 ?
     const stopAt = async (j) => { await walkTo(dOf(gates[j]) + GAP * (j + 1) + 1.7); if (!live()) return; at = j; marks[j].visible = true; api.say(cfg.ids[j] === 6 ? W.family : W[kinds[j]]); await until('friend'); if (!live()) return; marks[j].visible = false; beep(620 + j * 60, 0.1);
       if (bags[j]) { const bg = bags[j], a = tps[j]; await tw(0.6, (k) => { const e = ease(k); bg.position.set(a[0] + (gates[j] - a[0]) * e, 0.08 + 0.75 * e + Math.sin(k * Math.PI) * 1.1, a[2] + (-1.85 - a[2]) * e); bg.rotation.x = k * Math.PI * 2; }); if (!live()) return; bg.visible = false; beep(760, 0.08); }
       if (dogs[j]) { const dg = dogs[j], a = tps[j], to = [gates[j] + 0.35, -3.75]; dg.sent = true; beep(330, 0.06, 'square', 0.05); setTimeout(() => beep(390, 0.08, 'square', 0.05), 110); dg.rotation.y = Math.atan2(-(to[1] - a[2]), to[0] - a[0]); await tw(0.95, (k) => { const e = ease(k); dg.position.set(a[0] + (to[0] - a[0]) * e, 0.1 + Math.abs(Math.sin(k * Math.PI * 4)) * 0.22, a[2] + (to[1] - a[2]) * e); }); if (!live()) return; dg.rotation.y = -0.5; dg.sent = false; }
-      const p = walkers[j], w0 = waiting[j], to = pos(d - GAP * (j + 1)); w0.visible = false; p.visible = true; p.busy = true; joined = j + 1; const hopH = [0.5, 0.3, 0.75, 0.4, 0.3, 0.9][j % 6], spin = [0, 1, 0, -1, 0, 2][j % 6]; beep([523, 587, 659, 698, 784, 880][j % 6], 0.18); await tw(0.7, (k) => { const e = ease(k); p.position.set(gates[j] + (to.x - gates[j]) * e, 0.1 + Math.abs(Math.sin(k * Math.PI * (j % 3 === 2 ? 2 : 1))) * hopH, -1.6 + (to.z + 1.6) * e); p.rotation.y = 0.25 + (to.turn - 0.25) * e + spin * Math.PI * 2 * e; }); p.busy = false; p.dv = undefined; if (apples) p.apple.visible = true; if (j % 2 || j === n - 1) { cheer = 1; chime(); } api.say(W.joined(j + 1, n)); await wait(0.2); };
+      const p = walkers[j], w0 = waiting[j], to = pos(d - GAP * (j + 1)); w0.visible = false; p.visible = true; p.busy = true; joined = j + 1; if (j < 4) music({ layer: ['pulse', 'shaker', 'drone', 'bells'][j] });   /* each of the first four friends brings one more part of the music, so that the whole line walks in time */ const hopH = [0.5, 0.3, 0.75, 0.4, 0.3, 0.9][j % 6], spin = [0, 1, 0, -1, 0, 2][j % 6]; beep([523, 587, 659, 698, 784, 880][j % 6], 0.18); await tw(0.7, (k) => { const e = ease(k); p.position.set(gates[j] + (to.x - gates[j]) * e, 0.1 + Math.abs(Math.sin(k * Math.PI * (j % 3 === 2 ? 2 : 1))) * hopH, -1.6 + (to.z + 1.6) * e); p.rotation.y = 0.25 + (to.turn - 0.25) * e + spin * Math.PI * 2 * e; }); p.busy = false; p.dv = undefined; if (apples) p.apple.visible = true; if (j % 2 || j === n - 1) { cheer = 1; chime(); } api.say(W.joined(j + 1, n)); await wait(0.2); };
     for (let j = 0; j < nb; j++) { await stopAt(j); if (!live()) return; }
     // the helper: the child chooses who carries the small flag. The helper walks at the front, behind the teacher, for the rest of the way and is seen again in the town
     for (let j = 0; j < joined; j++) walkers[j].ring.visible = true; api.say(W.helper); await until('helper'); if (!live()) return; for (const p of walkers) p.ring.visible = false;
@@ -142,13 +145,13 @@ export function walkingBus(s, cfg, api) { const n = cfg.ids.length, nb = n > 3 ?
     for (const [k, kind] of hung.entries()) { const q = slots[k]; q.material = badgeMat(kind); q.visible = true; beep(kind === 'shoe' ? 700 + k * 25 : 300, 0.07); await tw(0.22, (u) => q.scale.setScalar(Math.max(0.01, back(u)))); if (!live()) return; } await wait(auto ? 0.6 : 1.6); if (!live()) return;
     // the bell
     glide({ eye: [bx + 3.4, 2.5, 4.6], at: [bx + 1.2, 2.5, bz], fov: 44 }, 1.8); api.say(W.rope); ropeMark.visible = true; let rung = false, res0 = null; const rang = new Promise((r) => { res0 = r; });
-    ROPE = { can: () => want === 'rope' && !rung, at: () => [bx + 0.52, 1.25 - 0.0, bz + 0.3], pull: (k) => { grip.position.y = -0.9 - k * 0.5; cord.scale.y = 1 + k * 0.55; cord.position.y = -0.45 - k * 0.25; bellG.rotation.z = k * 0.3; }, ring: () => { if (rung) return; rung = true; want = null; res0(); } };
+    ROPE = { box: ropeBox, can: () => want === 'rope' && !rung, at: () => [bx + 0.52, 1.25 - 0.0, bz + 0.3], pull: (k) => { grip.position.y = -0.9 - k * 0.5; cord.scale.y = 1 + k * 0.55; cord.position.y = -0.45 - k * 0.25; bellG.rotation.z = k * 0.3; }, ring: () => { if (rung) return; rung = true; want = null; res0(); } }; takeRope();
     await Promise.race([until('rope'), rang]); if (!live()) return; rung = true; want = null; ropeMark.visible = false; bell(); ROPE.pull(1);
     glide({ eye: [xs + 10.5, 3.3, 9.4], at: [xs + 8.6, 2.6, -6], fov: 46 }, 2.2);
     await tw(3, (k) => { const t = k * 3; ROPE.pull(Math.max(0, 1 - t * 2)); bellG.rotation.z = Math.sin(t * 9) * 0.6 * (1 - k); sc.bell.rotation.z = Math.sin(t * 9) * 0.5 * (1 - k); rings.forEach((q, i) => { const r = (t - i * 0.4) * 9; q.visible = r > 0; q.position.set(bx, 2.8, bz + 0.6); q.scale.setScalar(Math.max(0.01, r)); q.material.opacity = 0.9 * Math.max(0, 1 - r / 24); });
       [...walkers, ...others, ...driven].forEach((p, i) => { if (p.visible) p.position.y = 0.1 + Math.abs(Math.sin(t * 6 + i)) * 0.22 * (1 - k); }); }); if (!live()) return; for (const q of rings) q.visible = false; done = true; tray(); chime();
     // the bell can be rung again for as long as this picture is on the screen
-    let busyBell = false; const pull = ROPE.pull; ROPE = { can: () => live() && s.busTick === tick && !busyBell, at: ROPE.at, pull, ring: async () => { if (busyBell || !live() || s.busTick !== tick) return; busyBell = true; bell(); await tw(1.6, (k) => { const u = k * 1.6; pull(Math.max(0, 1 - u * 2)); bellG.rotation.z = Math.sin(u * 9) * 0.6 * (1 - k); sc.bell.rotation.z = Math.sin(u * 9) * 0.5 * (1 - k); [...walkers, ...others, ...driven].forEach((p, i) => { if (p.visible) p.position.y = 0.1 + Math.abs(Math.sin(u * 6 + i)) * 0.2 * (1 - k); }); }); busyBell = false; } };
+    let busyBell = false; const pull = ROPE.pull; ROPE = { box: ropeBox, can: () => live() && s.busTick === tick && !busyBell, at: ROPE.at, pull, ring: async () => { if (busyBell || !live() || s.busTick !== tick) return; busyBell = true; bell(); await tw(1.6, (k) => { const u = k * 1.6; pull(Math.max(0, 1 - u * 2)); bellG.rotation.z = Math.sin(u * 9) * 0.6 * (1 - k); sc.bell.rotation.z = Math.sin(u * 9) * 0.5 * (1 - k); [...walkers, ...others, ...driven].forEach((p, i) => { if (p.visible) p.position.y = 0.1 + Math.abs(Math.sin(u * 6 + i)) * 0.2 * (1 - k); }); }); busyBell = false; takeRope(); } }; takeRope();
     if (cfg.onMark) cfg.onMark({ helper: helper ? helper.kidId : cfg.ids[0], fork: forkPick, took });
     api.done([cfg.doneSay, ...(took ? [W.end[forkPick]] : []), W.again]); }
   // the bus from the other end walks in through the second gate and lines up behind

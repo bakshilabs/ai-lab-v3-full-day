@@ -8,11 +8,14 @@
 // on the child's own town.
 // Every word in this file is a placeholder. The job, the sentence, the plans, the results and the test button follow docs/redesign/wireframes-data.js.
 import { THREE, B, blk, group, fig, place, frame, hash, texBox, tileMat, FAMILY, SHIRTS } from '../../level-kit/blocks.js';
-import { newScene, drawSky, tw, wait, ease, back, run, glide, hitBox, plate, glowMarks, hot, cam, canvas } from '../../level-kit/stage.js';
+import { newScene, drawSky, tw, wait, ease, back, run, glide, hitBox, plate, glowMarks, hot, cam, canvas, SPEED } from '../../level-kit/stage.js';
 import { $, meterBox, esc, CUT } from '../../level-kit/shell.js';
 import { beep, chime } from '../../level-kit/sound.js';
 import { runLevel } from '../../level-kit/flow.js';
 import { rainSound, riverSound, rumble, thud, splash, hiss, quack, squeak, croak, quiet } from './sound.js';
+import { withBeats, throwIt, ringAt, unit, lands, scenery } from './beats.js';   // the engagement round, 31 Dec 2026 (docs/redesign/engagement/BUILD-PLAN.md, section 2.1)
+import { sfx, bed } from '../../engage/sound.js';
+import { jolt, music } from '../../engage/breath.js';
 
 // ---- 1. the words (all placeholders) ---------------------------------------------------------------------------------------------------
 const words = {
@@ -112,13 +115,17 @@ function valley() {
   land(g, -24, 8, -70, -18, 2.0, '#69b650', '#5fae4c'); land(g, -8, 0, -70, -38, 5.2, '#6fbd55', '#5fae4c');
   for (let k = 0; k < 9; k++) { const x = -110 + k * 30 + hash(k, 2) * 10, h = 12 + hash(k, 5) * 9; B(g, x, -120 - hash(k, 9) * 20, 34, 20, 0, h, '#4f8f78', { shadow: false }); B(g, x + 4, -121 - hash(k, 9) * 20, 18, 20, h, 5, '#5a9a80', { shadow: false }); }   // far hills that the haze takes
   // the front of the raised bank is made of columns, which the river can pull away
-  const cols = []; for (let r = 0; r < 2; r++) for (let i = 0; i < 14; i++) { const c = group(g, -24 + 1.5 * i + 0.75, 0, r ? 1.75 : 3.25); B(c, 0, 0, 1.5, 1.5, -3, 4.6, EARTH); texBox(c, 0, 0, 1.5, 1.5, 1.6, 0.3, tileMat('grass', '#9bd86c'), 3.2, 3.2); cols.push({ c, r, i, gone: false }); }
-  const fall = (q, sec = 0.9) => { if (q.gone) return; q.gone = true; const d = hash(q.i, q.r + 3); thud(); tw(sec * 0.6, () => {}).then(splash); return tw(sec, (t) => { const e = t * t; q.c.position.y = -2.4 * e; q.c.position.z = (q.r ? 1.75 : 3.25) + 1.1 * e; q.c.rotation.x = 0.5 * e * (0.6 + d); q.c.rotation.z = (d - 0.5) * 0.5 * e; }); };
+  let GRASSY = 0; const cols = []; for (let r = 0; r < 2; r++) for (let i = 0; i < 14; i++) { const c = group(g, -24 + 1.5 * i + 0.75, 0, r ? 1.75 : 3.25); B(c, 0, 0, 1.5, 1.5, -3, 4.6, EARTH); texBox(c, 0, 0, 1.5, 1.5, 1.6, 0.3, tileMat('grass', '#9bd86c'), 3.2, 3.2); GRASSY = c.children[1].position.y; cols.push({ c, r, i, gone: false }); }
+  // when a column reaches the water it throws up a little soil, and the picture is shaken by the first and by the last of them. Before the first one falls the bank creaks and its grass sinks a little
+  const soil = (q) => throwIt('soil', [q.c.position.x, level + 0.3, q.c.position.z + 0.5], 's'), shake = () => jolt(cam, { strength: 3 });
+  const groan = (list) => { sfx('creak'); return tw(0.3, (t) => { for (const q of list) q.c.children[1].position.y = GRASSY - 0.092 * ease(t); }); };   // 2 per cent of the height of a column
+  const crumble = async (list, gap, off = () => false, last = true) => { for (const [n, q] of list.entries()) { const f = fall(q); if (!n) shake(); if (last && n === list.length - 1) f?.then(() => { if (!off()) shake(); }); await wait(gap); } };
+  const fall = (q, sec = 0.9) => { if (q.gone) return; q.gone = true; const d = hash(q.i, q.r + 3); thud(); tw(sec * 0.6, () => {}).then(() => { splash(); soil(q); }); return tw(sec, (t) => { const e = t * t; q.c.position.y = -2.4 * e; q.c.position.z = (q.r ? 1.75 : 3.25) + 1.1 * e; q.c.rotation.x = 0.5 * e * (0.6 + d); q.c.rotation.z = (d - 0.5) * 0.5 * e; }); };
 
   // ---- trees, reeds, stones and flowers ------------------------------------------------------------------------------------------------
   const LEAF = ['#4fae47', '#3f9a40', '#62bd50', '#3a8f4a'];
-  const tree = (x, y, z, k = 1) => { const t = group(g, x, y, z), c = LEAF[Math.floor(hash(x, z) * 4)]; B(t, 0, 0, 0.5 * k, 0.5 * k, 0, 2.2 * k, '#7a5230', { tex: 'bark' }); B(t, 0, 0, 3 * k, 3 * k, 1.9 * k, 2 * k, c, { tex: 'leaf' }); B(t, 0.2 * k, -0.1 * k, 2 * k, 2 * k, 3.9 * k, 1.2 * k, LEAF[(Math.floor(hash(x, z) * 4) + 2) % 4], { tex: 'leaf' }); return t; };
-  const pine = (x, y, z, k = 1) => { const t = group(g, x, y, z); B(t, 0, 0, 0.45 * k, 0.45 * k, 0, 1.4 * k, '#6b4628', { tex: 'bark' }); [[2.8, 1.1], [2.1, 2.3], [1.4, 3.5], [0.7, 4.6]].forEach(([w, y0], n) => B(t, 0, 0, w * k, w * k, y0 * k, 1.25 * k, n % 2 ? '#3f8a56' : '#35794c', { tex: 'leaf' })); return t; };
+  const tree = (x, y, z, k = 1) => { const t = group(g, x, y, z), c = LEAF[Math.floor(hash(x, z) * 4)]; B(t, 0, 0, 0.5 * k, 0.5 * k, 0, 2.2 * k, '#7a5230', { tex: 'bark' }); B(t, 0, 0, 3 * k, 3 * k, 1.9 * k, 2 * k, c, { tex: 'leaf' }); B(t, 0.2 * k, -0.1 * k, 2 * k, 2 * k, 3.9 * k, 1.2 * k, LEAF[(Math.floor(hash(x, z) * 4) + 2) % 4], { tex: 'leaf' }); return scenery(t, 'plant'); };
+  const pine = (x, y, z, k = 1) => { const t = group(g, x, y, z); B(t, 0, 0, 0.45 * k, 0.45 * k, 0, 1.4 * k, '#6b4628', { tex: 'bark' }); [[2.8, 1.1], [2.1, 2.3], [1.4, 3.5], [0.7, 4.6]].forEach(([w, y0], n) => B(t, 0, 0, w * k, w * k, y0 * k, 1.25 * k, n % 2 ? '#3f8a56' : '#35794c', { tex: 'leaf' })); return scenery(t, 'plant'); };
   for (let k = 0; k < 26; k++) { const x = -86 + hash(k, 1) * 58, z = -56 + hash(k, 2) * 56; (k % 3 ? pine : tree)(x, 2.6, z, 1 + hash(k, 3) * 0.7); }                 // the wood on the left
   for (let k = 0; k < 26; k++) { const x = 4 + hash(k, 4) * 80, z = -66 + hash(k, 5) * 24; (k % 2 ? pine : tree)(x, 8.4, z, 1.1 + hash(k, 6) * 0.8); }               // the top of the hill
   for (let k = 0; k < 6; k++) pine(-20 + hash(k, 21) * 12, 2.0, -64 + hash(k, 22) * 40, 1.1);
@@ -131,7 +138,7 @@ function valley() {
   for (let k = 0; k < 60; k++) { const x = -2 + hash(k, 51) * 50, z = -17 + hash(k, 52) * 19, c = ['#ffffff', '#ffd257', '#f08fb0', '#ffffff'][k % 4]; B(g, x, z, 0.26, 0.26, 0.5, 0.2, c, { unlit: true, shadow: false }); }   // flowers on the meadow
 
   // ---- the river -----------------------------------------------------------------------------------------------------------------------
-  const waterM = new THREE.MeshLambertMaterial({ color: '#3f8cc0', transparent: true, opacity: 0.86 }), water = new THREE.Mesh(new THREE.BoxGeometry(190, 1, 43.4), waterM); water.position.set(0, 0, 3.4); water.receiveShadow = true; g.add(water);
+  const waterM = new THREE.MeshLambertMaterial({ color: '#3f8cc0', transparent: true, opacity: 0.86 }), water = new THREE.Mesh(new THREE.BoxGeometry(190, 1, 43.4), waterM); water.position.set(0, 0, 3.4); water.receiveShadow = true; g.add(water); scenery(water, 'water');
   const rip = [...Array(34)].map((_, k) => ({ m: B(g, 0, 0, 1.6 + hash(k, 71) * 2.6, 0.16, 0, 0.05, '#dff1fb', { unlit: true, shadow: false, op: 0.75 }), x: -70 + hash(k, 72) * 140, z: 5.2 + hash(k, 73) * 19, v: 2.5 + hash(k, 74) * 3 }));
   let level = 0; const setLevel = (y) => { level = y; water.scale.y = y + 2.3; water.position.y = (y - 2.3) / 2; waterM.color.set('#3f8cc0').lerp(c2.set('#6b8f96'), Math.min(1, y / HIGH) * 0.55); };
   setLevel(0);
@@ -197,8 +204,8 @@ function valley() {
   noBar(); quiet();
   // "Ask again" comes after the test, so the valley is put back as it was before the rain: the river low, the bank whole, the huts gone and the sky clear
   let tested = false;
-  s.asking = () => { noBar(); glide(V0, 1); if (!tested) return; tested = false; quiet(); showTags(false); mud.visible = false; raining = 0; rain.visible = false; brolly.visible = false; brolly.scale.setScalar(0.01); clouds.position.x = 150; setLevel(0); weather(0, 0);
-    for (const q of cols) { q.gone = false; q.c.position.set(-24 + 1.5 * q.i + 0.75, 0, q.r ? 1.75 : 3.25); q.c.rotation.set(0, 0, 0); }
+  s.asking = () => { noBar(); glide(V0, 1); if (!tested) return; tested = false; s.calmDown(); quiet(); showTags(false); mud.visible = false; raining = 0; rain.visible = false; brolly.visible = false; brolly.scale.setScalar(0.01); clouds.position.x = 150; setLevel(0); weather(0, 0);
+    for (const q of cols) { q.gone = false; q.c.position.set(-24 + 1.5 * q.i + 0.75, 0, q.r ? 1.75 : 3.25); q.c.rotation.set(0, 0, 0); q.c.children[1].position.y = GRASSY; }
     for (const q of huts.flat()) { q.light(true); q.tip = 0; q.tipNow = 0; q.g.rotation.x = 0; q.g.visible = false; } };
 
   // ---- Florence's plans appear: three test huts on each place ----------------------------------------------------------------------------
@@ -206,6 +213,10 @@ function valley() {
     for (const [i, three] of huts.entries()) { for (const [j, q] of three.entries()) { q.g.visible = true; q.g.scale.setScalar(0.01); beep(330 + i * 70 + j * 25, 0.07); tw(0.4, (t) => q.g.scale.setScalar(Math.max(0.01, back(t) * q.k))); await wait(0.16); if (me !== run) return; } tags[i].hide = false; await wait(0.3); if (me !== run) return; } };
 
   // ---- the test: one press brings the rain, and the river climbs the post one stripe at a time ----------------------------------------
+  // at the height of the storm the drops strike rings on the river, eight times a second, and the music stands back behind the rain
+  let high = false, ringT = 0, rainBed = null, wasStormy = false; const stormy = (on) => { if (on === wasStormy) return; wasStormy = on; music({ mood: on ? 'far' : null }); if (on) rainBed = bed('rain'); else { rainBed?.stop(); rainBed = null; } };
+  s.rings = (dt) => { if (!high) { ringT = 0; return; } ringT += dt * SPEED; while (ringT > 0.125) { ringT -= 0.125; const p = [-26 + Math.random() * 60, level + 0.05, 5.5 + Math.random() * 13]; ringAt('drops', p, 0.3 * Math.max(1, unit(p)), 0.5); } };
+  s.calmDown = () => { high = false; stormy(false); };
   const heavy = (n, v) => { rain.count = n; rainSound(v); }, jump = (m, y0) => tw(0.45, (t) => { m.position.y = y0 + Math.sin(t * Math.PI) * 0.5; });
   s.test = async (api) => { const me = run, gone = () => me !== run; tested = true;
     brolly.visible = true; tw(0.6, (t) => brolly.scale.setScalar(Math.max(0.01, back(t)))); tw(3, (t) => { clouds.position.x = 150 * (1 - ease(t)); }); rumble(); await toWeather(0.85, 0, 3); if (gone()) return false;
@@ -213,9 +224,9 @@ function valley() {
     await toLevel(STRIPE, 2.4); showRiver(1, true); beep(300, 0.1); await wait(0.5); if (gone()) return false;
     showTags(false); api.step(words.testT); heavy(360, 0.65); riverSound(0.6); toWeather(0.93, 0, 1.5); await toLevel(2 * STRIPE, 2.6); showRiver(2, true); api.say([words.rain[1]]); onlyTag(1); beep(260, 0.1); if (gone()) return false;
     for (const q of huts[1]) { await wait(0.55); q.light(false); hiss(); } jump(kid, 0.45); await wait(0.6); if (gone()) return false;
-    rumble(); heavy(NR, 1); riverSound(1); toWeather(1, 0, 1.5); api.say([words.rain[2]]); onlyTag(0); showRiver(3, true); toLevel(HIGH, 3.2); for (const q of cols.filter((c) => !c.r)) { fall(q); await wait(0.11); } if (gone()) return false;
-    for (const q of cols.filter((c) => c.r && c.i >= 6 && c.i <= 9)) { fall(q); await wait(0.14); } await tip(huts[0][1], 0.3, 1.1); jump(kid, 0.45); await wait(0.6); if (gone()) return false;
-    raining = 0; rainSound(0, 2.5); riverSound(0.55); api.say([words.rained]); showTags(false); showRiver(3); mud.visible = true; tw(3, (t) => { clouds.position.x = -110 * ease(t); }); await toWeather(0.3, 0.75, 2.6); rain.visible = false; await wait(0.8); return !gone(); };
+    rumble(); heavy(NR, 1); riverSound(1); toWeather(1, 0, 1.5); api.say([words.rain[2]]); onlyTag(0); showRiver(3, true); high = true; stormy(true); toLevel(HIGH, 3.2); const front = cols.filter((c) => !c.r); groan(front); await wait(0.5); if (gone()) return false; await crumble(front, 0.11, gone, false); if (gone()) return false;
+    const more = cols.filter((c) => c.r && c.i >= 6 && c.i <= 9); for (const [n, q] of more.entries()) { const f = fall(q); if (n === more.length - 1) f?.then(() => { if (!gone()) shake(); }); await wait(0.14); } await tip(huts[0][1], 0.3, 1.1); jump(kid, 0.45); await wait(0.6); if (gone()) return false;
+    raining = 0; high = false; stormy(false); rainSound(0, 2.5); riverSound(0.55); api.say([words.rained]); showTags(false); showRiver(3); mud.visible = true; tw(3, (t) => { clouds.position.x = -110 * ease(t); }); await toWeather(0.3, 0.75, 2.6); rain.visible = false; await wait(0.8); return !gone(); };
   // The child looks closely at each place. The three buttons stay over the picture, and the card of that place lies under it
   s.look = (seen) => { noBar(); showTags(false); const el = document.createElement('div'); el.className = 'lookbar';
     plans.forEach((p, i) => { const b = document.createElement('button'); b.className = 'btn lookchip next'; b.innerHTML = `${p.icon}${esc(p.lines[0])}`; b.onclick = () => { for (const c of el.children) c.classList.toggle('on', c === b); b.classList.add('seen'); b.classList.remove('next'); beep(500 + i * 90, 0.07); glide(LOOK[i], 1.5); seen(i); }; el.append(b); }); $('view').append(el); };
@@ -235,8 +246,8 @@ function valley() {
   // what the people of a home say stands over the home until the child does the next thing. A worried sentence has a dashed edge, so that it is not told from a glad one by its words alone
   const say = (q) => { const p = SITES[site][q.i]; ++talkN; talk.el.textContent = saying(q); talk.el.classList.toggle('worry', !happy(q)); talk.pos.set(p[0], p[1] + 3.6, p[2]); talk.hide = false; talkQ = q; famAt(); if (s.lineSign) s.lineSign.hide = true; };   // the sentence stays until the child does the next thing, so that there is time to read it; the sign of the line of mud steps aside meanwhile
   function addHome(i, family) { const n = homeN++, q = build(g, SITES[site][i], { wall: WALL[(n + i) % 4], roof: family ? '#d2553a' : ROOF[1 + (n + i) % 3], door: family ? '#ffd257' : ['#3f78b5', '#c0562f', '#2e9b5a', '#7a5230'][n % 4] }); q.i = i; q.n = n; q.family = family; homes.push(q);
-    q.g.scale.setScalar(0.01); tw(0.45, (t) => q.g.scale.setScalar(Math.max(0.01, back(t)))); folk(q); q.folk.scale.setScalar(0.01); tw(0.5, (t) => q.folk.scale.setScalar(Math.max(0.01, back(t)))); (happy(q) ? chime : () => beep(240, 0.2, 'sine'))(); say(q); famAt(); return q; }
-  function addGreen(i) { const p = SITES[site][i], t = group(g, p[0], p[1], p[2]); B(t, 0, 0, 3.3, 3.3, 0, 0.08, '#e6d3a1'); B(t, 0, 0, 3, 3, 0, 0.16, '#58b24a', { tex: 'grass' }); B(t, -0.9, 0.7, 0.2, 0.2, 0, 4, '#f6f1e2'); blk(t, 0, 0.7, 1.7, 0.1, 2.85, 1.1, '#fff', { mat: flagM }); B(t, 0.9, -0.7, 0.3, 0.3, 0, 1, '#7a5230', { tex: 'bark' }); B(t, 0.9, -0.7, 1.5, 1.5, 0.9, 1.2, '#4fae47', { tex: 'leaf' }); B(t, 0.6, 1, 1.2, 0.36, 0.16, 0.3, '#a87645');
+    q.g.scale.setScalar(0.01); tw(0.45, (t) => q.g.scale.setScalar(Math.max(0.01, back(t)))).then(() => { if (homes.includes(q)) lands(q.g, { material: 'thud', size: 'm' }); }); folk(q); q.folk.scale.setScalar(0.01); tw(0.5, (t) => q.folk.scale.setScalar(Math.max(0.01, back(t)))); (happy(q) ? chime : () => beep(240, 0.2, 'sine'))(); say(q); famAt(); return q; }
+  function addGreen(i) { const p = SITES[site][i], t = group(g, p[0], p[1], p[2]); B(t, 0, 0, 3.3, 3.3, 0, 0.08, '#e6d3a1'); B(t, 0, 0, 3, 3, 0, 0.16, '#58b24a', { tex: 'grass' }); B(t, -0.9, 0.7, 0.2, 0.2, 0, 4, '#f6f1e2'); scenery(blk(t, 0, 0.7, 1.7, 0.1, 2.85, 1.1, '#fff', { mat: flagM }), 'cloth'); B(t, 0.9, -0.7, 0.3, 0.3, 0, 1, '#7a5230', { tex: 'bark' }); B(t, 0.9, -0.7, 1.5, 1.5, 0.9, 1.2, '#4fae47', { tex: 'leaf' }); B(t, 0.6, 1, 1.2, 0.36, 0.16, 0.3, '#a87645');
     green = { g: t, i }; t.scale.setScalar(0.01); tw(0.45, (k) => t.scale.setScalar(Math.max(0.01, back(k)))); }
   // the homes, their people and the green move to the same numbered places on another kind of land
   function moveTo(pick) { site = pick; for (const q of homes) { const p = SITES[pick][q.i]; q.g.position.set(p[0], p[1], p[2]); q.g.rotation.set(0, 0, 0); q.tip = 0; q.tipNow = 0; folk(q); } if (green) { const p = SITES[pick][green.i]; green.g.position.set(p[0], p[1], p[2]); } pegs.visible = false; hush(); famWant = false; }
@@ -271,16 +282,16 @@ function valley() {
   // s.hold is set only by the recording script: the storm then stays at its highest point until the picture is taken, because the recording machine can be very slow
   s.peaks = 0; s.passed = 0; s.hold = false;
   // the storm over the child's own town. Everyone goes indoors first. The lights go out in every home that the water reaches, and a home at the edge of the bank tips
-  async function storm(pick, off) { clouds.position.x = 60; rumble(); await toWeather(0.9, 0.2, 1.2); if (off()) return; homes.forEach((q) => { q.folk.visible = false; }); famWant = false; rain.visible = true; rain.count = NR; raining = 1; rainSound(0.9, 0.8); riverSound(0.9, 2); toLevel(HIGH, 3.6); await wait(2.2); if (off()) return;
-    for (const q of homes.filter(wet)) { q.light(false); hiss(); await wait(0.15); if (off()) return; } await wait(1.2); if (off()) return;
-    if (pick === 0) { for (const q of cols.filter((c) => !c.gone && c.r)) { fall(q); await wait(0.12); } if (off()) return; for (const q of homes.filter((h) => kindOf(h) === 'edge')) { tip(q, 0.3, 0.9); thud(); wait(0.5).then(() => { if (!off()) { q.light(false); hiss(); } }); } await wait(1.2); if (off()) return; }
-    s.peaks++; await wait(3); while (s.hold && !off()) await wait(0.2); if (off()) return; raining = 0; rainSound(0, 2); riverSound(0.5); tw(2, (t) => { clouds.position.x = 60 - 170 * ease(t); }); await toWeather(0.2, 0.9, 1.8); if (off()) return; rain.visible = false; homes.filter((q) => !wet(q) && !q.tip).forEach((q) => { q.folk.visible = true; }); famAt(); s.passed++; }
+  async function storm(pick, off) { clouds.position.x = 60; rumble(); await toWeather(0.9, 0.2, 1.2); if (off()) return; homes.forEach((q) => { q.folk.visible = false; }); famWant = false; rain.visible = true; rain.count = NR; raining = 1; high = true; stormy(true); rainSound(0.9, 0.8); riverSound(0.9, 2); toLevel(HIGH, 3.6); await wait(2.2); if (off()) return;
+    for (const q of homes.filter(wet)) { q.light(false); hiss(); await wait(0.15); if (off()) return; } const rest = pick === 0 ? cols.filter((c) => !c.gone && c.r) : []; await wait(0.7); if (off()) return; if (rest.length) groan(rest); await wait(0.5); if (off()) return;
+    if (pick === 0) { await crumble(rest, 0.12, off); if (off()) return; for (const q of homes.filter((h) => kindOf(h) === 'edge')) { tip(q, 0.3, 0.9); thud(); wait(0.5).then(() => { if (!off()) { q.light(false); hiss(); } }); } await wait(1.2); if (off()) return; }
+    s.peaks++; await wait(3); while (s.hold && !off()) await wait(0.2); if (off()) return; raining = 0; s.calmDown(); rainSound(0, 2); riverSound(0.5); tw(2, (t) => { clouds.position.x = 60 - 170 * ease(t); }); await toWeather(0.2, 0.9, 1.8); if (off()) return; rain.visible = false; homes.filter((q) => !wet(q) && !q.tip).forEach((q) => { q.folk.visible = true; }); famAt(); s.passed++; }
   let swapN = 0;
   s.town = async (pick) => { const id = ++swapN, me = run, off = () => id !== swapN || me !== run; settle(); toWeather(0.05, 1, 1.5); await glide(TOWN[pick], 2.6); if (off()) return; famAt(); await wait(1.6); if (off()) return; await storm(pick, off); if (!off()) chime(); };
   // "Try another plan": the same homes stand on the other land, and the rain falls on them
-  s.swap = (pick) => { const id = ++swapN, me = run, off = () => id !== swapN || me !== run; moveTo(pick); settle(); setLevel(0); raining = 0; rain.visible = false; glide(TOWN[pick], 1.4); storm(pick, off); };
+  s.swap = (pick) => { const id = ++swapN, me = run, off = () => id !== swapN || me !== run; moveTo(pick); settle(); setLevel(0); raining = 0; s.calmDown(); rain.visible = false; glide(TOWN[pick], 1.4); storm(pick, off); };
   // the river goes back down, and the people come out again
-  const calm = (sec) => { swapN++; raining = 0; rain.visible = false; rainSound(0, 1); riverSound(0.2, 2); toLevel(0, sec); toWeather(0.05, 1, sec); homes.forEach((q) => { q.folk.visible = !q.tip; q.light(!q.tip); }); };   // a home that leans at the broken edge stays empty and dark
+  const calm = (sec) => { swapN++; raining = 0; s.calmDown(); rain.visible = false; rainSound(0, 1); riverSound(0.2, 2); toLevel(0, sec); toWeather(0.05, 1, sec); homes.forEach((q) => { q.folk.visible = !q.tip; q.light(!q.tip); }); };   // a home that leans at the broken edge stays empty and dark
 
   // ---- the recap: a tap on the place that stayed dry. Any answer goes on ----------------------------------------------------------------
   s.recap = (answer) => { s.noPets = true; famWant = false; calm(1.4); glide(V0, 1.6); let open = true; const signs = [];
@@ -291,7 +302,7 @@ function valley() {
   s.evening = () => { calm(2); famAt(); glide(EVE[site], 4); };
 
   // ---- every picture ------------------------------------------------------------------------------------------------------------------------
-  s.tick = (t, dt) => {
+  s.tick = (t, dt) => { s.rings(dt);
     for (const r of rip) { r.x += r.v * dt * (1 + level * 1.6); if (r.x > 72) r.x = -72; r.m.position.set(r.x, level + 0.03 + Math.sin(t * 2 + r.z) * 0.02, r.z); }
     if (rain.visible) { for (let k = 0; k < NR; k++) { const d = drop[k]; d[1] -= d[3] * dt; if (d[1] < -1) d[1] = raining ? 27 : -60; m4.makeTranslation(d[0], d[1], d[2]); rain.setMatrixAt(k, m4); } rain.instanceMatrix.needsUpdate = true; rainM.opacity = 0.62 * Math.min(1, W.k * 1.2); }
     if (kid.visible) { mum.head.rotation.y = 0.5 + Math.sin(t * 0.6) * 0.25; dad.head.rotation.y = -0.4 + Math.sin(t * 0.5 + 1) * 0.25; }
@@ -311,6 +322,6 @@ function valley() {
 // Inside the whole game (docs/redesign/concepts/game/) the level is held in a frame and its address has "?next=". The label in the corner then
 // does not call it a trial level, and it still says that the words are placeholders. Land is level 1 of 6, so the number in the corner chip is right in both cases
 const FRAMED = window.parent !== window && new URLSearchParams(location.search).has('next');
-runLevel({ place: { number: 1, town: 'Eco Town', level: 'Land', ...(FRAMED ? { label: words.framedLabel } : {}) }, words, plans, results, evidence: river.el, evidenceAfterTest: false, scene: valley,
+runLevel(withBeats({ place: { number: 1, town: 'Eco Town', level: 'Land', ...(FRAMED ? { label: words.framedLabel } : {}) }, words, plans, results, evidence: river.el, evidenceAfterTest: false, scene: valley,
   after: (i, s) => s.afterFor(i),
-  ends: (pick, s) => [{ step: words.endT, say: [words.end], go: () => s.evening() }] });
+  ends: (pick, s) => [{ step: words.endT, say: [words.end], go: () => s.evening() }] }));

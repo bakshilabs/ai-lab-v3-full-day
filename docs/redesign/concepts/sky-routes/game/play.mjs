@@ -7,6 +7,7 @@
 //   node play.mjs --from 7           the ending alone, with the whole ledger of the sample path, for the other window size (--size 1366x768)
 //   node play.mjs --from 8           only what follows the ending: the levels played again from the map, the locked sign and the nurse
 //   node play.mjs --size 1024x768  another window (the default is 1280x720, so a level has 1280x680 under the bar of the game)
+//   node play.mjs --music          also prints every change of the music and its loudness then (31 December 2026)
 //   node play.mjs --no-glow        leaves the glow out, which takes less memory
 //   node play.mjs --journey        plays the bus ride of the opening too (it is left out by default with ?journey=off, because it takes long on this machine)
 // It serves docs/redesign on port 9571 with its own server and uses the pre-installed Playwright Chromium with software WebGL. It saves a picture of the map
@@ -33,6 +34,10 @@ const ID = ['0-opening', '1-pilot-licence', '2-landing-pads', '3-sky-rules', '4-
 async function openGame(query, clear = true) { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(T);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE ERROR', m.text().slice(0, 300)); } });
   if (clear) await p.addInitScript(() => { try { if (window === window.top && !sessionStorage.getItem('played')) { localStorage.clear(); sessionStorage.setItem('played', '1'); } } catch (e) { /* no record */ } });
+  if (args.includes('--music')) { await p.exposeFunction('heardMusic', (s) => console.log('   MUSIC', s)); await p.addInitScript(() => { if (window !== window.top) return;   // every change the game's music is told of, and what the music is then (BUILD-PLAN.md, 2.19)
+    const where = () => { let step = ''; try { step = window.game.frame.contentWindow.sky.step || ''; } catch (e) { /* on the map */ } const g = window.game || {}; return `${g.playing >= 0 ? `level ${g.playing} ${step}` : 'map'}${g.ending ? ` ending:${document.body.dataset.ending || ''}` : ''}`; };
+    addEventListener('engage:music', (e) => window.heardMusic(`told ${JSON.stringify(e.detail)} at ${where()}`)); let was = '';
+    setInterval(() => { try { const m = window.game.music(), s = m.state, now = `stage ${s.stage}, mood ${s.mood}, much ${s.much}, dip ${s.dip}, layers ${s.layers.join('+') || 'none'}`; if (now !== was) { was = now; const f = (v) => (v == null ? v : +v.toFixed(3)); setTimeout(() => { const a = window.game.music(); window.heardMusic(`${now} at ${where()} | after 1.4 s: loudness ${f(a.loudness)}, playing ${a.now ? `${a.now.name} ${f(a.now.gain)}` : 'nothing'}, mood gain ${f(a.state.moodGain)}, layers ${JSON.stringify(a.state.layerGains)}`); }, 1400); } } catch (e) { /* not ready */ } }, 150); }); }
   await p.goto(`${URL}?${args.includes("--no-glow") ? "plain=1" : "fx=on"}${journey ? '' : '&journey=off'}${query ? `&${query}` : ''}`); await p.waitForFunction(() => window.game, null, { timeout: T }); return p; }
 // every word in sight on the game's own page: cut, past the window, or under 14 pixels (the levels check their own words with their own scripts)
 const checkWords = (p, name) => p.evaluate(() => { const bad = [], vw = innerWidth, vh = innerHeight;

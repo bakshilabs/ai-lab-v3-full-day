@@ -8,6 +8,8 @@ import { newScene, tw, wait, run, ease, back, plate, hitBox, glowMarks, glide, v
 import { planTag } from '../../level-kit/shell.js';
 import { beep, chime } from '../../level-kit/sound.js';
 import { runLevel } from '../../level-kit/flow.js';
+import { withBeats } from '../land/beats.js';   // the engagement round, 31 Dec 2026 (docs/redesign/engagement/BUILD-PLAN.md, section 2.1)
+import { music } from '../../engage/breath.js';
 import { LIGHT, badgeRow, setFlag, flagN } from './parts.js';
 import { buildValley, SITEX, HOMEX, VIEWS, walks } from './valley.js';
 import { walkingBus } from './bus.js';
@@ -67,9 +69,9 @@ function valley() { const s = newScene(44, { ...LIGHT, tx: -1, sun: [20, 36, 30]
   // the play break: the walking bus that comes from the right-hand side of the school. Its length follows the plan
   s.playBreak = async (pick, api) => { hideAll(); strips.hidden = true; const X = SITEX[plans[pick].site], w = walks(X), ids = HOMEX.map((x, i) => i).filter((i) => w[i] && HOMEX[i] > X).sort((a, b) => HOMEX[b] - HOMEX[a]), other = HOMEX.map((x, i) => i).filter((i) => w[i] && HOMEX[i] < X), cars = HOMEX.map((x, i) => i).filter((i) => !w[i]).sort((a, b) => Math.abs(HOMEX[a] - X) - Math.abs(HOMEX[b] - X)), n = ids.length + other.length;
     const bus = walkingBus(s, { ids, other, cars, farm: ids[0] >= 6, onMark: (m) => { s.mark = m; }, doneSay: `${n} children walked to school today${cars.length ? `, and ${cars.length} came by car` : ', and nobody needed a car'}.` }, api);
-    s.scene = bus.scene; s.busTick = bus.tick; await bus.play(); };
+    s.scene = bus.scene; s.busTick = bus.tick; s.band = true; await bus.play(); };
   const near = (X) => ({ eye: [X * 0.75, 4.4, 44], at: [X * 0.75, 6.6, -6], fov: 26 });
-  const show = (pick, pose) => { s.scene = wide; s.busTick = null; hideAll(); const site = plans[pick].site, X = SITEX[site]; V.clear(); only([site]); V.stops(X, s.mark); if (pose) V.settle(X, { bus: true, mark: s.mark }); return X; };
+  const show = (pick, pose) => { s.scene = wide; s.busTick = null; if (s.band) { s.band = false; for (const n of ['pulse', 'shaker', 'drone', 'bells']) music({ layer: n, on: null }); }   /* the walking bus has gone in, and its parts of the music stop */ hideAll(); const site = plans[pick].site, X = SITEX[site]; V.clear(); only([site]); V.stops(X, s.mark); if (pose) V.settle(X, { bus: true, mark: s.mark }); return X; };
   s.town = async (pick) => { const X = show(pick, false); Object.assign(s, copy(VIEWS.wide)); glide({ eye: [-1, 4.6, 70], at: [-1, 6.4, -4], fov: 26 }, 6); beep(830, 1.4, 'sine', 0.12); await V.morning(X, { bus: true, mark: s.mark }); await glide(near(X), 2.2); };
   s.swap = (pick) => { const X = show(pick, true), v = near(X); v.at[1] = 8.4; glide(v, 1.2); chime(); };   // a little lower in the picture, so that the sign with the first result does not cover the bell
   // the recap: a tap on one of the three places. Any answer goes on
@@ -82,5 +84,5 @@ function valley() { const s = newScene(44, { ...LIGHT, tx: -1, sun: [20, 36, 30]
 // Inside the whole game (docs/redesign/concepts/game/) the level is held in a frame with ?next= in its address. There the last picture must not say that the trial level has ended
 const FRAMED = window.parent !== window && new URLSearchParams(location.search).has('next');
 // ---- 4. hand it all to the kit ----------------------------------------------------------------------------------------------------------
-runLevel({ place: { number: 6, town: 'Eco Town', level: 'School' }, words, plans, results, after, scene: valley,
-  ends: (pick, s) => [{ step: words.endT, say: [words.endSay, ...(s.mark && s.mark.took ? [words.endMark[s.mark.fork]] : []), ...(FRAMED ? [] : [words.end])], go: () => s.closing(pick ?? 0) }] });
+runLevel(withBeats({ place: { number: 6, town: 'Eco Town', level: 'School' }, words, plans, results, after, scene: valley,
+  ends: (pick, s) => [{ step: words.endT, say: [words.endSay, ...(s.mark && s.mark.took ? [words.endMark[s.mark.fork]] : []), ...(FRAMED ? [] : [words.end])], go: () => s.closing(pick ?? 0) }] }));

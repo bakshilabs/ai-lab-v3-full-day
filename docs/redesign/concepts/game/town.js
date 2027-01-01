@@ -4,7 +4,11 @@
 // It uses the block helpers and the stage of the level kit and changes nothing in them.
 import { B, blk, group, fig, place, soft, hash, FAMILY, SHIRTS, SKIN, HAIR } from '../level-kit/blocks.js';
 import { cottage, tree, pine, tomato, lettuce, dust, GL } from '../kit-v2.js';
-import { THREE, newScene, tw, wait, ease, back, run, plate, hitBox, glowMarks, glide, hot, drawSky } from '../level-kit/stage.js';
+import { THREE, newScene, tw, wait, ease, back, run, plate, hitBox, glowMarks, glide, hot, drawSky, cam, canvas } from '../level-kit/stage.js';
+// the engagement round, 31 Dec 2026 (docs/redesign/engagement/BUILD-PLAN.md, section 2.1: ET-9 and ET-10)
+import { ringAt, tickBursts, unit } from '../levels/land/beats.js';
+import { sfx, scale, chord } from '../engage/sound.js';
+import { wave, pulse } from '../engage/wave.js';
 
 // where each place is: front row from left to right, then the back row, on higher ground, from right to left. y is the height of its ground
 export const SPOTS = [[-11, 0, 5], [0, 0, 5], [11, 0, 5], [11, 3.2, -9.4], [0, 3.2, -9.4], [-11, 3.2, -9.4]];
@@ -93,7 +97,7 @@ export function makeTown({ built = new Set(), next = 0, dusk = false, onPick = (
   // the six places. Each has its plot and, when it is done, what was built there
   const places = SPOTS.map(([x, y, z], i) => { const p = { i, g: group(g, x, y, z), site: null, home: null, people: [], mark: null }; p.site = group(p.g); plot(p.site);
     p.mark = glowMarks(place(p.g, 0, 0, PW + 0.9, PD + 0.9, 0.02, { clear: 0.55 })); p.mark.visible = false;
-    p.lure = hitBox(s, p.g, 0, 0, 0, PW + 1, 6, PD + 1, () => s.open || s.toys, () => (s.open ? onPick(i) : s.poke(i)), { lureCan: () => s.open }).lure; return p; });
+    p.lure = hitBox(s, p.g, 0, 0, 0, PW + 1, 6, PD + 1, () => s.open || s.toys, () => (s.open ? onPick(i) : s.poke(i)), { lureCan: () => s.open }); p.box = p.lure.mesh; p.lure = p.lure.lure; return p; });
   // the yellow lure of the place that comes next is the strongest; the places that can be played again have a quieter one (owner, 7 Dec 2026)
   s.lureNext = (n) => { for (const p of places) if (p.lure) p.lure.small = p.i !== n; }; s.lureNext(next);
   const raise = (p) => { if (p.home) return; p.home = group(p.g); p.people = BUILD[p.i](p.home, dusk, s).map((f) => ({ f, y: f.position.y })); p.site.visible = false; if (s.onRaise) s.onRaise(p.i); };
@@ -111,17 +115,31 @@ export function makeTown({ built = new Set(), next = 0, dusk = false, onPick = (
   s.signAt = (i, isBuilt) => { const [x, y, z] = SPOTS[i]; return isBuilt ? [x + [0, 0, 0, 0, 2.2, 1.2][i], y + [4.6, 4.2, 6.4, 4.4, 4.6, 5.2][i], z] : [x, y + 2.3, z]; };
   // a place is built: the plot goes, dust rises and the place grows out of the ground. Then the family walks on to the place that comes next
   s.build = async (i) => { const me = run, p = places[i]; if (p.home) return true; mark(-1); raise(p); const d = group(p.g); dust(d, 0, 0.2, 0, 3.4, 16); p.home.scale.set(1, 0.01, 1);
-    await tw(1.3, (t) => { p.home.scale.y = Math.max(0.01, back(t)); d.scale.setScalar(1 + t * 0.7); d.position.y = t * 1.6; d.visible = t < 0.95; }); if (me !== run) return false; d.visible = false; return true; };
+    // it grows in four beats of 0.3 seconds, to a quarter, a half, three quarters and the whole of its height, each with the next note and a knock, and the last with a ring of dust
+    const notes = scale({ steps: 4 }); let beat = 0; await tw(1.3, (t) => { const q = Math.min(3, Math.floor(t * 1.3 / 0.3 + 1e-6)), k = Math.min(1, t * 1.3 / 0.3 - q); p.home.scale.y = Math.max(0.01, (q + (q < 3 ? ease(k) : back(k))) / 4); d.scale.setScalar(1 + t * 0.7); d.position.y = t * 1.6; d.visible = t < 0.95;
+      while (me === run && beat < q + (k >= 1 ? 1 : 0)) { beat++; notes.next(); sfx('knock'); if (beat === 4) { const [x, y, z] = SPOTS[i]; ringAt('dust', [x, y + 0.15, z], 5.2, 0.6); } } }); if (me !== run) return false; d.visible = false; return true; };
   s.walkTo = async (i) => { const me = run, from = at.t, to = i < 0 ? MIDDLE : STOPS[i]; mark(-1); if (Math.abs(to - from) > 0.01) await tw(Math.min(3.2, 0.6 + Math.abs(to - from) * 0.09), (t) => { at.t = from + (to - from) * ease(t); stand(); fam.position.y += Math.abs(Math.sin(t * 16)) * 0.14; }); if (me !== run) return false; mark(i); return true; };
   // for the closing picture the camera comes down to the family in the middle of the town
   s.closer = () => glide({ eye: [1.5, 6.4, 27.5], at: [0, 3.1, -1], fov: 36 }, 2.4);
-  s.tick = (t) => { for (const h of s.spin) h.rotation.z = t * 1.1; for (const p of places) p.people.forEach((q, k) => { q.f.position.y = q.y + (p.hop || 0) + Math.abs(Math.sin(t * (dusk ? 3.2 : 2) + k * 1.7 + p.i)) * (dusk ? 0.16 : 0.05); }); if (dusk) fam.children.forEach((m, k) => { m.position.y = Math.abs(Math.sin(t * 3 + k)) * 0.12; }); };
+  s.tick = (t, dt) => { tickBursts(dt); for (const h of s.spin) h.rotation.z = t * 1.1; for (const p of places) p.people.forEach((q, k) => { q.f.position.y = q.y + (p.hop || 0) + Math.abs(Math.sin(t * (dusk ? 3.2 : 2) + k * 1.7 + p.i)) * (dusk ? 0.16 : 0.05); }); if (dusk) fam.children.forEach((m, k) => { m.position.y = Math.abs(Math.sin(t * 3 + k)) * 0.12; }); };
   // For the Mission Debrief (7 Dec 2026). flash(i) makes the windows and lights of place i flash once (every place when i is -1); poke(i) is a click on a place while the
   // town is only alive (s.toys): its people hop and its windows flash, and onPoke(i) lets the page play the soft note. Nothing here can be pressed like a button
   s.toys = false; s.onPoke = null;
   s.flash = (i) => { const me = run, list = i < 0 ? places : [places[i]], mats = [];
     for (const p of list) if (p && p.home) p.home.traverse((m) => { if (m.isMesh && m.material && m.material.isMeshBasicMaterial && m.material.visible !== false) { if (!m.userData.own) { m.material = m.material.clone(); m.userData.own = true; m.userData.base = m.material.color.clone(); } mats.push(m); } });
     return tw(1.1, (t) => { if (me !== run) return; const k = 1 + Math.sin(Math.min(1, t) * Math.PI) * 1.6; for (const m of mats) m.material.color.copy(m.userData.base).multiplyScalar(k); }); };
+  // The closing picture begins with every window dark (ET-10). A place lights when the pointer passes over it, with the next note and one bead of light along the path to the next place. When all six are lit, or after six
+  // seconds without the pointer moving, the rest light in a wave and a large chord plays. It gives true when the town is lit, and false if the page has gone on to another picture meanwhile
+  const LIT = new Set(['ffe27a', 'fff0a0', 'ffd98a', 'ffc4e6']), NIGHTPANE = new THREE.Color('#33415f');
+  s.lightUp = async () => { const me = run, lit = new Set(), notes = scale({ steps: 6 }), ray = new THREE.Raycaster(), v = new THREE.Vector2(); let quiet = 0;
+    for (const p of places) { p.lamps = []; if (p.home) p.home.traverse((m) => { if (!m.isMesh || !m.material || !m.material.isMeshBasicMaterial || m.material.visible === false) return; const c = m.userData.own ? m.userData.base : m.material.color; if (Math.max(c.r, c.g, c.b) <= 1.001 && !LIT.has(c.getHexString())) return;
+      if (!m.userData.own) { m.material = m.material.clone(); m.userData.own = true; m.userData.base = m.material.color.clone(); } p.lamps.push({ m, o: m.material.opacity }); }); }
+    const shine = (p, k) => { for (const { m, o } of p.lamps) { m.material.color.copy(NIGHTPANE).lerp(m.userData.base, k); if (m.material.transparent) m.material.opacity = o * k; } }; for (const p of places) shine(p, 0);
+    const light = (i) => { if (lit.has(i)) return false; lit.add(i); tw(0.35, (k) => { if (me === run) shine(places[i], ease(k)); }); return true; };
+    const bead = (i) => { if (i > 4) return; const path = [], a = STOPS[i], b = STOPS[i + 1]; for (let k = 0; k <= 16; k++) { const [x, y, z] = lineAt(a + (b - a) * k / 16); path.push([x, y + 0.5, z]); } pulse({ THREE, scene: s.scene, path, sec: 0.9, unit: unit([0, 1.5, 0], { pulse: true }) }); };
+    const over = (e) => { quiet = 0; const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v, cam); const h = places.map((p) => [p, ray.intersectObject(p.box, false)[0]]).filter((q) => q[1]).sort((a, b) => a[1].distance - b[1].distance)[0]; if (h && light(h[0].i)) { notes.next(); bead(h[0].i); } };
+    addEventListener('pointermove', over); addEventListener('pointerdown', over); while (me === run && lit.size < 6 && quiet < 6) { await wait(0.1); quiet += 0.1; } removeEventListener('pointermove', over); removeEventListener('pointerdown', over); if (me !== run) return false;
+    const rest = places.filter((p) => !lit.has(p.i)); if (rest.length) await wave({ from: lineAt(MIDDLE), things: rest.map((p) => ({ at: SPOTS[p.i], on: () => light(p.i) })), sec: 1.2, size: 'l' }); else { await wait(0.35); chord({ size: 'l' }); } if (me !== run) return false; await wait(0.4); return me === run; };
   s.poke = (i) => { const p = places[i]; if (!p || !p.home) return; if (s.onPoke) s.onPoke(i); s.flash(i); const me = run; tw(0.5, (t) => { if (me !== run) return; p.hop = Math.sin(Math.min(1, t) * Math.PI) * 0.6; }); };
   s.spot = (name, i) => { const [x, y, z] = SPOTS[i]; return [x, y + 1, z]; };
   return s; }

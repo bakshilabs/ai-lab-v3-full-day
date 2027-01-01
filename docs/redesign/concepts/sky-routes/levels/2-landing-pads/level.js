@@ -5,6 +5,7 @@ import { $, ui, says, setStep, setTray, setPlace, btn, esc, MARK } from '../../.
 import { THREE, newScene, setScene, start, tw, wait, plate, cam, canvas, view, QS, SPEED, ease, project } from '../../../level-kit/stage.js';
 import * as stage from '../../../level-kit/stage.js';
 import { skyPress, lure } from '../../press/press.js';
+import { heldBreath, bright } from '../../district/tune.js';
 import { blk, group, patTex } from '../../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
@@ -530,6 +531,7 @@ function clickSend(P) { if (S.step !== 'send' || !P.site || P.sent || S.locked |
 let CLOSEHOLD = false; const untilFree = async (P) => { while (CLOSEHOLD && P.holdMe) await new Promise((r) => setTimeout(r, 100)); };
 async function send(P) {
   const me = stage.run, f = F(), st = sites[P.site], [x, y, z] = [st.x, st.y, st.z], top = y + 0.75, n = P.site;
+  if (!S.pads.some((Q) => Q.sent)) heldBreath();   // the test begins with the first pad that is sent
   clearPreview(P); P.sent = true; P.busy = true; P.holdMe = CLOSEHOLD;   /* only a pad sent while the hold is on is held */
    beep(700, 0.08); pressFx(P); let hm = null; try { hm = SKY.hum('drone'); hm.near(0.35); } catch (e) { /* no sound */ } const m0 = S.clockMin; tw(5 * f, (k) => clockTo(m0 + Math.round(20 * k)));
   const last = S.pads.every((Q) => Q.sent); if (last) { S.locked = true; S.sentAt = performance.now(); }
@@ -587,7 +589,7 @@ async function finish(me) {
   await wait(4 * f + 0.1); finishing = false; if (me !== stage.run) return;
   counts.longestWait = Math.max(counts.longestWait, Math.round((performance.now() - S.sentAt) / 1000 * SPEED * 10) / 10);
   S.tries.push({ sites: placedSites(), market: S.mk }); S.shown = S.tries.length - 1; showResult();
-  if (Mo.results(placedSites(), S.mk).allGood) goodWave();
+  if (Mo.results(placedSites(), S.mk).allGood) { goodWave(); bright(); }
 }
 // every check is good: a wave of warm light in the fleet's colour runs out across the town from the Sky Tower, and the people it passes cheer
 const WAVEG = new THREE.RingGeometry(0.86, 1, 128);

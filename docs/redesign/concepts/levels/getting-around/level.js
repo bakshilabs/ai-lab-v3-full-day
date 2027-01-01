@@ -8,6 +8,7 @@ import { meter, btn, esc, $, setTray, CUT } from '../../level-kit/shell.js';
 // Instructions that only repeat what a button already says are taken out of Florence's band (owner, 7 Dec 2026; docs/redesign/CLICKABLE-AND-CLUTTER.md). The words are not changed.
 CUT.push('Tap a word for each gap. Then ask Florence to suggest plans.', 'Press the button to test them.');
 import { runLevel } from '../../level-kit/flow.js';
+import { withBeats } from '../land/beats.js';   // the engagement round, 31 Dec 2026
 import { makePlace } from './place.js';
 
 // ---- the words (placeholders) -----------------------------------------------------------------------------------------------------------
@@ -87,6 +88,6 @@ const hooks = { tag: (i) => `${plans[i].icon}<span><b>${esc(plans[i].lines[0])}<
 
 // Inside the whole game the level is held in a frame and has "?next=" in its address. The last picture then does not say that it is the end of a trial level.
 const FRAMED = window.parent !== window && new URLSearchParams(location.search).has('next');
-runLevel({ place: { number: 2, town: 'Eco Town', level: 'Getting around' }, words: W, plans, results, evidence: cards, scene: () => makePlace(W, hooks),
+runLevel(withBeats({ place: { number: 2, town: 'Eco Town', level: 'Getting around' }, words: W, plans, results, evidence: cards, scene: () => makePlace(W, hooks),
   after: (i, s) => { const m = s.now(i); return `${W.afterWalk(m.walkers)} ${W.afterTrees(m.kept)}`; },
-  ends: (pick, s) => [{ step: W.endT, say: [...(s.now(pick).gran ? W.endSay : W.endCar), ...(FRAMED ? [] : [W.end])], go: () => s.walkHome(pick) }] });
+  ends: (pick, s) => [{ step: W.endT, say: [...(s.now(pick).gran ? W.endSay : W.endCar), ...(FRAMED ? [] : [W.end])], go: () => s.walkHome(pick) }] }));

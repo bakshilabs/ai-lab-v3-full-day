@@ -7,6 +7,8 @@ import { cottage } from '../kit-v2.js';
 import { beep } from '../level-kit/sound.js';
 import { makeAlive, sway, hop } from './alive.js';
 import { person, LOOKS } from './people.js';
+import { sfx } from '../engage/sound.js';
+import { reduced } from '../engage/base.js';
 
 export const VIEW = { eye: [0, 1.9, 15], at: [0, 0.75, 0], fov: 34 };
 export const AT = { tree: [-6.2, -0.4], florence: [-3.0, 7.3], cart: [-0.9, 7.0], bench: [1.4, 0.6], shade: [-3.0, 0.45], sun: [1.3, 2.7], gate: [1.35, 4.8], swing: [5.2, -3.4], swingBench: [-0.4, -0.7], swingRoom: [2.9, 2.7], bed: [4.0, 5.1], pond: [9.4, -1.5], kids: [1.25, -1.1], granTree: [-4.4, -0.9] };
@@ -34,7 +36,7 @@ export function buildPark(s) {
   // ---- the pond, with two ducks and reeds --------------------------------------------------------------------------------------------------------------
   const [px, pz] = AT.pond, pond = group(g, px, 0, pz); B(pond, 0, 0, 5.8, 6.2, 0, 0.05, '#e2d3ab', { shadow: false }); B(pond, 0, 0, 5.2, 5.6, 0.03, 0.04, '#4fb3d9', { shadow: false }); const ripples = [0, 1, 2].map((i) => B(pond, -1.4 + i * 1.3, -1 + i * 0.9, 0.9, 0.09, 0.07, 0.012, '#c8ecf8', { shadow: false }));
   for (let i = 0; i < 9; i++) B(pond, 1.7 + hash(i, 5) * 0.9, -2 + hash(i, 6) * 1.3, 0.07, 0.07, 0, 0.7 + hash(i, 7) * 0.5, '#4f9a4a');
-  const ducks = [[-0.6, 0.6, 0.5], [0.7, -0.7, -0.8]].map(([x, z, r], i) => { const d = group(pond, x, 0.06, z); d.rotation.y = r; B(d, 0, 0, 0.32, 0.5, 0, 0.2, '#fdfaf0'); B(d, 0, 0.22, 0.2, 0.2, 0.16, 0.24, i ? '#2f7d4c' : '#fdfaf0'); B(d, 0, 0.36, 0.12, 0.12, 0.24, 0.06, '#e58a2e'); A.add(d, () => hop(d, 0.25), () => beep(420, 0.07, 'triangle')); return d; }); A.add(pond, () => (t) => { ripples.forEach((r, i) => { r.scale.x = 1 + Math.sin(t * 6 + i) * 0.5; }); return t < 1.2; }, () => beep(700, 0.08, 'sine'));
+  const ducks = [[-0.6, 0.6, 0.5], [0.7, -0.7, -0.8]].map(([x, z, r], i) => { const d = group(pond, x, 0.06, z); d.rotation.y = r; B(d, 0, 0, 0.32, 0.5, 0, 0.2, '#fdfaf0'); B(d, 0, 0.22, 0.2, 0.2, 0.16, 0.24, i ? '#2f7d4c' : '#fdfaf0'); B(d, 0, 0.36, 0.12, 0.12, 0.24, 0.06, '#e58a2e'); const tail = d.userData.tail = group(d, 0, 0.12, -0.24); B(tail, 0, -0.09, 0.16, 0.18, 0, 0.09, '#fdfaf0'); A.add(d, () => hop(d, 0.25), () => beep(420, 0.07, 'triangle')); return d; }); A.add(pond, () => (t) => { ripples.forEach((r, i) => { r.scale.x = 1 + Math.sin(t * 6 + i) * 0.5; }); return t < 1.2; }, () => beep(700, 0.08, 'sine'));
   // ---- the town behind: a hedge and stepped roofs ---------------------------------------------------------------------------------------------------------
   texBox(g, 0, -10.5, 60, 1.1, 0, 1.05, tileMat('leaf', '#5fa24f'), 1.2, 1.2);
   const roofs = ['#d2553a', '#3f78b5', '#2e9b5a', '#c98a3a', '#8a5fc2', '#d2553a', '#2f9c9c'], walls = ['#fbf1dc', '#ffe3c7', '#e9f0f4', '#fff7e6'];
@@ -47,7 +49,7 @@ export function buildPark(s) {
   const bench = group(g), W = '#c98a4a'; for (const z of [-0.16, 0.06, 0.28]) B(bench, 0, z, 1.9, 0.18, 0.44, 0.08, W); for (const y of [0.66, 0.88]) B(bench, 0, -0.32, 1.9, 0.08, y, 0.16, W); for (const sx of [-0.78, 0.78]) { B(bench, sx, 0.06, 0.12, 0.6, 0, 0.44, '#2f6f6a'); B(bench, sx, -0.36, 0.12, 0.08, 0.4, 0.66, '#2f6f6a'); B(bench, sx, 0.02, 0.1, 0.5, 0.7, 0.07, '#2f6f6a'); }
   const swing = group(g), red = '#d8503c'; for (const sx of [-1.05, 1.05]) for (const q of [-1, 1]) { const l = B(swing, sx, q * 0.42, 0.13, 0.13, 0, 2.3, red); l.rotation.x = -q * 0.36; } B(swing, 0, 0, 2.4, 0.16, 2.14, 0.16, red); const seat = group(swing, 0, 2.2, 0); for (const sx of [-0.36, 0.36]) B(seat, sx, 0, 0.05, 0.05, -1.62, 1.62, '#4a556e'); B(seat, 0, 0, 0.86, 0.34, -1.68, 0.09, '#2b6aa8');
   const bed = group(g); B(bed, 0, 0, 2.2, 0.95, 0, 0.3, '#b8764a'); B(bed, 0, 0, 2.04, 0.8, 0.24, 0.08, '#6b4630'); const blooms = []; for (let i = 0; i < 14; i++) { const f = group(bed, -0.88 + (i % 7) * 0.29, 0.3, (i < 7 ? -0.2 : 0.18) + hash(i, 9) * 0.08), h = 0.24 + hash(i, 8) * 0.22; B(f, 0, 0, 0.05, 0.05, 0, h, '#3f8f45'); B(f, 0, 0, 0.2, 0.2, h, 0.15, ['#f08ab8', '#ffffff', '#8f6fd0', '#ef6a4c'][i % 4]); blooms.push(f); }
-  for (const [o, m] of [[bench, () => hop(bench, 0.12)], [swing, () => sway(seat, 'x', 0.4, 2, 1.4)], [bed, () => (t) => { blooms.forEach((f, i) => { f.rotation.z = Math.sin(t * 9 + i) * 0.25 * Math.max(0, 1 - t); }); return t < 1; }]]) A.add(o, () => (k.riding && o === swing ? () => false : m()), thud);
+  for (const [o, m] of [[bench, () => hop(bench, 0.12)], [swing, () => sway(seat, 'x', 0.4, 2, 1.4)], [bed, () => (t) => { blooms.forEach((f, i) => { f.rotation.z = Math.sin(t * 9 + i) * 0.25 * Math.max(0, 1 - t); }); return t < 1; }]]) A.add(o, () => (k.riding && o === swing ? () => false : m()), o === swing ? () => (k.riding ? k.push() : thud()) : thud);
   const THINGS = { bench, swing, bed }, ONCART = { bench: [-0.5, 0.56, 0.2, 0.46], swing: [0.45, 0.56, 0, 0.44], bed: [-0.42, 0.56, -0.24, 0.4] };
   const sit = (o, x, y, z, q) => { o.position.set(x, y, z); o.userData.y0 = y; o.scale.setScalar(q); };
 
@@ -59,6 +61,14 @@ export function buildPark(s) {
   // ---- the blue patch: each block's shadow at 12:00 is the outline of its eight corners pushed along the sun; all of them are painted as one shape ---------------------------------
   const PW = 9, PD = 6, pc = document.createElement('canvas'); pc.width = 900; pc.height = 600; { const x = pc.getContext('2d'), X0 = tx + 2.2 - PW / 2, Z0 = tz - PD / 2; x.fillStyle = '#fff'; for (const [bx0, bz0, w, d, y, h] of TREE) { const pts = []; for (const a of [-1, 1]) for (const b of [-1, 1]) for (const yy of [y, y + h]) pts.push([(tx + bx0 + a * w / 2 + yy * SHADOW[1][0] - X0) * 100, (tz + bz0 + b * d / 2 + yy * SHADOW[1][1] - Z0) * 100]); const H = hull(pts); x.beginPath(); H.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.fill(); } }
   const patch = new THREE.Mesh(new THREE.PlaneGeometry(PW, PD), new THREE.MeshBasicMaterial({ color: '#2f8df0', alphaMap: new THREE.CanvasTexture(pc), transparent: true, opacity: 0.55, depthWrite: false })); patch.rotation.x = -Math.PI / 2; patch.position.set(tx + 2.2, 0.03, tz); patch.visible = false; g.add(patch);
+
+  // the edge of the same shape, a band 0.28 wide, which brightens once when the shadow has come to the patch (SH-4)
+  const ec = document.createElement('canvas'); ec.width = 900; ec.height = 600; { const x = ec.getContext('2d'); for (let i = 0; i < 16; i++) x.drawImage(pc, Math.cos(i * Math.PI / 8) * 28, Math.sin(i * Math.PI / 8) * 28); x.globalCompositeOperation = 'destination-out'; x.drawImage(pc, 0, 0); }
+  const edge = new THREE.Mesh(patch.geometry, new THREE.MeshBasicMaterial({ color: '#fff3d6', alphaMap: new THREE.CanvasTexture(ec), transparent: true, opacity: 0, depthWrite: false })); edge.rotation.x = -Math.PI / 2; edge.position.copy(patch.position); edge.position.y = 0.035; edge.visible = false; g.add(edge);
+
+  // ---- the sun that the child turns: blocks in the sky, far behind the houses. share 0 is its place at 10:30 and 1 at 12:00. It is yellow while it can be pressed and warm white afterwards (SH-3)
+  const sky = group(g), skyM = M('#ffd257', { unlit: true, raw: true }).clone(); skyM.fog = false; { B(sky, 0, 0, 2.5, 0.5, -1.25, 2.5, '', { mat: skyM, shadow: false }); for (let i = 0; i < 8; i++) { const r = group(sky); r.rotation.z = i * Math.PI / 4; B(r, 0, 0, 0.42, 0.4, i % 2 ? 1.75 : 1.5, 0.6, '', { mat: skyM, shadow: false }); } } sky.visible = false;
+  const skyAt = (q) => [14.1 - 22.8 * q, 11.6 + 1.7 * Math.sin(Math.max(0, q) * Math.PI / 2), -45], skySun = { g: sky, at: skyAt, set(q) { sky.position.set(...skyAt(q)); }, told() { skyM.color.set('#fff3d6'); } }; skySun.set(0);
 
   // ---- the family, the ball and the cyclists ------------------------------------------------------------------------------------------------------------------------------------
   const folk = Object.fromEntries(Object.entries(LOOKS).map(([n, l]) => { const p = person(g, l); p.g.visible = false; A.add(p.g, () => { p.poke(); return () => false; }, () => beep(n === 'gran' ? 440 : n === 'mina' ? 620 : 760, 0.09)); return [n, p]; }));
@@ -73,11 +83,16 @@ export function buildPark(s) {
 
   // ---- time: the sign, the sun and the haze of light move together ---------------------------------------------------------------------------------------------------------------------------
   const time = (q) => { const x = SHADOW[0][0] + (SHADOW[1][0] - SHADOW[0][0]) * q, z = SHADOW[0][1] + (SHADOW[1][1] - SHADOW[0][1]) * q; s.sun.position.set(-x * 34, 34, -z * 34); s.sun.target.position.set(0, 0, 0); fill.intensity = 0.95 + NOON * q; sign(630 + 90 * q); };
-  const k = { THREE, disc, A, tree, pond, ducks, cart, THINGS, seat, folk, ball, bikes, patch, outline, clearOutlines, sign: sg, time, quiet: false, riding: null, heat, thud, clouds,
+  // the ducks hurry one metre away from a splash at (x, z), and shake their tails there (SH-5)
+  const scatter = (x, z, tw) => Promise.all(ducks.map(async (d) => { const a = d.position.clone(), l = [a.x + px - x, a.z + pz - z], n = Math.hypot(...l) || 1, way = Math.atan2(l[0], l[1]); await tw(1.1, (q) => { const e = 1 - (1 - q) ** 2; d.rotation.y = way + (reduced() ? 0 : Math.sin(q * 22) * 0.12); d.position.x = a.x + l[0] / n * e; d.position.z = a.z + l[1] / n * e; }); if (!reduced()) await tw(0.7, (q) => { d.userData.tail.rotation.y = Math.sin(q * 28) * 0.6 * (1 - q); }); }));
+  // one push of the swing: a third more of its arc, up to twice, settling over 4 seconds (SH-6)
+  let more = 0, from = 0, age = 9, arc = 1;
+  const push = () => { sfx('creak'); if (!reduced()) { from = Math.min(1, more + 1 / 3); age = 0; } };
+  const k = { THREE, disc, edge, skySun, scatter, push, arc: () => arc, A, tree, pond, ducks, cart, THINGS, seat, folk, ball, bikes, patch, outline, clearOutlines, sign: sg, time, quiet: false, riding: null, heat, thud, clouds,
     onCart() { for (const [n, [x, y, z, q]] of Object.entries(ONCART)) sit(THINGS[n], AT.cart[0] + x, y, AT.cart[1] + z, q); },
     put(n, [x, z]) { sit(THINGS[n], x, 0, z, 1); },
     drop(sec, x, z) { drops.forEach((d) => { d.visible = true; }); return { frame(q) { drops.forEach((d, i) => { const a = i * 0.785; d.position.set(x + Math.cos(a) * q * 1.1, 0.1 + Math.sin(q * Math.PI) * (0.9 + (i % 3) * 0.25), z + Math.sin(a) * q * 0.8); }); }, end() { drops.forEach((d) => { d.visible = false; }); } }; },
-    tick(t, dt) { for (const p of Object.values(folk)) p.tick(t, dt); for (const b of bikes) if (b.visible) b.rider.tick(t, dt); A.tick(dt); ducks.forEach((d, i) => { d.position.x += Math.sin(t * 0.4 + i * 3) * 0.002; }); if (heat.visible) { heat.rotation.z = t * 0.6; heat.scale.setScalar(1 + Math.sin(t * 5) * 0.12); } clouds.forEach((c) => { c.position.x += dt * 0.12; }); if (k.riding) { const a = Math.sin(t * 2.3) * 0.5; seat.rotation.x = a; } } };
+    tick(t, dt) { for (const p of Object.values(folk)) p.tick(t, dt); for (const b of bikes) if (b.visible) b.rider.tick(t, dt); A.tick(dt); ducks.forEach((d, i) => { d.position.x += Math.sin(t * 0.4 + i * 3) * 0.002; }); if (heat.visible) { heat.rotation.z = t * 0.6; heat.scale.setScalar(1 + Math.sin(t * 5) * 0.12); } clouds.forEach((c) => { c.position.x += dt * 0.12; }); age += dt; more = from * Math.max(0, 1 - age / 4); arc += (1 + more - arc) * Math.min(1, dt * 6); if (k.riding) { const a = Math.sin(t * 2.3) * 0.5 * arc; seat.rotation.x = a; } } };
   time(0); k.onCart(); return k; }
 
 function hull(p) { const a = [...p].sort((m, n) => m[0] - n[0] || m[1] - n[1]), cr = (o, m, n) => (m[0] - o[0]) * (n[1] - o[1]) - (m[1] - o[1]) * (n[0] - o[0]), half = (l) => { const h = []; for (const q of l) { while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } h.pop(); return h; }; return [...half(a), ...half(a.reverse())]; }

@@ -1,0 +1,14 @@
+// Proves the engagement round of the closing (SR-4): the last flight is the child's. Two ways, with the real mouse: steer and drop seeds; and do nothing after the click.
+//   node engage.mjs [--old <folder>] [--calm] [--only steer,nothing] [--port 7443]      see ../../game/engage-kit.mjs
+import path from 'path'; import { fileURLToPath } from 'url'; import { lab, want, OLD, CALM } from '../../game/engage-kit.mjs';
+const L = await lab(path.dirname(fileURLToPath(import.meta.url))), pre = CALM ? 'calm-' : '';
+async function begin() { const p = await L.open('levels/6-closing/index.html?fx=on&record=sample&seg=farewell', { ready: () => window.sky && window.sky.step === 'farewell' }); await p.until(() => !!document.querySelector('.ring[data-k="drone"]')); await p.go(800, 100);
+  const b = await p.locator('.ring[data-k="drone"]').boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.go(300); await p.mouse.down(); await p.mouse.up(); await p.go(100); return p; }
+const ends = async (p, name) => { const t = await p.evaluate(() => performance.now()); await p.until(() => window.sky.step === 'end', null, { per: 200 }); const u = await p.evaluate(() => performance.now()); L.check(`${name}: the drone flies away by itself and the farewell ends`, await p.evaluate(() => window.sky.step === 'end'), `${((u - t) / 1000).toFixed(1)} s after the last movement`); L.say(`record ${name}:`, await p.evaluate(() => localStorage.getItem('skyroutes.v1'))); await p.go(1500, 100); await p.snap(`${pre}SR-4-${name}-end`); };
+const own = (p) => p.evaluate(() => window.sky.own && window.sky.own());
+if (want('steer')) { const p = await begin(); if (!OLD) { await p.go(1300, 100); const way = [[300, 200], [250, 330], [480, 400], [800, 330], [1000, 220], [820, 130], [520, 150], [300, 260]]; let k = 0;
+    for (let i = 0; i < 26; i++) { const a = way[k], b = way[(k + 1) % way.length], f = (i % 4) / 4; if (i % 4 === 3) k = (k + 1) % way.length; await p.mouse.move(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); if (i === 6) await p.mouse.down(); if (i === 20) await p.mouse.up(); await p.go(400, 100);
+      if (i === 5 || i === 18) { L.say('   ', JSON.stringify(await own(p))); await p.snap(`${pre}SR-4-steer-${i}`); } if (i === 12) { L.say('   ', JSON.stringify(await own(p))); await p.three(`${pre}SR-4`, 0); } }
+    const o = await own(p); L.check('seeds fell while the button was held', o.seeds >= 14, JSON.stringify(o)); } await ends(p, 'steer'); if (!OLD) L.check('the flight was at most 15 seconds', (await own(p)).t <= 15.3, JSON.stringify(await own(p))); await p.close(); }
+if (want('nothing')) { const p = await begin(); if (!OLD) { await p.go(3500, 100); await p.snap(`${pre}SR-4-nothing-a`); L.say('   ', JSON.stringify(await own(p))); } await ends(p, 'nothing'); if (!OLD) L.check('no seeds fell', (await own(p)).seeds === 0, JSON.stringify(await own(p))); await p.close(); }
+await L.close();

@@ -6,6 +6,11 @@ import { skyPress } from '../../press/press.js';
 import { glass as discoveryGlass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../district/discoveries.js';
 import { speakable } from '../../../explorer/speak.js';
+import { heldBreath, bright, music } from '../../district/tune.js';
+import { unitFor } from '../../../engage/base.js';
+import { breath, after } from '../../../engage/breath.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { wave as lightWave } from '../../../engage/wave.js';
 import { THREE, newScene, setScene, start, tw, glide, plate, hitBox, QS, SPEED, cam, ease, fit } from '../../../level-kit/stage.js';
 import { B, group, familyGroup } from '../../../level-kit/blocks.js';
 import { chime, beep } from '../../../level-kit/sound.js';
@@ -244,7 +249,7 @@ async function runClock(sec, fn) { let from = 0; for (;;) { const to = Math.max(
   S.heldAt = to; const h0 = Math.min(performance.now(), due + S.pausedMs - w0);   /* a hold counts from the moment the clock reached it, not from the slow recording machine's next picture */ while ((S.holdAt ?? 1) === to) await new Promise((r) => setTimeout(r, 100)); S.heldMs += performance.now() - h0; S.heldAt = -1; from = to; } }
 
 async function runPart(part, { instant = false } = {}) {
-  if (S.busy) return; S.busy = true;
+  if (S.busy) return; S.busy = true; if (!instant) heldBreath();
   const list = S.runs[part], i = list.length, repeat = i > (S.restored[part] || 0), [c0, c1] = Mo.PART_CLOCK[part], closedIdx = part === 'afternoon' ? i % 3 : -1, cp = closedIdx >= 0 ? padAt(closedIdx) : [0, 0, 0];
   const run = { part, i, rules: snapRules(), events: Mo.partEvents(part, R, [cp[0], cp[2]]).map((e) => ({ ...e, u: (e.min - c0) / (c1 - c0) * 10 })), clock: c0, closedIdx, pins: [] };
   for (const p of PARTS) showPinsOf(p, -1); sentence.hide = true; sentenceOf = null;   /* only this run's pins stand, and a note left open from an earlier part closes (REVIEW-played.md, second play) */
@@ -384,7 +389,7 @@ function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => 
     if (b.dataset.again) { app.classList.remove('day'); runPart(part); return; }
     if (b.classList.contains('pg')) { S.page[part] = (S.page[part] ?? 0) + +b.dataset.d; fillRows(); return; }
     const i = +b.dataset.i; S.shown[part] = i; showPinsOf(part, i); renderDay(Mo.runLine(S.runs[part][i])); };
-  fillRows(); if (!line && !FEEL.rows) { FEEL.rows = true; rowsArrive(dcs); if (good && !FEEL.waved) { FEEL.waved = true; setTimeout(goodWave, 4 * 350 + 300); } } }
+  fillRows(); if (!line && !FEEL.rows) { FEEL.rows = true; rowsArrive(dcs); if (good && !FEEL.waved) { FEEL.waved = true; setTimeout(() => { goodWave(); bright(); }, 4 * 350 + 300); } } }
 // each row shows the runs of one part; when they do not all fit, Earlier and More turn to the other whole rows of buttons
 function fillRows() { for (const row of document.querySelectorAll('.drow')) { const part = row.dataset.part, list = S.runs[part], rbs = row.querySelector('.rbs'), [pe, pm] = row.querySelectorAll('.pg');
   const room = innerWidth < 1100 ? 280 : 380, all = Math.max(1, Math.floor((room + 8) / 92)), per = list.length <= all ? list.length : Math.max(1, Math.floor((room - 2 * 92 + 8) / 92));
@@ -482,7 +487,17 @@ function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.g
   const l = districtLook({ time: 19, view: 'street' }); lookT = 19; applyLook(s, l, { centre: [-3, -3], half: 110 }); town.setNight(l.night); s.bloom = dayBloom(l.night); town.setClock(19, 0);
   // the family stands 13 units in front of the camera, on the flat top of the hill, so that they are seen whole above the paper band
   if (!family) family = familyGroup(group(s.g, -54.2, 9, -30.2), 2.1);
-  glide({ eye: [-66, 12.5, -36], at: [12, 14, -18], fov: 50 }, 2.5); chime(); try { ambience(19); } catch (e) { /* no sound */ } }
+  glide({ eye: [-66, 12.5, -36], at: [12, 14, -18], fov: 50 }, 2.5).then(answered); try { ambience(19); } catch (e) { /* no sound */ } }
+// SR-5 (docs/redesign/engagement/BUILD-PLAN.md): the end of the day is answered. The music, the sounds and the light sink for 0.8 seconds; then the places where the thirty craft land light one after
+// another from the Depot outwards, each group with its note, and the wave ends in a large chord and a large burst of sparks in the fleet's colour over the Depot. The next button's turning outline waits 3 seconds after it
+const endBursts = makeBursts(THREE, s.g); let endCalm = false; const LAMP = new THREE.MeshBasicMaterial({ color: FCOL, fog: false }), FOOT = new THREE.MeshBasicMaterial({ color: '#fff3d6', fog: false });
+async function answered() { const lights = []; s.scene.traverse((o) => { if (o.isLight) lights.push([o, o.intensity]); }); endCalm = true;
+  const dim = (k) => { for (const [o, v] of lights) o.intensity = v * (1 - 0.12 * k); }; music({ stage: 3 }); await breath({ sec: 0.8, dim });
+  const depot = PLACES.depot, D = [depot.x, 5, depot.z], col = `#${FCOL.getHexString()}`, eye = cam.position;
+  const things = C.map((c) => { const [x, y, z] = c.kind === 'em' ? [HOSP[c.k][0], 15, HOSP[c.k][1]] : ends(c)[1], g = group(s.g, x, y, z), d = Math.hypot(x - eye.x, y - eye.y, z - eye.z); g.visible = false; g.userData.lamp = true;   // a slim lamp in the fleet's colour with a cream foot, sized by its distance so that every one is as tall in the picture
+    B(g, 0, 0, d * 0.008, d * 0.008, 0, d * 0.12, '#ffffff', { mat: LAMP, shadow: false }); B(g, 0, 0, d * 0.016, d * 0.016, 0, d * 0.006, '#ffffff', { mat: FOOT, shadow: false });
+    return { at: [x, y, z], on: () => { g.scale.y = 0.05; g.visible = true; tw(0.25, (k) => { g.scale.y = 0.05 + 0.95 * k; }).then(() => { after(1.4, () => tw(0.8, (k) => { g.scale.y = 1 - 0.8 * k; })); }); } }; });
+  await lightWave({ from: D, things, sec: 2, size: 'l' }); const at = new THREE.Vector3(D[0], 38, D[2]);   /* over the Depot, high enough to be seen above the glass towers in front of it */ endBursts.burst('sparks', at, { size: 'l', colour: [col, col, '#fff3d6'], unit: unitFor(cam, at, $('view'), { person: 9 }) }); after(3, () => { endCalm = false; }); }
 // ---- "Pause" (game/PART-2-PLAN.md, section 5.3, stage 3) ------------------------------------------------------------------------------------------------
 // While a part plays the tray holds one still yellow button. A press stops the part's clock and every craft where it is (the rotors go on turning);
 // a click on a craft then opens a sign with its name and its state. The rules board stays shut, and the time paused is taken off the wait that is counted.
@@ -515,7 +530,7 @@ let windT = 0;
 s.tick = (t) => { town.tick(t); if (!S.paused) windT = t; pausePicks(); for (const c of C) c.cr.tick(t); layoutPins();
   // the shared town's clouds drift at the height of this level's camera: a cloud that comes near the camera is hidden, so that it never fills the picture
   const cp = cam.position; for (const cl of town.clouds.list) { const q = cl.p.getWorldPosition(wv); cl.p.visible = Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90; }
-  if (S.step === 'end') { endLook(cp); const now = performance.now(), dt = Math.min(0.2, (now - (S.endLast || now)) / 1000) * SPEED; S.endLast = now; for (const c of C) if (c.kind !== 'em') c.tau += dt; }
+  if (S.step === 'end') { endLook(cp); endBursts.tick(Math.min(0.2, (performance.now() - (S.endLast || performance.now())) / 1000)); const now = performance.now(), dt = Math.min(0.2, (now - (S.endLast || now)) / 1000) * SPEED; S.endLast = now; for (const c of C) if (c.kind !== 'em') c.tau += dt; }
   const run = S.run, part = S.part, u = S.u, r = run && run.rules;
   // market day
   const market = part === 'morning' && u >= 5; pile.visible = market; marketSign.hide = !market;
@@ -682,6 +697,8 @@ window.sky = { crafts: () => C.map((c) => { const h = $('c').clientHeight, p = c
   rule(card, choice) { if (card === 'zones') { for (const [a, v] of Object.entries(choice)) if (!Mo.lockedAreas(S.pads)[a] && R.zones[a] !== v) { R.zones[a] = v; counts.decisions++; } updateGlass(); if (!board.hidden) renderBoard(); return true; }
     const c = Mo.CARDS[card].choices.find(([v, w]) => v === choice || w === choice); return c ? setRule(card, c[0]) : false; },
   pinSpot(n) { const p = visiblePins().filter((q) => !q.hide)[n]; if (!p) return null; const r = p.el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
+  // for engage.mjs only: the lamps lit by the wave at the end, the sparks in the air, and where the Depot is in the picture
+  ending: () => { const v = new THREE.Vector3(PLACES.depot.x, 42, PLACES.depot.z).project(cam), h = $('c').getBoundingClientRect(); return { lit: s.g.children.filter((g) => g.userData.lamp && g.visible).length, sparks: endBursts.alive(), calm: endCalm, depot: [Math.round((v.x + 1) / 2 * h.width), Math.round((1 - v.y) / 2 * h.height)] }; },
   day: () => dayNow(), runs: S.runs, pins: () => visiblePins().length,
   pads: () => [...S.pads], lowCheck: () => { const e = cam.position, L = (town.traffic && town.traffic.list) || []; const vis = L.filter((v) => v.p.visible); return { lowView: !!S.nearView, hiddenVehicles: L.length - vis.length, nearestShownVehicle: vis.length ? Math.round(Math.min(...vis.map((v) => Math.hypot(v.x - e.x, v.z - e.z) - v.len / 2)) * 10) / 10 : null }; },
   // for feel.mjs only: what the last felt moment was, and where a craft is on the screen
@@ -707,4 +724,4 @@ if (['afternoon', 'evening', 'day'].includes(AT)) {
 // and so are the four counts (they make their pins jump); neither gets the effects or a lure
 discoveryGlass(DISCOVERIES, { slip: 'top' });
 skyPress({ title: 'Thirty in the Sky', press: '.desk .cb, .plate.pin, .dtab, .daycard .rb, .daycard .pg, .daycard .again', next: '.spot .cb.nx',
-  off: (el) => (el.classList.contains('cb') && el.classList.contains('on') && !!el.closest('.ch')) || (el.classList.contains('rb') && el.classList.contains('on')) });
+  off: (el) => (endCalm && !!el.closest('.tray')) || (el.classList.contains('cb') && el.classList.contains('on') && !!el.closest('.ch')) || (el.classList.contains('rb') && el.classList.contains('on')) });

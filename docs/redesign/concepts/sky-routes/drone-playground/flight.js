@@ -7,6 +7,7 @@
 //     FL.followView(dt), FL.turnCamera(dt)   the view behind the drone
 //     FL.targets      the places to land on: { place, at: [x, y, z], pad } (pad: 0.3 where a pad lies, 0 on the launch point)
 import { groundAt, kindAt, toWorld, PLACES, POINTS, HILL_HOMES } from '../district/layout.js';
+import { makeWeight } from './weight.js';
 
 const ST = PLACES.skyTower, LAUNCH = POINTS.launch;
 export const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
@@ -26,7 +27,7 @@ export function makeFlight({ town, tell, onNear, onStep }) {
   const floorAt = (x, z) => Math.max(groundAt(x, z) + 3, roofAt(x, z) + 2);
 
   const F = { phase: 'ground', x: LAUNCH[0], y: LAUNCH[1] + 0.17, z: LAUNCH[2], h: -Math.PI / 2, vy: 0, held: false, down: false, landTo: null, auto: null, autoDone: null, touchRes: null,
-    target: null, returning: false, restOff: 0.17, rate: 0, sp: 7, pitch: 0, roll: 0, go: 1, out: 0, near: null, left: true };
+    target: null, returning: false, restOff: 0.17, rate: 0, sp: 7, pitch: 0, roll: 0, go: 1, out: 0, near: null, left: true }, W = makeWeight();   // W: how the drone leans and its parcel swings (the engagement round, SR-1)
   let camH = F.h; const targets = [];
 
   // ---- the view behind the drone ----
@@ -64,12 +65,12 @@ export function makeFlight({ town, tell, onNear, onStep }) {
     if (out && !F.returning) { F.returning = true; tell(); } if (F.returning && inPlot) F.returning = false;
     let rate = -tIn * TURN; if (F.returning) rate = clamp(wrap(Math.atan2(ST.x - F.x, ST.z - F.z) - F.h) * 1.5, -TURN * 0.6, TURN * 0.6); rate *= F.go;
     F.h = wrap(F.h + rate * dt); F.rate = rate;
-    const sp = (held ? 2.5 : 7) * F.go; F.sp = sp; const x0 = F.x, y0 = F.y, z0 = F.z; F.x += Math.sin(F.h) * sp * dt; F.z += Math.cos(F.h) * sp * dt;
+    const sp = W.speed(held ? 2.5 : 7, dt) * F.go; F.sp = sp; const x0 = F.x, y0 = F.y, z0 = F.z; F.x += Math.sin(F.h) * sp * dt; F.z += Math.cos(F.h) * sp * dt;
     F.y += cIn * 5 * dt * F.go;
     // never lower than 3 above the ground or 2 above a roof: it rises by itself, looking a little ahead so that it is never inside a wall
     const fl = Math.max(floorAt(F.x, F.z), ...[4, 8, 12].map((d) => floorAt(F.x + Math.sin(F.h) * d, F.z + Math.cos(F.h) * d)));
     if (F.y < fl) F.y = Math.min(fl, F.y + 12 * dt); F.y = Math.min(34, Math.max(F.y, floorAt(F.x, F.z)));
-    towersPush(dt); F.pitch = TILT * sp / 7; F.roll = clamp(-rate * 0.3, -0.35, 0.35); F.cIn = cIn * F.go; F.slow = held;
+    towersPush(dt); W.tick(dt, { rate }); F.pitch = W.pitch * F.go; F.roll = W.roll; F.cIn = cIn * F.go; F.slow = held;
     // new: the nearest pad or launch point within 6 units. The place the drone has just left counts only once it has flown away from it
     let best = null, bd = NEAR; for (const t of targets) { const d = Math.hypot(t.at[0] - F.x, t.at[2] - F.z); if (d < bd) { best = t; bd = d; } }
     if (!F.left) { if (!best || best.place !== F.from) F.left = true; else best = null; }
@@ -101,5 +102,5 @@ export function makeFlight({ town, tell, onNear, onStep }) {
     if (F.landTo != null) F.vy = Math.min(F.landTo, F.vy + 2.5 * dt); else if (F.down) F.vy = Math.min(6, F.vy + 2.5 * dt); else F.vy = Math.max(0, F.vy - 6 * dt);
     F.y -= F.vy * dt; const rest = restOn(F.target); if (F.y <= rest) { F.y = rest; F.landTo = null; return F.vy; } return null; }
   const restOn = (t) => t.at[1] + t.pad + F.restOff;
-  return { F, PTR, targets, flyStep, downStep, followView, turnCamera, landView, restOn, roofAt, inTowerM, faceCamera: () => { camH = F.h; CO.a = CO.u = 0; } };
+  return { F, PTR, targets, weight: W, flyStep, downStep, followView, turnCamera, landView, restOn, roofAt, inTowerM, faceCamera: () => { camH = F.h; CO.a = CO.u = 0; } };
 }

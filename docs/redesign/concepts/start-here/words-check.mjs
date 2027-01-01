@@ -4,7 +4,9 @@ const bad = [], used = new Set(), page = new Map([...fs.readFileSync(path.join(H
 for (const f of ['level.js', 'offer.js', 'park.js', 'people.js', 'alive.js']) { const code = fs.readFileSync(path.join(HERE, f), 'utf8').replace(/^\s*\/\/.*$/gm, ''); for (const [, id] of code.matchAll(/['"`](W-[a-z0-9-]*[a-z0-9])['"`]/g)) used.add(id); }
 for (const id of ['W-sh-opt-shade', 'W-sh-opt-sun', 'W-sh-opt-gate', 'W-sh-close-1', 'W-sh-close-2', 'W-sh-close-3', 'W-starthere-name', 'W-sh-card']) used.add(id);
 for (const id of ['W-sh-clue-f', 'W-sh-chosen']) used.add(id);
-const all = IDS.filter((id) => id.startsWith('W-sh-')); for (const id of all) if (!used.has(id)) bad.push(`${id} is written and never shown`);
+{ const m = fs.readFileSync(path.join(HERE, '../../engagement/WORDS-WRITTEN.md'), 'utf8').match(/^## W-SH-1 [^\n]*\n\n> (.+)$/m); if (!m) bad.push('W-SH-1 is not written'); else { page.set('W-SH-1', m[1]); used.add('W-SH-1'); } }
+// W-sh-replay-plain belongs to the shared question before a mission is played again (../explorer/finished.js), not to this game
+const all = IDS.filter((id) => id.startsWith('W-sh-') && id !== 'W-sh-replay-plain'); for (const id of all) if (!used.has(id)) bad.push(`${id} is written and never shown`);
 for (const id of used) { const say = word(id); if (!say) bad.push(`${id} is missing`); else if (page.get(id) !== say) bad.push(`${id} is not as the writer wrote it`); if (/\b(wrong|mistake|not sure|unsure|might be|sometimes|trial|placeholder|your name)\b/i.test(say)) bad.push(`${id} breaks a rule: ${say}`); }
 { const was = console.error; let told = 0; console.error = () => { told++; }; if (word('W-sh-no-such-word') !== '' || !told) bad.push('a missing word must show nothing and be an error on the page'); console.error = was; }
 if (!WORDS['W-sh-ask-2'].includes('…')) bad.push('W-sh-ask-2 has no gap'); const cards = fs.readFileSync(path.join(HERE, 'PENDING-EDITS.md'), 'utf8'); for (const id of ['W-starthere-name', 'W-sh-card']) if (!cards.includes(`>${WORDS[id]}<`)) bad.push(`the start page's card in PENDING-EDITS.md does not hold ${id} as written`);

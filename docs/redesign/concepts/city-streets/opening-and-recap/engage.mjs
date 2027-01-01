@@ -1,0 +1,23 @@
+// The proof of CS-2 (the lever opens the district) of docs/redesign/engagement/BUILD-PLAN.md, with real mouse events at 1280 by 720.
+//   node engage.mjs [--port 7431] [--only hand,short,click,nothing] [--calm] [--root <folder with an unchanged copy of docs/redesign>]
+// hand: the lever is pulled down.  short: it is pulled a little and let go, and comes back.  click: one plain click.  nothing: the mouse is left alone
+import path from 'path'; import { fileURLToPath } from 'url'; import { lab, want, OLD, CALM } from '../game/engage-kit.mjs';
+const L = await lab(path.dirname(fileURLToPath(import.meta.url))), c = CALM ? '-calm' : '', REC = { goal: 'crossing', route: { stops: ['Shops', 'School', 'Crossroads', 'Far homes', 'Offices'], servesFarHomes: true }, street: ['walking', 'trees', 'cars', 'cars', 'bus', 'walking'], shuttle: { passed: ['clear', 'rain', 'cones', 'cyclist', 'dog', 'crossing', 'dark'], notPassed: [], untested: ['fog', 'snow', 'ice'] }, rush: { change: 'A second bus stop at the far homes', concert: ['late buses'] } };
+async function play(way) { const p = await L.open(`opening-and-recap/closing.html?fx=${way === 'hand' ? 'on' : 'off'}&seg=goals&jump=goals`, { ready: () => !!window.part, record: { 'citystreets.v1': REC } }), pics = way === 'hand';
+  await p.until(() => window.part.G.step === 'goals' && !window.part.busy);
+  for (const id of ['safe', 'air', 'hospital']) { const q = await p.evaluate((id) => window.partProject(...window.part.spot('goal', id), document.getElementById('c').getBoundingClientRect()), id); await p.mouse.move(q[0], q[1]); await p.go(60); await p.mouse.down(); await p.mouse.up(); await p.go(200, 100); }
+  await p.press('button', 'Put these goals on the bridge');
+  if (!OLD) { await p.until(() => !!window.part.G.lever); await p.go(500, 100); if (pics) await p.snap(`CS-2-lever${c}`);
+    const pt = (k) => p.evaluate((k) => window.part.G.lever.px(k), k), a = await pt(0), b = await pt(1), k = () => p.evaluate(() => +window.part.G.lever.k.toFixed(2)), lit = () => p.evaluate(() => window.part.gate.lit); console.log('   the handle goes from', a.map(Math.round), 'to', b.map(Math.round));
+    if (way === 'hand' || way === 'short') { const far = way === 'hand' ? 1.5 : 0.2; await p.mouse.move(...a); await p.mouse.down(); const seen = []; for (let i = 1; i <= 15; i++) { const q = far * i / 15; await p.mouse.move(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q); await p.go(40, 40); seen.push(`${await k()}:${await lit()}`); if (pics && [6, 10].includes(i)) await p.snap(`CS-2-pull-${i === 6 ? 'a' : 'b'}${c}`); if (await k() >= 1) break; }
+      await p.mouse.up(); console.log('   pull and lights', seen.join(' ')); if (way === 'short') { await p.go(500); L.check('a short pull lets the lever go back up, and the lights go out', await k() === 0 && await lit() === 0); const m = await pt(0); await p.mouse.move(...m); await p.mouse.down(); await p.mouse.move(b[0], b[1] + 60, { steps: 6 }); await p.go(60); await p.mouse.up(); } }
+    if (way === 'click') { await p.mouse.move(...a); await p.mouse.down(); await p.mouse.up(); }
+    if (way === 'nothing') { await p.mouse.move(640, 600); }
+    const ok = await p.until(() => window.part.G.pulled, null, { per: 50, max: 12000 }); L.check(`${way}: the lever is down and all three lights are on`, ok && await lit() === 3);
+    if (pics) { await p.until(() => document.documentElement.classList.contains('cs-rest'), null, { per: 25 }); await p.go(CALM ? 100 : 200); await p.three(`CS-2-open${c}`, 0); } }
+  await p.until(() => window.part.G.step === 'set', null, { per: 100 }); await p.go(300); if (pics) await p.snap(`CS-2-after${c}`);
+  if (!OLD) { L.check('the turning outline rests at first', await p.evaluate(() => document.documentElement.classList.contains('cs-rest'))); await p.go(3600, 200); L.check('and is there three seconds later', await p.evaluate(() => !document.documentElement.classList.contains('cs-rest') && !!document.querySelector('[data-press="next"]'))); console.log('   what the music was asked for:', await p.evaluate(() => JSON.stringify(window.__music))); }
+  const r = await p.evaluate(() => ({ step: window.part.G.step, record: JSON.parse(localStorage.getItem('citystreets.v1')), button: [...document.querySelectorAll('#tray button')].map((b) => b.textContent) })); console.log(`way: ${way}  record: ${JSON.stringify(r)}`); await p.done(); return JSON.stringify(r); }
+const got = []; for (const way of OLD ? ['click'] : ['hand', 'short', 'click', 'nothing']) if (want(way)) { try { got.push(await play(way)); } catch (e) { L.faults++; console.log('FAILED', way, e.message.split('\n')[0]); } }
+if (got.length > 1) L.check('every way gives the same record', new Set(got).size === 1);
+await L.close(); process.exit();

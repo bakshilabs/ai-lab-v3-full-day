@@ -3,6 +3,7 @@
 // which has no drawing in it, so that check.mjs can run the same flights in Node. Choices the brief did not make are in QUESTIONS.md.
 import { $, esc, setPlace, btn, ui, says } from '../../../level-kit/shell.js';
 import { skyPress, lure, autoLures } from '../../press/press.js';
+import { heldBreath, bright, mood, music } from '../../district/tune.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../district/discoveries.js';
 import { speaker } from '../../../explorer/speak.js';
@@ -315,7 +316,7 @@ async function diveIn() { S.dive = true; S.diveLook = false; s.minAspect = 1.9;
 async function riseBack() { s.minAspect = 0.1; skyFrame();
   tw(1, (k) => { const e = ease(k); EK.now = 1.3 + (ESKY - 1.3) * e; E.group.scale.setScalar(EK.now); setSize(0.4 + 0.6 * e); if (k > 0.45 && S.diveLook) { S.diveLook = false; ov.visible = true; for (const n of NOFLY) n.group.visible = true; applyLook(s, lookHigh, { centre: [-3, -3] }); } });
   await glide(SKY, 1); S.dive = false; }
-function onTouchdown() { WAITS.push('(touchdown)'); thud(true); landingFx(); busy(true); S.after = 0; for (const m of parcelParts) m.visible = false; man.box = B(man.inner, 0, 0.42, 0.55, 0.55, 0.85, 0.55, '#ffffff'); man.arms = ['up', 'fwd']; const box = man.box; buildMan(); man.inner.add(box); man.waving = 1; }
+function onTouchdown() { calmMusic(); WAITS.push('(touchdown)'); thud(true); landingFx(); busy(true); S.after = 0; for (const m of parcelParts) m.visible = false; man.box = B(man.inner, 0, 0.42, 0.55, 0.55, 0.85, 0.55, '#ffffff'); man.arms = ['up', 'fwd']; const box = man.box; buildMan(); man.inner.add(box); man.waving = 1; }
 
 // Florence says what is happening, one sentence at a time (QUESTIONS.md says how the sentences take turns)
 function talk(R) {
@@ -381,7 +382,7 @@ function noteWidth() { if (S.runs) return; widthsSet.add(S.path); if (widthsSet.
 
 // ---- a flight ---------------------------------------------------------------------------------------------------------------------------------
 async function send() {
-  if (S.step !== 'run' && S.step !== 'path') return; setStepName('run'); busy(true); drag.on = null; drag.carrying = false;
+  if (S.step !== 'run' && S.step !== 'path') return; setStepName('run'); busy(true); heldBreath(); pulsing = true; mood('alone', 0.8); music({ layer: 'pulse', on: true });   /* the emergency flight: the pulse alone, over the piece at a fifth */ drag.on = null; drag.carrying = false;
   S.runs++; urgent(); widthSign.hide = true; for (const h of handles) h.g.visible = false;
   ui({ step: W.runTitle, say: [], tray: [countsBox()] });
   // every craft goes back to its start in a moment, so that each flight begins the same way
@@ -401,8 +402,9 @@ const ICON_HAND = '<svg viewBox="0 0 38 32" aria-hidden="true"><circle cx="19" c
 const ICON_CLOCK = '<svg viewBox="0 0 38 32" aria-hidden="true"><rect x="2" y="4" width="34" height="24" rx="5" fill="#141a2c" stroke="#1f2a44" stroke-width="2.5"/><g fill="#ffd23d"><rect x="7" y="10" width="3" height="12"/><rect x="17.5" y="12" width="3" height="3"/><rect x="17.5" y="18" width="3" height="3"/><rect x="25" y="10" width="7" height="3"/><rect x="29" y="10" width="3" height="12"/></g></svg>';
 function countsBox() { const row = document.createElement('div'); row.className = 'countsRow'; const b = document.createElement('div'); b.className = 'counts'; b.innerHTML = `<div class="count">${ICON_HAND}<span id="cHand">${esc(fill(W.handCount, 0))}</span></div><div class="count">${ICON_CLOCK}<span id="cWait">${esc(fill(W.waitCount, 0))}</span></div>`; row.append(minsEl, b); return row; }
 
+let pulsing = false; const calmMusic = () => { if (!pulsing) return; pulsing = false; mood(null); music({ layer: 'pulse', on: null }); };
 async function finishRun() {
-  const R = S.run, T0 = performance.now(), ms = () => Math.round(performance.now() - T0); S.running = false; insetEl.hidden = true; humOff(); await riseBack(); WAITS.push(`(rise back ${ms()} ms)`); man.waving = 0; const res0 = R.result(); if (markMed(res0.minutes) === 'g' && markAll(res0.delayed) === 'g') setTimeout(goodWave, 100); else chime();
+  const R = S.run, T0 = performance.now(), ms = () => Math.round(performance.now() - T0); S.running = false; insetEl.hidden = true; humOff(); calmMusic(); await riseBack(); WAITS.push(`(rise back ${ms()} ms)`); man.waving = 0; const res0 = R.result(); if (markMed(res0.minutes) === 'g' && markAll(res0.delayed) === 'g') { setTimeout(goodWave, 100); bright(); } else chime();
   for (const k of crafts) k.sign.hide = true; ring7.visible = false; sign7.hide = true;
   const t = { path: R.path, R, result: R.result(), snapshot: snap(R) }; S.tries.push(t); S.shown = S.tries.length - 1; showResult(false);
   if (S.different && S.tries.length > 1 && S.tries[S.tries.length - 2].path !== t.path) found(DISCOVERIES, 'way.compare', { at: document.querySelector('.rrow') }); S.different = false;   // way.compare: a flight after "Try a different path" with another width than the flight before it

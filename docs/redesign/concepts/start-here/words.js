@@ -4,5 +4,6 @@ import { WORDS, word as shared } from '../explorer/words.js';
 const MORE = {
   'W-sh-clue-f': 'That is a clue. Gran has just told us something that nobody had told me before, and now we can use it.',
   'W-sh-chosen': 'You, a person, chose where the swing should go, and now the family is enjoying the park.',
+  'W-SH-1': 'If you like, click the two small pictures to see the other two places before you click “Next”.',   // ../../engagement/WORDS-WRITTEN.md
 };
 export const word = (id) => WORDS[id] || MORE[id] || shared(id);

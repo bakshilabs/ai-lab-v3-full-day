@@ -2,7 +2,7 @@
 // will be after the edits of PENDING-EDITS.md, so that those edits can be checked while the files themselves stay as they are.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch (e) { pw = createRequire(path.join(process.env.NODE_PATH || '/opt/node22/lib/node_modules', 'x.js'))('playwright'); }
-export const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../../../..'), PORT = 9546, C = 'docs/redesign/concepts';
+export const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../../../..'), PORT = +(process.argv.find((a) => a.startsWith('--port=')) || '--port=9546').slice(7), C = 'docs/redesign/concepts';
 export const arg = (n, d) => { const v = process.argv.find((a) => a.startsWith(`--${n}=`)); return v ? v.slice(n.length + 3) : process.argv.includes(`--${n}`) ? true : d; };
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg', '.json': 'application/json', '.md': 'text/plain; charset=utf-8' };
 export function pendingFiles() { const out = new Map(), bad = [], md = fs.readFileSync(path.join(HERE, 'PENDING-EDITS.md'), 'utf8');

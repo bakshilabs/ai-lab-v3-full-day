@@ -6,6 +6,7 @@ import { $, btn, ui, says, setTray, setPlace, sentenceRow, esc } from '../../lev
 import { setScene, start, tw, wait, glide, run, hover, project, QS, THREE } from '../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { glass, found as award } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../district/discoveries.js';   // the discovery glass in Florence's band (../game/PART-2-PLAN.md, section 3)
+import { trial, bright, music } from '../game/engage-round.js';   // the music that listens (../game/ENGAGE-NOTES.md)
 import { buildRoom, SHIRT, BY } from './room.js';
 import { STOPS, PLACE_NAMES, FLORENCE, LEAVES, BELL, PER_STOP, morning, clockText } from './model.js';
 import { showStreet } from './street.js';
@@ -92,7 +93,7 @@ function ask() { taps(null); showThread(null); const go = btn('Start the morning
 
 // ---- step 3: run the morning -----------------------------------------------------------------------------------------------------------------------
 // Every stop keeps a sign with the time the bus reached it, so the cost of each stop and each side road can be read off the table afterwards.
-async function runMorning(title) { if (S.busy) return; S.busy = true; progress = 0; const me = run, m = morning(pinsNow()), total = m.path[m.path.length - 1].minute + PER_STOP - LEAVES; R.edit.on = false; R.showMarks(false); R.lightPaths(null); taps(null); names(false); rail(false); R.mood(0);
+async function runMorning(title) { if (S.busy) return; S.busy = true; trial(); progress = 0; const me = run, m = morning(pinsNow()), total = m.path[m.path.length - 1].minute + PER_STOP - LEAVES; R.edit.on = false; R.showMarks(false); R.lightPaths(null); taps(null); names(false); rail(false); R.mood(0);
   ui({ step: 'The morning is running', say: ['The bus leaves the bridge at 08:00. It waits four minutes at every stop. The bell rings at 09:00.'], tray: [] }); glide(R.VIEWS.table, 0.8); sendHome(0.4); clock(LEAVES, false); await wait(0.6); if (me !== run) return;
   // everyone who can walk to a stop goes to it and waits there
   for (const st of m.stops) st.on.forEach((id, i) => R.hop(R.pegs[id], R.queueSpot(st.id, i), 0.5 + i * 0.04)); await wait(1); if (me !== run) return;
@@ -147,7 +148,7 @@ function edit() { const me = run; taps(null); rail(false); names(true); R.mood(0
   R.edit.on = true; R.showMarks(true); }
 
 // ---- step 7: the child makes the line theirs ---------------------------------------------------------------------------------------------------------
-function keepRoute(i) { const { m } = S.mornings[i]; S.kept = m; R.edit.on = false; R.showMarks(false); taps(null); rail(false); names(false); setPins(m.pins, false); sendHome(0.7); glide(R.VIEWS.table, 1.2); writeRoute(m); chime(); R.mood(1); clock(LEAVES - 15, false);
+function keepRoute(i) { const { m } = S.mornings[i]; S.kept = m; R.edit.on = false; R.showMarks(false); taps(null); rail(false); names(false); setPins(m.pins, false); sendHome(0.7); glide(R.VIEWS.table, 1.2); writeRoute(m); music({ mood: 'low' }); /* the first change the child keeps */ chime(); R.mood(1); clock(LEAVES - 15, false);
   const paint = () => { R.lineMat.color.set(COLOURS[S.colour][1]); const cs = COLOURS.map(([name, c], k) => { const b = btn(name, k === S.colour ? 'sun' : '', () => { S.colour = k; beep(500 + k * 80); paint(); }); b.insertAdjacentHTML('afterbegin', `<i class="sw2" style="background:${c}"></i>`); return b; });
     const ns = NAMES.map((name, k) => btn(name, k === S.name ? 'sun' : '', () => { S.name = k; beep(560 + k * 80); paint(); }));
     const a = document.createElement('div'), b = document.createElement('div'); a.className = b.className = 'pick'; a.innerHTML = '<span>Colour</span>'; a.append(...cs); b.innerHTML = '<span>Name</span>'; b.append(...ns);
@@ -159,7 +160,7 @@ const NEXT = window.parent !== window ? QS.get('next') : null;
 const tellGame = (what) => { if (!NEXT) return; try { window.parent.postMessage({ cityStreetsPart: what, part: 'build-the-network' }, '*'); } catch (e) { /* the game page is not there */ } };
 async function street() { const m = S.kept, name = NAMES[S.name], colour = COLOURS[S.colour];
   ui({ step: 'Your bus is on its way', say: ['The first bus of the morning has left the bus garage. Here it comes along Cross Street.'], tray: [] });
-  await showStreet({ m, name, colour: colour[1], share: (k) => { streetShare = k; }, hold: () => !!window.part.hold }); jingle();
+  await showStreet({ m, name, colour: colour[1], share: (k) => { streetShare = k; }, hold: () => !!window.part.hold }); jingle(); bright();
   const again = btn('Play again', NEXT ? '' : 'sun', () => location.reload()), tray = [again]; if (NEXT) tray.push(btn(NEXT, 'sun', () => tellGame('next')));
   ui({ step: name, say: [`This is your bus line, ${name}. It has ${m.stops.length} ${m.stops.length === 1 ? 'stop' : 'stops'}, and it ${m.servesFarHomes ? 'goes down the long road' : 'does not go'} to the far homes.`, 'When things change in the town, the route will need testing again.'], tray }); tellGame('end'); }
 

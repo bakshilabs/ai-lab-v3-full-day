@@ -33,3 +33,5 @@ export const W260 = 'The price of the yard is shared between its homes, so with 
 export const W278 = 'Watch the sun, the shadows, the families, the children, the birds and Marta’s washing.';
 export const W279 = 'The list on the fence shows what happened to each group this Saturday.';
 export const W280 = { ask: 'Do you want to lay every frame flat?', yes: 'Yes, lay them flat', no: 'No, leave them' };
+// The button during the building film: W-CP-1 of docs/redesign/engagement/WORDS-WRITTEN.md, word for word.
+export const W_CP1 = 'Hold to build faster';

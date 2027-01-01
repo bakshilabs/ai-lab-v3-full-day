@@ -17,6 +17,7 @@ import { photoScene, schoolTime, crop, MAPSKY } from '../../game/photo.js';
 import { ownRewards, factPicture } from '../../game/reward.js';
 import { NAMES } from '../../game/rewards-data.js';
 import { reveal } from '../../../explorer/reveal.js';
+import { breath } from '../../../engage/breath.js';
 import { mission } from '../../../explorer/record.js';
 import { ending } from '../../../mars-chapter/shell/ending.js';
 import { RECS } from './records.js';
@@ -85,7 +86,7 @@ async function ask(n) { const Q = askOf(n), right = Q.o.indexOf(0); G.order = Q.
 async function questions(from = 1) { for (let n = from; n <= S.count; n++) if (!(await ask(n))) break; G.moveOn++; }
 
 // ---- 6 and 7. the reward and the goodbye ------------------------------------------------------------------------------------------------------------------------------------------------------
-async function reward(at = '', stamp = STAMP) { glassOn(false); setTray([]); setStep('reward'); await new Promise((done) => { const r = reveal({ ...ownRewards(CARD), into: view, stamped: stamp, keep: TEST ? false : undefined, onDone: done }); window.reveal = r; if (stamp && at) r.press(); }); setTray([]); G.moveOn++; }
+async function reward(at = '', stamp = STAMP) { glassOn(false); setTray([]); setStep('reward'); breath({ sec: 0.5 }); await new Promise((done) => { const r = reveal({ ...ownRewards(CARD), into: view, stamped: stamp, keep: TEST ? false : undefined, onDone: done }); window.reveal = r; if (stamp && at) r.press(); }); setTray([]); G.moveOn++; }
 // a child who has a dream neighbourhood sees it here, with its own lamps (level 6 keeps it, and its draw.js draws it)
 async function goodbye() { const D = TEST && !QS.has('dream') ? null : dream(), own = D?.from && Array.isArray(D.things) ? await import('../6-my-dream-neighbourhood/draw.js').catch(() => null) : null, V = pic(CAMERAS.map), s = V.use(lightScene('goodbye', { half: 46, focus: [0, 0, 0] })), site = own ? own.dreamSite(s, D.from, { night: true, folk: false, time: '20:45' }) : buildSite(s, { stage: 5, rec: REC, folk: false, time: '20:45' }), deck = buildDeck(s, V, { night: true }), mine = own?.makeDream(s, site, { night: true, V, deck }), sky = clouds(s, MAPSKY, { hex: '#8f8fc0', op: 0.6 }), greta = deck.greta; schoolTime(site, '20:45'); mine?.sync(D.things, { quiet: true }); const at = V.deep(1000, 575, 4.3); greta.root.position.set(at[0], greta.root.position.y, at[2]); greta.face(V.turn(at) - 0.2); greta.look(V.C.eye); greta.pose('stand');
   s.tick = (t, dt) => { site.tick(t, dt); sky.tick(t); greta.tick(t, dt); mine?.tick(t, dt); runFilm(t); }; setScene(s); toys?.stop?.(); toys = makeAlive(s, [...site.things, ...sky.things, ...asThings([greta])], { busy: () => !!filmAt() }); document.body.dataset.dq = ''; document.body.removeAttribute('data-dq'); glassOn(true); setStep('goodbye'); setTray([]);

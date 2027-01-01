@@ -23,6 +23,7 @@ import { newScene, setScene, start, plate, cam, drawSky, SPEED, QS, THREE } from
 import { B, blk, group, fig, FAMILY, M } from '../../level-kit/blocks.js';
 import { beep, chime } from '../../level-kit/sound.js';
 import { buildWorld, TOWNS, town } from './world.js';
+import { music } from '../game/engage-round.js';   // the music that listens (../game/ENGAGE-NOTES.md)
 import { tag } from '../alive/alive.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, mix3 = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
@@ -112,7 +113,7 @@ export function makeJourney(cfg) { const W = cfg.words, sunDir = cfg.sunDir || [
       else if (st === 'end') ui({ step: W.endT, say: W.end });
       if (n > was && going && !jumped) { if (st === 'board') chime(); else if (st === 'ride1') [392, 494, 587].forEach((f, i) => setTimeout(() => beep(f, 0.12), i * 130 / SPEED)); else if (st === 'ride2') beep(523, 0.12); else if (st === 'ride3') [440, 349].forEach((f, i) => setTimeout(() => beep(f, 0.14), i * 180 / SPEED)); else if (st === 'end') chime(); } }
     let jumped = false;
-    function setOff() { if (going) return; going = true; beep(660, 0.1); setT(0.0001); }
+    function setOff() { if (going) return; going = true; music({ stage: 1, mood: 'far' }); /* the press that starts the story */ beep(660, 0.1); setT(0.0001); }
     // the journey is over: the page that holds this one is told, and a moment later it is asked for the next part. Alone, the page offers the journey again
     function arrive() { if (over) return; over = true; cfg.tell('end');
       if (window.parent !== window) setTimeout(() => cfg.tell('next'), 1300 / SPEED); else ui({ step: W.endT, say: W.end, tray: [btn(W.again, '', () => location.reload())] }); }

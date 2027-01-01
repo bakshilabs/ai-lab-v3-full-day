@@ -11,6 +11,8 @@ import { meter, btn, says, $, CUT } from '../../level-kit/shell.js';
 CUT.push('Tap a word for each gap. Then ask Florence to suggest plans.', 'Press the button to test them.');
 import { beep, chime } from '../../level-kit/sound.js';
 import { runLevel } from '../../level-kit/flow.js';
+import { withBeats, scenery } from '../land/beats.js';   // the engagement round, 31 Dec 2026 (docs/redesign/engagement/BUILD-PLAN.md, section 2.1)
+import { sfx } from '../../engage/sound.js';
 
 // ---- 1. the words (placeholders) -------------------------------------------------------------------------------------------------------
 const W = {
@@ -102,11 +104,11 @@ function hilltop() {
   B(g, 0, 44, 160, 36, -2, HY + 2, '#cfe6c2', { tex: 'grass' }); B(g, 0, 24.5, 160, 3, -2, HY + 0.6, '#c2dcb5', { tex: 'grass' }); B(g, 0, 22, 160, 2.4, -2, HY - 0.9, '#b5d2a8', { tex: 'grass' });
   for (let k = 0; k < 26; k++) { const x = -60 + hash(k, 21) * 120, z = 10 - hash(k, 22) * 30, w = 1.6 + hash(k, 23) * 3.4; B(g, x, z, w, w * 0.6, 0, 0.07, '#ffffff', NO_SH); }
   for (let k = 0; k < 9; k++) { const x = -5 + hash(k, 31) * 12, z = 27 + hash(k, 32) * 5; B(g, x, z, 0.5 + hash(k, 33), 0.4, HY, 0.06, '#ffffff', NO_SH); }
-  for (let k = 0; k < 22; k++) B(g, -13 + Math.sin(k * 0.7) * 1.6, 19 - k * 1.95, 3.4, 2.2, 0, 0.06, '#7db6dc', { ...NO_SH, raw: true });   // the river, between the first two neighbourhoods
-  for (let k = 0; k < 11; k++) { const z = 8 - k * 2.9; B(g, 13 + hash(k, 41) * 0.5, z, 1.7, 2.7, 0, 1.3 + hash(k, 42) * 0.5, ['#5e9a62', '#6aa76a'][k % 2]); B(g, 13, z, 1.3, 2.2, 1.4, 0.14, '#ffffff', NO_SH); }   // the hedge, between the last two
+  for (let k = 0; k < 22; k++) scenery(B(g, -13 + Math.sin(k * 0.7) * 1.6, 19 - k * 1.95, 3.4, 2.2, 0, 0.06, '#7db6dc', { ...NO_SH, raw: true }), 'water');   // the river, between the first two neighbourhoods
+  for (let k = 0; k < 11; k++) { const z = 8 - k * 2.9; scenery(B(g, 13 + hash(k, 41) * 0.5, z, 1.7, 2.7, 0, 1.3 + hash(k, 42) * 0.5, ['#5e9a62', '#6aa76a'][k % 2]), 'plant'); B(g, 13, z, 1.3, 2.2, 1.4, 0.14, '#ffffff', NO_SH); }   // the hedge, between the last two
   const pine = (x, z, k = 1) => { const y = gy(z), p = group(g, x, y, z); B(p, 0, 0, 0.4 * k, 0.4 * k, 0, 1.1 * k, '#6b4a2e'); [[2.6, 1.3], [2.0, 1.2], [1.3, 1.2], [0.7, 0.9]].forEach(([w, h], j) => { B(p, 0, 0, w * k, w * k, (0.9 + j * 1.05) * k, h * k, ['#3f7f5a', '#3a7654'][j % 2]); }); const cap = B(p, 0, 0, 0.8 * k, 0.8 * k, 5.0 * k, 0.14 * k, '#ffffff', NO_SH), y0 = cap.position.y; hitBox(s, p, 0, 0, 0, 2.8 * k, 5.4 * k, 2.8 * k, () => !s.looking && !s.setting && !mark.visible /* a pine in front of the yellow mark of the sun must not take its tap */, () => { beep(1100, 0.05, 'sine', 0.05); tw(0.7, (q) => { cap.position.y = y0 + Math.sin(Math.PI * q) * 1.5 * k; cap.rotation.z = q * Math.PI * 2; p.rotation.z = Math.sin(q * Math.PI * 4) * 0.05 * (1 - q); }); }, { toy: true }); };
   for (const [x, z, k] of [[-44, -26, 1.2], [-41, -30, 0.9], [-34, -48, 1.3], [-6, -49, 1.2], [9, -50, 1], [14, -49, 1.3], [-52, -50, 1.1], [58, -30, 1.2], [-58, -14, 1.3], [-50, -8, 1], [52, -6, 1.2]]) pine(x, z, k);
-  for (const [x, z, k] of [[-16.5, 22.6, 1.25], [-19.6, 23.4, 0.9], [15.5, 23, 1.1], [18.4, 22.5, 1.35]]) { const p = group(g, x, HY - 4, z); B(p, 0, 0, 0.4 * k, 0.4 * k, 0, 1.4 * k, '#6b4a2e'); [[2.6, 1.3], [2.0, 1.2], [1.3, 1.2], [0.7, 0.9]].forEach(([w, h], j) => B(p, 0, 0, w * k, w * k, (1.2 + j * 1.05) * k, h * k, ['#3f7f5a', '#356e4e'][j % 2])); }
+  for (const [x, z, k] of [[-16.5, 22.6, 1.25], [-19.6, 23.4, 0.9], [15.5, 23, 1.1], [18.4, 22.5, 1.35]]) { const p = scenery(group(g, x, HY - 4, z), 'plant'); B(p, 0, 0, 0.4 * k, 0.4 * k, 0, 1.4 * k, '#6b4a2e'); [[2.6, 1.3], [2.0, 1.2], [1.3, 1.2], [0.7, 0.9]].forEach(([w, h], j) => B(p, 0, 0, w * k, w * k, (1.2 + j * 1.05) * k, h * k, ['#3f7f5a', '#356e4e'][j % 2])); }
 
   // ---- the sky: the sun on its low winter path, the moon, the stars and a few clouds ----
   const sunM = glowM('#ffd27a', 2.4), sunBox = new THREE.Mesh(new THREE.BoxGeometry(9, 9, 1), sunM); g.add(sunBox);
@@ -343,7 +345,7 @@ function hilltop() {
     // the battery: a tap saves the spare beads of this moment, as many as there is room for
     const barnMark = glowMarks(frame(g, barn.x, 0.1, barn.z + 1.1, 5.2, 3.7, true, { fill: 0.35 })); barnMark.visible = false;
     hitBox(s, g, barn.x, 0, barn.z, 6.4, 6, 4, () => alive() && phase === 'day' && !busy && barnMark.visible, async () => { barnMark.visible = false; busy = true; showMark(); const take = spare.splice(0, CELLS - barn.n), n0 = barn.n; clearSpare();
-      await Promise.all(take.map((m, j) => { g.remove(m); return wait(j * 0.16).then(() => fly([m.position.x, m.position.y, m.position.z], barn.cells[n0 + j].at, 0.6, 1.2)).then(() => { if (alive()) { setCount(h, n0 + j + 1); beep(520 + (n0 + j) * 60, 0.09); } }); })); if (!alive()) return; busy = false; drawTray(); showMark(); api.say([barn.n >= CELLS ? W.full : W.saved(barn.n), W.sunHow]); });
+      await Promise.all(take.map((m, j) => { g.remove(m); return wait(j * 0.16).then(() => fly([m.position.x, m.position.y, m.position.z], barn.cells[n0 + j].at, 0.6, 1.2)).then(() => { if (alive()) { setCount(h, n0 + j + 1); beep(520 + (n0 + j) * 60, 0.09); sfx('plink'); } }); })); if (!alive()) return; busy = false; drawTray(); showMark(); api.say([barn.n >= CELLS ? W.full : W.saved(barn.n), W.sunHow]); });
     // at night, a tap on a dark home sends it one bead from the battery, and somebody comes to the door to wave
     const hMarks = hs.map((q, i) => { const m = glowMarks(frame(g, q.x, q.y + 0.1, q.z + 2.1, 4.2, 3.3, true, { fill: 0.4 })); m.visible = false;
       hitBox(s, g, q.x, q.y, q.z + 0.5, 4.8, 5.4, 4.4, () => alive() && phase === 'day' && m.visible, async () => { m.visible = false; const n = barn.n - 1; setCount(h, n); if (!n) homeMarks(false); await fly(barn.cells[n].at, [q.x - 1.05, q.y + 3.8, q.z + 1.9], 0.8, 3.5); if (!alive()) return; q.fed = q.lit = true; q.waver.visible = true; q.waver.rotation.y = (i % 3 - 1) * 0.5; tw(1.2, (k) => { q.waver.position.y = Math.abs(Math.sin(k * (6 + i))) * 0.3; }); paint(); beep([523, 587, 659, 698, 784, 880][i], 0.18); setTimeout(() => beep([659, 740, 784, 880, 988, 1047][i], 0.2), 140); drawTray(); const dark = hs.filter((o) => !o.fed).length, line = W.sent[(i + step) % 4]; if (!dark && offer(line)) return; api.say(dark ? (n ? [line, W.send] : [line, W.empty]) : [line, W.moonHow]); }); return m; });
@@ -389,5 +391,5 @@ const NO_SH = { shadow: false };
 const IN_GAME = window.parent !== window && new URLSearchParams(location.search).has('next');
 
 // ---- 4. hand it all to the kit ------------------------------------------------------------------------------------------------------------
-runLevel({ place: { number: 5, town: 'Eco Town', level: 'Power' }, words: W, plans, results, scene: hilltop, after,
-  ends: (pick, s) => [{ step: W.endT, say: [W.endSay[mark(litAt(pick))], ...(IN_GAME ? [] : [W.end])], go: () => s.morning() }] });
+runLevel(withBeats({ place: { number: 5, town: 'Eco Town', level: 'Power' }, words: W, plans, results, scene: hilltop, after,
+  ends: (pick, s) => [{ step: W.endT, say: [W.endSay[mark(litAt(pick))], ...(IN_GAME ? [] : [W.end])], go: () => s.morning() }] }));

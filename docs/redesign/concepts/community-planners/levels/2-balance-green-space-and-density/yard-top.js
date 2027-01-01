@@ -10,6 +10,8 @@ import { who, family } from '../../yard/folk.js';
 import { coinDisc, tin as makeTin } from '../../yard/coins.js';
 import { IDS, get, where } from '../../yard/place-model.js';
 import { look, moodsOf, moveIn } from '../../yard/poles-model.js';
+import { reduced } from '../../../engage/base.js';
+import { play } from '../../../engage/carry.js';
 import { openFace, cardigan, basket, pramAndFrame, flight, rising } from './extras.js';
 const S01 = (v) => Math.max(0, Math.min(1, v)), ease = (t) => t * t * (3 - 2 * t), part = (k, a, c) => ease(S01((k - a) / (c - a))), mixN = (a, c, k) => a + (c - a) * k;
 // a frame that stands in shadow: the same materials, darker
@@ -29,8 +31,8 @@ export function makeYard(plan) {
 
   // ---- the frames, the greens and the midday shadows ----------------------------------------------------------------------------------------
   const greens = { g: null }, shade = { g: null, list: [] }, midnight = new THREE.MeshBasicMaterial({ color: '#13284a', transparent: true, opacity: 0.5, depthWrite: false });
-  let hers = null; const fades = (i, n) => !!hers;
-  const frame = (i, n, dk) => { const old = Y.frames[i], fd = fades(i, n); if (old && old.n === n && old.dk === dk && old.fd === fd) return; if (old) { drop(old.g); Y.frames[i] = null; } if (!n) return; const [x, y, z] = top(TOPS[i]), g = group(root, x, y + 0.05, z), B = block(g, n, { i, form: 'poles' }), cloth = B.userData.parts.cloth || []; if (dk) g.traverse((m) => { if (m.isMesh) m.material = dark(m.material); }); if (fd) g.traverse((m) => { if (m.isMesh) { m.material = thin(m.material); m.castShadow = false; } }); bake(g); g.userData.live = true; Y.frames[i] = { g, n, dk, fd, cloth, hits: [] };
+  let hers = null, step = null; const fades = (i, n) => !!hers;
+  const frame = (i, n, dk) => { const old = Y.frames[i], fd = fades(i, n); if (old && old.n === n && old.dk === dk && old.fd === fd) return; if (old) { if (step?.i === i) step.old = old; else drop(old.g); Y.frames[i] = null; } if (!n) return; const [x, y, z] = top(TOPS[i]), g = group(root, x, y + 0.05, z), B = block(g, n, { i, form: 'poles' }), cloth = B.userData.parts.cloth || []; if (dk) g.traverse((m) => { if (m.isMesh) m.material = dark(m.material); }); if (fd) g.traverse((m) => { if (m.isMesh) { m.material = thin(m.material); m.castShadow = false; } }); bake(g); g.userData.live = true; Y.frames[i] = { g, n, dk, fd, cloth, hits: [] };
     const hit = new THREE.Mesh(new THREE.BoxGeometry(4.9, n * FLOOR, 4.9), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = n * FLOOR / 2; g.add(hit); Y.frames[i].hit = hit; };
   function green(f) { if (greens.g) drop(greens.g); const G = greens.g = group(root), L = look(f), open = (c, r) => c >= 0 && c < 3 && r >= 0 && r < 3 && !f[r * 3 + c], seen = new Set();
     for (const i of L.open) { const [x, y, z] = top(TOPS[i]), c = i % 3, r = (i - c) / 3, h = (X, Z, w, d) => hedge(G, X, Z, w, d, { season: 'spring', h: 0.4, y: y + 0.08 }); b(G, x, y, z, 6, 0.1, 6, SEAS.spring.grass, { tex: 'grass' }); if (!open(c - 1, r) && c > 0) h(x - 2.85, z, 0.28, 5.7); if (!open(c + 1, r)) h(x + 2.85, z, 0.28, 5.7); if (!open(c, r - 1)) h(x, z - 2.85, 5.7, 0.28); if (!open(c, r + 1)) h(x, z + 2.85, 5.7, 0.28); }
@@ -39,6 +41,15 @@ export function makeYard(plan) {
   function shadows(f) { if (shade.g) drop(shade.g); shade.g = group(root); shade.list = []; const L = look(f), lay = (x, z, w, d, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), midnight); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 3; m.userData.x = x; shade.g.add(m); shade.list.push(m); };
     L.shade.forEach((v, i) => { if (v) { const [x, y, z] = top(TOPS[i]); lay(x, z, 5.2, 6, y + (f[i] ? 0.03 : 0.13)); } }); for (let c = 0; c < 3; c++) if (f[c] >= 3 || f[c + 3] === 4) { const [x, y, z] = top(TOPS[c]); lay(x, z - 4.2, 5.2, 2.4, y + 0.03); } }   // on the far left the shadow falls on the lane outside the yard
   Y.show = (f) => { const L = look(f); f.forEach((n, i) => frame(i, n, L.dark.includes(i))); if (!greens.g || f.some((n, i) => !n !== !Y.floors[i])) green(f); shadows(f); Y.floors = [...f]; Y.L = L; paint2(); places(); };
+  // ---- one plot goes from `was` floors to f[i], and the child sees it (BUILD-PLAN.md, CP-2). A floor that is added rises from inside the one below in 0.18 seconds, a little too high, and settles; a floor that is taken off folds down into the one below in 0.14 seconds. A frame of four floors sways for a second after the last change
+  const moving = new Map(), sway = new Map(), settle = (i) => { moving.get(i)?.(); moving.delete(i); sway.get(i)?.cancel(); sway.delete(i); const q = Y.frames[i]; if (q) q.g.rotation.z = 0; };
+  // draws the floors of the frame q above floor m as a share u of their height: what stands above slides down inside what is below, and never under the ground
+  const raise = (q, m) => { const parts = [], high = (q.n - m) * FLOOR; q.g.traverse((o) => { if (o.isMesh && o.userData.baked) { const p = o.geometry.attributes.position; parts.push({ p, y: p.array.slice() }); } }); const c0 = q.cloth.map((c) => c.position.y);
+    return (u) => { const d = (1 - u) * high; for (const { p, y } of parts) { for (let j = 1; j < y.length; j += 3) if (y[j] > m * FLOOR + 0.3) p.array[j] = Math.max(0.02, y[j] - d); p.needsUpdate = true; } q.cloth.forEach((c, n) => { if (n < m) return; c.position.y = Math.max(-FLOOR * 0.7, c0[n] - d); c.visible = c0[n] - d > -FLOOR * 0.7; }); }; };
+  Y.step = (f, i, was) => { settle(i); step = { i }; Y.show(f); const { old } = step, now = Y.frames[i], n = f[i]; step = null; if (reduced()) { if (old) drop(old.g); return; }
+    if (n > was && now) { if (old) drop(old.g); const at = raise(now, was); const a = play(0.18, (k) => at(k < 0.62 ? 1.06 * ease(k / 0.62) : 1.06 - 0.06 * ease((k - 0.62) / 0.38))); moving.set(i, () => { a.cancel(); at(1); }); a.done.then((ok) => { if (ok) { at(1); moving.delete(i); } }); }
+    else if (old) { if (now) now.g.visible = false; const at = raise(old, n), end = () => { drop(old.g); if (now) now.g.visible = true; }, a = play(0.14, (k) => at(1 - ease(k))); moving.set(i, () => { a.cancel(); end(); }); a.done.then((ok) => { if (ok) { end(); moving.delete(i); } }); }
+    if (n >= 4) { const g = now.g, a = play(1, (k) => { g.rotation.z = Math.PI / 180 * Math.sin(k * Math.PI * 4) * (1 - k); }); sway.set(i, a); a.done.then((ok) => { if (ok) { g.rotation.z = 0; sway.delete(i); } }); } };
   Y.look = () => Y.L;
   // Florence's plan over the child's frames: what she would change is thin, and a plot that she would lay flat has pale green grass inside her dashed square
   const pale = group(root); pale.userData.live = true; for (let i = 0; i < 9; i++) { const [x, y, z] = top(TOPS[i]); b(pale, x, y + 0.12, z, 4.9, 0.05, 4.9, '#c9f0a4', { sh: false, tex: 'grass' }).visible = false; }

@@ -8,6 +8,7 @@ import { frame } from '../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { glass } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../district/discoveries.js';   // the discovery glass in Florence's band (../game/PART-2-PLAN.md, section 3)
 import { speakable } from '../../explorer/speak.js';   // the yellow button that reads the three results aloud
+import { trial, bright } from '../game/engage-round.js';   // the music that listens (../game/ENGAGE-NOTES.md)
 import { buildDistrict, districtLook } from '../district/district.js';
 import { tag } from '../alive/alive.js'; import { aliveDistrict, looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, YEL, PAPER, TEAL, readRecord, writeRecord, tellParent, cut, board, R, O, T, PIC, WORDS, card, pic, person, kid, walkers, car, bus as makeBus, family, fromBus,
@@ -227,13 +228,13 @@ const DOING = { cars: ['I am giving the longest green lights to School Street, b
 const CHEER = { arms: [['up', 'up'], ['up', 'up'], ['up', 'up']], glad: true }, GLUM = { arms: [['down', 'down'], ['ears', 'ears'], ['down', 'down']], sad: true };
 let test = null, paused = false; const holds = [];
 const countFoot = (r) => { r.crossed = crowd.all.filter((w) => w.going).length; r.waiting = crowd.all.length - r.crossed; waitPlate.el.textContent = `${r.waiting} waiting`; crossPlate.el.textContent = `${r.crossed} crossed`; };
-async function runGoal(goal) { if (busy) return; busy = true; chime(); if (!G.tried.includes(goal)) G.tried.push(goal); G.step = 'run';
+async function runGoal(goal) { if (busy) return; busy = true; trial(); chime(); if (!G.tried.includes(goal)) G.tried.push(goal); G.step = 'run';
   await cut(() => { resetStreet('junction'); clearCrowd(); LANES.W.gateT = 0; LANES.W.gateEvery = 1.5; town.setClock(8, 0); box.set(goal); box.lamp('green'); camCorner(false); turnPlate.hide = false; showCounts(true); family(theBus);
     test = { goal, t: 0, phase: -1, gap: 0, min: 0, cars: 0, crossed: 0, waiting: 4, busMin: null, ai: 0, shown: '' }; ui({ step: `Florence’s goal: ${WORDS[goal]}`, say: DOING[goal], tray: [liveBox(test)] }); });
   onPass = (v) => { if (v.bus) { test.busMin = Math.min(5, Math.floor(test.t / MIN)); chime(); family(theBus, test.busMin <= 2 ? CHEER : { arms: [['down', 'down'], ['up', 'down'], ['down', 'down']] }); } else test.cars++; };
   await waits.until(() => test.t >= T_END);
   const r = { goal, cars: test.cars, busMin: test.busMin, done: true }; countFoot(r); G.results[goal] = r; test = null; onPass = () => {}; setLights(null); turnPlate.hide = true; box.lamp('red'); for (const l of Object.values(LANES)) l.spawning = false;
-  if (r.busMin === null) family(theBus, GLUM); if (r.busMin !== null && r.busMin <= 2) jingle(); else chime();
+  if (r.busMin === null) family(theBus, GLUM); if (r.busMin !== null && r.busMin <= 2) { jingle(); bright(); } else chime();
   // the street stays in view as the test left it, and the three results stand side by side over the bottom of the picture
   const cross = r.crossed ? `${people(r.crossed)} crossed on foot` : 'nobody could cross on foot', wait = r.waiting ? `, and ${people(r.waiting)} ${r.waiting === 1 ? 'was' : 'were'} still waiting` : '', busS = r.busMin === null ? 'The bus was still waiting at 8:05.' : `The bus got across at ${minute(r.busMin)}, ${r.busMin <= 2 ? 'on time' : 'late'}.`;
   const say = { cars: [`I gave the longest green lights to School Street, which has the most cars. ${r.cars} cars got through.`, `${busS} On the crossing, ${cross}${wait}.`], bus: [`I gave the bus a green light first. ${busS}`, `${r.cars} cars got through. On the crossing, ${cross}${wait}.`], crossing: [`I gave people on foot a green light whenever they were waiting. On the crossing, ${cross}${wait}.`, `${r.cars} cars got through. ${busS}`] }[goal];
@@ -248,7 +249,7 @@ async function toChoose() { if (busy) return; busy = true; beep(440, 0.12); awai
 async function finish() { if (busy || !box.id) return; busy = true; G.goal = box.id;
   // 10 Dec 2026 (../QUIZ-RETHINK.md, section 4, step 1): beside the goal, every goal tried and what it did to the street, for Florence's first question in the closing
   const results = {}; for (const id of G.tried) { const r = G.results[id]; if (r) results[id] = { cars: r.cars, busMin: r.busMin, crossed: r.crossed, waiting: r.waiting }; }
-  writeRecord({ goal: G.goal, goals: { tried: [...G.tried], results } }); jingle(); G.step = 'end'; box.lamp('amber'); ride = 'box'; tellParent('end', 'opening');
+  writeRecord({ goal: G.goal, goals: { tried: [...G.tried], results } }); jingle(); bright(); G.step = 'end'; box.lamp('amber'); ride = 'box'; tellParent('end', 'opening');
   ui({ step: 'Find out what people need', say: [`I will start with your goal: ${WORDS[G.goal]}.`, 'Now let us find out what the people of the town need.'], tray: [btn(QS.get('alone') ? 'Back to the start screen' : 'Go on to Traffic Detective', 'sun', () => { tellParent('next', 'opening'); if (window.parent === window) ui({ step: 'The end of the opening', say: ['This is the end of the opening. The next part of City Streets is Traffic Detective.'], tray: [btn('Play again', '', () => location.reload())] }); }), btn('Play again', '', () => location.reload())] }); busy = false; }
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------

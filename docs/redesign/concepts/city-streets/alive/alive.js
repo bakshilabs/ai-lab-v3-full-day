@@ -20,6 +20,11 @@ export const tag = (o, kind, options = {}) => { if (o) o.userData.alive = { kind
 const claims = []; export const claim = (fn) => { claims.push(fn); };
 let settleAll = () => {};
 export const settle = () => settleAll();
+// for the engagement round (../../engage/): hopThings(want) gives every thing of the scene that can be seen as { o, at, on }, in the form that wave() takes, and on() makes it hop once with the district's own hop;
+// flyBird(point, away, size) lets one of the district's birds fly up. Both do nothing while the district's life is switched off (?alive=off)
+let hopList = () => [], birdUp = () => {};
+export const hopThings = (want) => hopList(want);
+export const flyBird = (point, away, size) => birdUp(point, away, size);
 // a real control in the page owns the pointer (section 6, step 1)
 const CONTROL = 'button, a, input, select, textarea, label[for], .btn, .word, .gap, .tok, .sw, .pinb, .plate.tap, .card.photo, [data-plan]';
 
@@ -100,7 +105,7 @@ if (!OFF) {
     a.blocks = all.list.filter(({ m, b }) => m.visible && !b.isEmpty() && own.containsPoint(b.getCenter(c)) && (b.getSize(s), s.x <= gs.x && s.y <= gs.y && s.z <= gs.z)).map(({ m }) => m); return a.blocks; }
   // how large a thing's movements are: a thing taller than 12 units uses 0.7 (so that its movement still shows in a still picture); the tag may say otherwise (the clock tower and the tall blocks use a third)
   function sizeOf(o) { const a = o.userData.alive, s = a.lbox.getSize(new THREE.Vector3()), sc = new THREE.Vector3().setFromMatrixScale(o.matrixWorld); return { h: s.y * sc.y, sy: sc.y, amp: (a.amp ?? (s.y * sc.y > 12 ? 0.7 : 1)) * RM() }; }
-  function react(o, mode, local, extra = {}) { const a = o.userData.alive, K = KINDS[a.kind]; let list = mode === 'click' ? K.click : K.hover; if (a.cone) list = mode === 'click' ? CONE.click : CONE.hover; if (!list) return null;
+  function react(o, mode, local, extra = {}) { const a = o.userData.alive, K = KINDS[a.kind]; let list = mode === 'click' ? K.click : K.hover; if (a.cone) list = mode === 'click' ? CONE.click : CONE.hover; if (extra.list) list = extra.list; if (!list) return null;
     // a thing that does not move (the water) only shows its piece
     if (!list.length) { if (scan) scan.reactions.push({ name: nameOf(o), kind: a.kind, mode, moved: !!(KINDS[a.kind].piece || KINDS[a.kind].hoverPiece), sound: null, piece: true }); return null; }
     const old = reacting.get(o); if (old) { if (mode === 'hover' || old.mode === 'click') return null; end(old); }
@@ -121,6 +126,8 @@ if (!OFF) {
     const more = stepPieces(now, hold === null ? undefined : hold === 'peak' ? 240 : hold * 400); if (reacting.size || more) raf = requestAnimationFrame(frame); }
   const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
   let sceneSeen = cur;
+  hopList = (want = () => true) => findToys(true).filter((o) => isLive(o) && inPicture(o) && want(o)).map((o) => ({ o, at: o.userData.alive.lbox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld), on: () => { react(o, 'click', null, { list: [['hop', 0]] }); } }));
+  birdUp = (point, away, size) => { if (!cur) return; bird(cur.scene, point, away, size); loop(); };
   settleAll = () => { for (const r of [...reacting.values()]) end(r); clearPieces(); domSettle(); };
 
   // ---- what a reaction does, kind by kind -------------------------------------------------------------------------------------------------------

@@ -7,6 +7,7 @@ import { newScene, setScene, start, tw, wait, glide, hitBox, plate, glowMarks, h
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { glass, found } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../district/discoveries.js';   // the discovery glass in Florence's band (../game/PART-2-PLAN.md, section 3)
 import { speakable } from '../../explorer/speak.js';   // the yellow button that reads a card aloud
+import { trial, bright } from '../game/engage-round.js';   // the music that listens (../game/ENGAGE-NOTES.md)
 import { buildDistrict, districtLook } from '../district/district.js';
 import { tag } from '../alive/alive.js'; import { aliveDistrict, looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { readRecord, writeRush, monday, changesFor, apply, tenWords, CHECKS, POLL, BOARD, POSTS, SHUTTLE, NIGHT_CHECKS, night, nightReport, shuttleByDay, shuttleByNight } from './model.js';
@@ -249,7 +250,7 @@ function stepStart() { S.step = 'start'; scene = scene1 = makeTown({ better: 0.3
   ui({ step: 'Monday morning', say: [rec.readyMade ? 'This town was made earlier. Let us try its bus route, its street and its shuttle together on a real morning.' : 'Your bus route, your street and your shuttle are all here. Let us try them together on a real morning.', 'One of your family is going to the school, one to the hospital and one to the offices.'], tray: [btn('Start Monday morning', 'sun big', () => stepRun(false))] }); }
 
 // 2. the morning runs from 7:00 to 9:00, and the bell rings
-async function stepRun(second) { S.step = 'run'; const o = second ? S.o2 : S.o1; clear(); beep(520); M.fam.visible = false; M.big.visible = true; M.rows.visible = false;
+async function stepRun(second) { S.step = 'run'; const o = second ? S.o2 : S.o1; clear(); trial(); beep(520); M.fam.visible = false; M.big.visible = true; M.rows.visible = false;
   const again = second && S.tries.length > 0;   // a Monday with another change goes by in half the time, because the child has watched one already
   ui({ step: second ? 'The second Monday' : 'Monday morning', say: [again ? 'I am counting everyone again. This Monday goes by faster, because you have watched one before.' : 'I am counting everyone as they go. I will tell you what I counted when the bell rings at nine.'], tray: [] });
   if (!second) { scene.haze('high', 2.4); await glide(CAM.high, 2.6); scene.aim(2, 2); } let last = -1;
@@ -308,7 +309,7 @@ function stepCompare() { S.step = 'compare'; noteTry(); if (S.plate2) S.plate2.h
 function nightScene() { scene = makeTown({ better: 0.65, dark: 1, hour: 9 }); N = buildNight(scene); cam(scene, NCAM.wide); scene.aim(-12, 14); scene.scene.fog.density *= 0.7; setScene(scene); }
 function stepFriday() { S.step = 'friday'; clear(); nightScene(); N.show({ board: 0, posts: 0, shuttle: 0 }); N.cars.forEach((c) => { c.visible = false; }); N.fumes.visible = false; setClock('Friday night', 9, 0);
   ui({ step: 'Something new is happening', say: ['There is a concert in the park tonight and tomorrow. When it ends, 2,000 people will leave by this gate at the same time.', 'I made our plan for a Monday morning. I have not checked it for a night like this. Let us check it together.'], tray: [btn('Open the gate', 'sun big', () => runNight('Friday night', { board: 0, posts: 0, shuttle: 0 }, S.fri, stepFridayEnd))] }); }
-async function runNight(day, set, r, then) { S.step = 'night'; clear(); beep(520); N.show(set); for (const p of Object.values(N.plates)) p.hide = true; N.boardFrame.visible = N.signFrame.visible = N.postPlace.visible = false;
+async function runNight(day, set, r, then) { S.step = 'night'; clear(); trial(); beep(520); N.show(set); for (const p of Object.values(N.plates)) p.hide = true; N.boardFrame.visible = N.signFrame.visible = N.postPlace.visible = false;
   const again = day === 'Saturday night' && S.satRuns > 1;   // a later Saturday goes by in half the time
   ui({ step: day, say: [day === 'Friday night' ? 'The plan is the same as on Monday. The evening is different.' : again ? 'Here is Saturday night with your three settings. It goes by faster this time.' : 'Here is Saturday night with your three settings.'], tray: [] });
   await glide(NCAM.gate, 1.6); const end = (r.clock[0] - 9) * 60 + r.clock[1]; let last = -1;
@@ -346,7 +347,7 @@ function stepNights() { S.step = 'nights'; noteNight(); const rep = nightReport(
   const sws = document.createElement('div'); sws.className = 'ev'; sws.innerHTML = 'Lanterns for concert nights<div style="display:flex;gap:8px;margin-top:4px">' + LANTERNS.map(([name, hex], i) => `<button class="sw${i === S.lantern ? ' on' : ''}" data-c="${i}" style="background:${hex}" aria-label="${name}" title="${name}"></button>`).join('') + '</div>';
   sws.querySelectorAll('.sw').forEach((b) => { b.onclick = () => { S.lantern = +b.dataset.c; N.lanternMat.color.copy(hot(LANTERNS[S.lantern][1], 1.9)); N.lanterns.visible = true; sws.querySelectorAll('.sw').forEach((q) => q.classList.toggle('on', q === b)); beep(660 + S.lantern * 70, 0.12); ov.innerHTML = ''; }; });
   ui({ step: 'One plan for each kind of day', say: [rep[2], many ? '' : CLOSING], tray: [sws, btn('Try different settings', '', () => { beep(520); stepGate(true); }), btn('Finish', 'sun', () => { const up = NIGHT_CHECKS.filter((c) => (c.id === 'poll' ? S.sat.poll < S.fri.poll : S.sat[c.id] > S.fri[c.id])).length; if (up >= 2) found(DISCOVERIES, 'rush.nights', { at: ov.querySelector('.board h2 span:nth-of-type(2)') }); stepEnd(); })] }); }
-function stepEnd() { S.step = 'end'; clear(); jingle(); writeRush({ change: S.change ? (S.kept ? S.change.title : `${S.change.title} (tried, then taken back)`) : '', concert: [BOARD[S.set.board], POSTS[S.set.posts], SHUTTLE[S.set.shuttle]] });
+function stepEnd() { S.step = 'end'; clear(); jingle(); bright(); writeRush({ change: S.change ? (S.kept ? S.change.title : `${S.change.title} (tried, then taken back)`) : '', concert: [BOARD[S.set.board], POSTS[S.set.posts], SHUTTLE[S.set.shuttle]] });
   const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ cityStreetsPart: 'end', part: 'morning-rush' }, '*'); } catch (e) { /* played by itself */ }
   const tray = [btn('Play again', framed && next ? '' : 'sun', () => location.reload())]; if (framed && next) tray.unshift(btn(next, 'sun', () => window.parent.postMessage({ cityStreetsPart: 'next', part: 'morning-rush' }, '*')));
   N.lanterns.visible = true; ui({ step: 'The end of Morning Rush', say: ['You ran the whole town on a Monday morning, and you checked the plan again when a concert changed the evening.', S.closingSaid ? '' : CLOSING, 'This is the end of this part.'], tray }); }

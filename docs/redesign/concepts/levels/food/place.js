@@ -2,6 +2,7 @@
 // left of the square, the indoor farm with its open front is on the right, and straight ahead, through the town gate, one long road
 // crosses the valley and climbs a far hillside to the big farm. The year can turn from summer through autumn to winter.
 // This file only builds the place and gives handles to it. What happens in it is in level.js.
+import { scenery } from '../land/beats.js';   // the engagement round, 31 Dec 2026: the trees and hedges answer a click
 import { THREE, B, blk, group, fig, frame, place, M, hash, soft, texBox, tileMat, patTex, FAMILY, SHIRTS, SKIN, HAIR } from '../../level-kit/blocks.js';
 import { newScene, drawSky, hot, glowMarks, plate } from '../../level-kit/stage.js';
 import { lettuce } from '../../kit-v2.js';
@@ -72,7 +73,7 @@ export function buildPlace() { const s = newScene(38, { sun: [-20, 34, 26], haze
   const roadM = sm('#ecd9a8', '#e9d5a0', '#b7b0a3'); blk(g, 0, -31, 4.6, 38.5, 0, 0.08, '', { mat: roadM, shadow: false });
   { const len = Math.hypot(104, 39), r = blk(g, 0, -102, 5.4, len, 0, 0.4, '', { mat: roadM, shadow: false }); r.position.y = 3 + 19.5; r.rotation.x = Math.atan2(39, 104); for (const sx of [-1, 1]) { const e = blk(g, sx * 3, -102, 0.6, len, 0, 0.5, '', { mat: sm('#c9a970', '#c9a970', '#b9b4aa'), shadow: false }); e.position.y = 22.5; e.rotation.x = Math.atan2(39, 104); } }
   for (const [x, z, k] of [[-60, -44, 2], [62, -40, 2], [-52, -30, 1.8], [48, -28, 1.7], [-75, -34, 2], [-66, -22, 1.6], [58, -20, 1.6]]) tree(g, x, 0, z, k);
-  for (const [x, w] of [[-22, 26], [24, 30]]) blk(g, x, -36, w, 1, 0, 1.1, '', { mat: leafM[1] });        // hedges across the valley
+  for (const [x, w] of [[-22, 26], [24, 30]]) scenery(blk(g, x, -36, w, 1, 0, 1.1, '', { mat: leafM[1] }), 'plant');        // hedges across the valley
   for (let k = 0; k < NS; k++) for (const sx of [-1, 1]) if (k < 2 || k > 10) for (let j = 0; j < 4; j++) tree(g, sx * ((k < 2 ? 56 : 14) + j * 17 + hash(k, j) * 8), stepH(k), stepZ(k) - 1.5, 2.4 + hash(j, k) * 0.8);
   for (let k = 2; k <= 10; k++) for (const sx of [-1, 1]) for (let j = 0; j < 3; j++) tree(g, sx * (66 + j * 16 + hash(k, j) * 9), stepH(k), stepZ(k) - 1.5, 2.6 + hash(j, k));
 
@@ -108,7 +109,7 @@ export function buildPlace() { const s = newScene(38, { sun: [-20, 34, 26], haze
     for (let f = 0; f < fl; f++) for (let i = 0; i < Math.floor(w / 2.4); i++) B(p, -w / 2 + 1.3 + i * 2.4, d / 2 + 0.03, 1.1, 0.06, 0.9 + f * (h / fl), 1.3, '#bfe3f2', { tex: 'win', shadow: false }); return p; };
   home(-20.5, -19.5, 7, 6, 5.2, '#f3d9a4', '#d2553a'); home(-29.5, -15, 8, 7, 7.5, '#efc9a0', '#3f78b5', 3); home(-30.5, -3, 7, 10, 6.4, '#f6e2b5', '#2e9b5a'); home(-31, 9, 7, 9, 8, '#eec79b', '#d2553a', 3);
   home(27.5, -16, 8, 8, 8.6, '#f3d9a4', '#3f78b5', 3); home(31, -4, 7, 10, 6.6, '#efc9a0', '#d2553a'); home(31.5, 8, 7, 9, 8.2, '#f6e2b5', '#2e9b5a', 3);
-  s.trees = [[-23, -9.5, 1.25], [-24.5, 2, 1.35], [24.5, 0.5, 1.3], [23.5, -8, 1.1]].map(([x, z, k]) => Object.assign(tree(g, x, 0, z, k), { at: [x, z, k] })); tree(g, 27, 0, -26, 1.6); tree(g, -26, 0, -25, 1.7);
+  s.trees = [[-23, -9.5, 1.25], [-24.5, 2, 1.35], [24.5, 0.5, 1.3], [23.5, -8, 1.1]].map(([x, z, k]) => Object.assign(tree(g, x, 0, z, k), { at: [x, z, k] })); scenery(tree(g, 27, 0, -26, 1.6), 'plant'); scenery(tree(g, -26, 0, -25, 1.7), 'plant');
   for (const x of [-21, 23.5]) { B(g, x, 5, 0.3, 0.3, 0, 3.6, '#2b2f3a'); B(g, x, 5, 1, 1, 3.6, 0.16, '#2b2f3a'); blk(g, x, 5, 0.7, 0.7, 3.1, 0.5, '', { mat: new THREE.MeshBasicMaterial({ color: hot('#ffe9a8', 1.3) }), shadow: false }); }
 
   // ---- the community gardens: eight raised beds between the homes --------------------------------------------------------------------

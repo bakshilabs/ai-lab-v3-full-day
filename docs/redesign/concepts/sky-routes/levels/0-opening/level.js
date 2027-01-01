@@ -14,6 +14,7 @@ import * as SND from '../../district/sky-sound.js';
 import { buildJourney, toWorld } from './journey/streets-to-sky.js';
 import { makeCamera, swell, sparks, dust, wisp, ribbon, pennant, flock } from './feel.js';
 import { skyPress, lure, autoLures } from '../../press/press.js';
+import { heldBreath, bright } from '../../district/tune.js';
 import { glass } from '../../../discovery/discovery.js';
 import { DISCOVERIES, REWARDS } from '../../game/rewards-data.js';
 import { briefing } from '../../../explorer/briefing.js';
@@ -337,7 +338,7 @@ function tellWait() { if (step !== 'race' || rc.ready || !(rc.sent.van || rc.sen
   const tag = rc.edge[other]; if (tag) { tag.classList.remove('nudge'); void tag.offsetWidth; tag.classList.add('nudge'); } }
 canvas.addEventListener('click', tellWait);
 function send(what) {
-  if (rc.sent[what]) return; rc.sent[what] = true; counts.decisions++; beep(what === 'van' ? 440 : 620, 0.1); window.sky.ready = false;
+  if (rc.sent[what]) return; heldBreath(); rc.sent[what] = true; counts.decisions++; beep(what === 'van' ? 440 : 620, 0.1); window.sky.ready = false;
   rc.rings[what].visible = false;
   { const o = what === 'van' ? rc.van : rc.drone.group, p = what === 'van' ? [rc.van.position.x, 1.2, rc.van.position.z] : [rc.drone.x, rc.drone.y, rc.drone.z]; swell(o); burst(p, FLEET[window.sky.colour || 'orange']); fc.leanAt(toWorld(...p)); }
   if (what === 'drone') { rc.hum = SND.hum('drone'); rc.drone.trail?.(true, 16); }   // the drone draws its way behind it in the fleet's colour (the district's trail)
@@ -378,7 +379,7 @@ function endBoard() { rc.plates.van.hide = rc.plates.drone.hide = true; rc.ended
   const b = document.createElement('div'); b.className = 'timeboard'; for (const p of [rc.plates.drone, rc.plates.van]) { const l = document.createElement('p'); l.textContent = p.el.textContent; b.append(l); }
   document.getElementById('view').append(b); }
 function finish() {
-  step = 'end'; jingle();
+  step = 'end'; jingle(); bright();
   const next = QS.get('next'), tray = framed && next ? [btn(next, 'sun', () => { counts.moveOn++; tell('next'); })] : framed ? [] : [btn(WORDS.again, '', playAgain)];
   ui({ step: WORDS.raceT, say: WORDS.raced, tray });
   tell('end');

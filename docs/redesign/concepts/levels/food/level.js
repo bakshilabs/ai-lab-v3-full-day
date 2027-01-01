@@ -2,12 +2,15 @@
 // the three plans and their results, the test ("Take the food to market"), the play break ("Fill your stall for the whole year") and the other hooks
 // that the order of the steps calls. Every word below is a placeholder, written for the owner to judge. No outside service wrote any of them.
 import { THREE, B, blk, group, frame, place, soft, hash } from '../../level-kit/blocks.js';
-import { tw, wait, ease, back, run, plate, hitBox, glowMarks, glide, hot } from '../../level-kit/stage.js';
+import { tw, wait, ease, back, run, plate, hitBox, glowMarks, glide, hot, cam, canvas } from '../../level-kit/stage.js';
 import { meter, btn, CUT } from '../../level-kit/shell.js';
 // Instructions that only repeat what a button already says are taken out of Florence's band (owner, 7 Dec 2026; docs/redesign/CLICKABLE-AND-CLUTTER.md). The words are not changed.
 CUT.push(' Tap a word for each gap.', 'Press the button to test all three.');
 import { beep, chime } from '../../level-kit/sound.js';
 import { runLevel } from '../../level-kit/flow.js';
+import { withBeats, throwIt, scenery } from '../land/beats.js';   // the engagement round, 31 Dec 2026 (docs/redesign/engagement/BUILD-PLAN.md, section 2.1)
+import { sfx } from '../../engage/sound.js';
+import { rub } from '../../engage/hand.js';
 import { buildPlace, mkPlant, CROPS, WINTER, FIELD, crop, MAIN, STALLX, STALLZ } from './place.js';
 
 // ---- 1. the words (placeholders) -------------------------------------------------------------------------------------------------------
@@ -87,7 +90,7 @@ function square() { const s = buildPlace(), g = s.g; s.crops = null; s.words0 = 
   s.shelves.forEach((q, i) => { q.plant = mkPlant(q.pg, 0, 0, 0, crop(i < 3 ? 'tomato' : DEF[i]), { roots: true }); });
   s.water(1); s.show([false, false, false]); s.season(0, 0); s.lorryAt(-128, false);
   // every bed, shelf and field can be tapped when the play break says so
-  for (const q of s.beds) hitBox(s, g, q.x, 0, q.z, 2.9, q.tall ? 2.4 : 1.3, 2.1,   /* the front beds only hold low plants, and a low box does not take a tap meant for the bed behind it */ () => !!(q.can && q.can()), () => q.on());
+  for (const q of s.beds) q.hit = hitBox(s, g, q.x, 0, q.z, 2.9, q.tall ? 2.4 : 1.3, 2.1,   /* the front beds only hold low plants, and a low box does not take a tap meant for the bed behind it */ () => !!(q.can && q.can()), () => q.on());
   for (const q of s.shelves) hitBox(s, g, q.x, q.y - 0.3, -13.4, 2.8, q.tall ? 2.8 : 1.9, 2.4, () => !!(q.can && q.can()), () => q.on());
   for (const q of s.fields) hitBox(s, g, q.x, q.y, q.z - 3.5, q.w, 6.4, 9, () => !!(q.can && q.can()), () => q.on());
   // the tags of the plans stand over their places; at the results they move to the stalls
@@ -155,9 +158,21 @@ function square() { const s = buildPlace(), g = s.g; s.crops = null; s.words0 = 
   // one big yellow thing to tap, with a sign that nods
   const tapOne = ([x, y, z], w, h, label, name) => new Promise((res) => { let open = true; const m = glowMarks(frame(g, x, y, z, w, h, true, { fill: 0.35, t: Math.max(0.12, w * 0.04), d: Math.max(0.1, w * 0.03) })), pl = plate(s, label, [x, y + h * 1.12, z], 'tap'), go = () => { if (!open) return; open = false; m.visible = false; pl.hide = true; beep(700, 0.12); res(); };
     pl.el.onclick = go; hitBox(s, g, x, y - h * 0.1, z, w * 1.3, h * 1.3, Math.max(1.6, w * 0.3), () => open, go); s.spots[name] = [x, y + h / 2, z]; });
-  const pickAll = (slots, onPick) => new Promise((res) => { let n = slots.filter((q) => q.used).length; slots.forEach((q) => { q.mark.visible = !!q.used; q.can = () => q.used && !q.plant.picked; q.on = () => { q.plant.pick(); q.mark.visible = false; beep(440 + CROPS.indexOf(q.plant.crop) * 70, 0.1); const last = --n === 0; onPick(q).then(() => { if (last) res(); }); }; }); });
+  const pickAll = (slots, onPick) => new Promise((res) => { let n = slots.filter((q) => q.used).length; slots.forEach((q) => { q.mark.visible = !!q.used; q.can = () => q.used && !q.plant.picked; q.on = () => { q.plant.pick(); q.mark.visible = false; beep(440 + CROPS.indexOf(q.plant.crop) * 70, 0.1); sfx('pop'); const last = --n === 0; onPick(q).then(() => { if (last) res(); }); }; }); });
   s.spots = {}; s.spot = (name, i) => (name === 'slot' ? (s.pick === 1 ? [s.fields[i].x, s.fields[i].y + 1.5, s.fields[i].z + 0.6] : s.pick === 0 ? [s.beds[i].x, s.beds[i].tall ? 1.1 : 0.7, s.beds[i].z] : [s.shelves[i].x, s.shelves[i].y + 0.6, -13.3]) : name === 'box' ? [s.coldPile.position.x + (i % 3) * 2.6, s.coldPile.position.y + Math.floor(i / 3) * 1.7 + 0.8, s.coldPile.position.z + 1] : name === 'answer' ? s.answers[i] : name === 'stall' ? [STALLX[i] - 1.33, 1.25, STALLZ] : name === 'family' ? [3.6, 1.3, 8.7] : name === 'garden' ? [-13.8, 1.2, -6.4] : s.spots[name]);
 
+  // ---- the hand in the community gardens. After the barrel the child can rub the beds, and each place that the pointer passes over gets wet; four seconds without a press, or every bed wet, and it returns true, so that the water finishes by itself
+  const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), aim = (e) => { const r = canvas.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); return ray; };
+  const wetBeds = async (beds, me) => { let left = beds.length, down = false, quiet = 0; const patches = [], mat = new THREE.MeshBasicMaterial({ color: '#2a1608', transparent: true, opacity: 0.6, depthWrite: false }), press = () => { down = true; }, free = () => { down = false; quiet = 0; };
+    addEventListener('pointerdown', press, true); addEventListener('pointerup', free, true); addEventListener('pointercancel', free, true);
+    const hands = beds.map((q) => { let n = 0; return rub({ view: canvas, cells: [5, 2], sound: 'splash', hit: (e) => { const { origin: o, direction: d } = aim(e).ray, t = (q.y - o.y) / d.y, u = (o.x + d.x * t - q.x) / 2.5 + 0.5, v = (o.z + d.z * t - q.z) / 1.7 + 0.5; return t > 0 && u >= 0 && u <= 1 && v >= 0 && v <= 1 ? { u, v } : null; },
+      onCell: (i, j) => { const x = q.x - 1 + i * 0.5, z = q.z - 0.425 + j * 0.85; patches.push(blk(g, x, z, 0.5, 0.85, 0.541, 0.012, '', { mat, shadow: false })); throwIt('drops', [x, 0.7, z], 's', { size: 's' }); q.plant.g.scale.setScalar(1 + 0.05 * ++n / 10); }, onDone: () => { left--; } }); });
+    while (me === run && left && quiet < 4) { await wait(0.1); quiet = down ? 0 : quiet + 0.1; }
+    hands.forEach((h) => h.stop()); removeEventListener('pointerdown', press, true); removeEventListener('pointerup', free, true); removeEventListener('pointercancel', free, true);
+    return (t) => { mat.opacity = 0.6 * Math.min(1, 3 * (1 - t)); if (t === 1) patches.forEach((b) => g.remove(b)); }; };
+  // holding the button and moving over the beds picks every ripe one that the pointer crosses. A plain click picks one, as it does everywhere
+  const sweep = (beds) => { let from = null, on = false; const pick = (e) => { const h = beds.filter((q) => q.can?.()).map((q) => [q, aim(e).intersectObject(q.hit.mesh, false)[0]]).filter((h) => h[1]).sort((a, b) => a[1].distance - b[1].distance)[0]; if (h) h[0].on(); }, down = (e) => { from = e; on = false; }, move = (e) => { if (!from || !(e.buttons & 1)) { from = null; return; } if (!on && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) >= 6) { on = true; pick(from); } if (on) for (const c of [...(e.getCoalescedEvents?.() || []), e]) pick(c); };
+    canvas.addEventListener('pointerdown', down); addEventListener('pointermove', move); return () => { canvas.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); }; };
   const fly = (a, b, col) => { const f = blk(g, 0, 0, 0.34, 0.34, 0, 0.34, '', { mat: new THREE.MeshBasicMaterial({ color: col }), shadow: false }); return tw(0.45, (t) => f.position.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + Math.sin(t * Math.PI) * 1.3, a[2] + (b[2] - a[2]) * t)).then(() => { g.remove(f); }); };
   s.liftAt = [21.3, -13.75];
   // ---- the second half of the play break fills the winter side of the stall, and each plan does it in its own way ---------------------
@@ -204,16 +219,17 @@ function square() { const s = buildPlace(), g = s.g; s.crops = null; s.words0 = 
       return api.done(T.done[1]); }
     await putAll(slots, crops, api, T.put[pick], (q, c) => { q.plant = mkPlant(q.pg, 0, 0, 0, c, { roots: pick === 2, k: 0 }); const pg = q.plant.g; tw(0.4, (t) => pg.scale.setScalar(Math.max(0.01, back(t)))); }, true); if (me !== run) return;
     api.say(T.aSay[pick]); s.stage = 'a';
-    if (pick === 0) { await tapOne([s.barrel[0], 0, s.barrel[2] + 0.75], 1.9, 2.1, T.a[0], 'a'); const drops = slots.filter((q) => q.used).map((q) => [0, 1, 2].map((j) => blk(g, q.x - 0.7 + j * 0.7, q.z, 0.12, 0.12, 3, 0.4, '', { mat: new THREE.MeshBasicMaterial({ color: hot('#39a8ff', 1.2) }), shadow: false }))).flat();
-      await tw(2.6, (t) => { drops.forEach((d, j) => { d.position.y = 0.8 + 2.4 * (1 - ((t * 4 + j * 0.37) % 1)); }); slots.forEach((q) => { if (q.used) q.plant.set(ease(t)); }); }); drops.forEach((d) => g.remove(d)); }
+    if (pick === 0) { await tapOne([s.barrel[0], 0, s.barrel[2] + 0.75], 1.9, 2.1, T.a[0], 'a'); sfx('splash'); const used = slots.filter((q) => q.used), dry = await wetBeds(used, me); if (me !== run) return; const drops = slots.filter((q) => q.used).map((q) => [0, 1, 2].map((j) => blk(g, q.x - 0.7 + j * 0.7, q.z, 0.12, 0.12, 3, 0.4, '', { mat: new THREE.MeshBasicMaterial({ color: hot('#39a8ff', 1.2) }), shadow: false }))).flat();
+      await tw(2.6, (t) => { drops.forEach((d, j) => { d.position.y = 0.8 + 2.4 * (1 - ((t * 4 + j * 0.37) % 1)); }); slots.forEach((q) => { if (q.used) q.plant.set(ease(t)); }); dry(t); }); drops.forEach((d) => g.remove(d)); used.forEach((q) => q.plant.g.scale.setScalar(1)); }
     else {   // the indoor farm: the tank and the switch are both yellow, and the child taps them in either order. Each answers in its own way, and the plants are ripe only when they have both
-      const st = { w: 0, l: 0 }, grown = () => (st.w && st.l ? 1 : st.w ? 0.45 : 0.1), one = async (which) => { const k0 = grown(); st[which] = 1; const k1 = grown(); if (which === 'l') s.lever.position.y += 0.5; if (!(st.w && st.l)) api.say(which === 'w' ? T.onlyW : T.onlyL);
+      const st = { w: 0, l: 0 }, grown = () => (st.w && st.l ? 1 : st.w ? 0.45 : 0.1), one = async (which) => { const k0 = grown(); st[which] = 1; if (which === 'w') sfx('splash'); const k1 = grown(); if (which === 'l') s.lever.position.y += 0.5; if (!(st.w && st.l)) api.say(which === 'w' ? T.onlyW : T.onlyL);
         await tw(2.4, (t) => { if (which === 'w') s.water(t); else s.lights(0.08 + 0.92 * ease(t)); slots.forEach((q) => { if (q.used) q.plant.set(k0 + (k1 - k0) * ease(t)); }); }); s.stage = 'b'; };
       await Promise.all([tapOne(s.tank, 1.9, 2.5, T.a[2], 'a').then(() => one('w')), tapOne([s.switchAt[0], 0.9, s.switchAt[2] + 0.2], 1.8, 2, T.b[2], 'b').then(() => one('l'))]); slots.forEach((q) => { if (q.used) q.plant.set(1); }); }
     if (me !== run) return; api.say(T.ripe[pick]); s.stage = 'pick'; let n = 0; const crate = pick === 2 ? s.liftCrate : s.cartLoad.crates[0];
     if (pick === 2) { crate.visible = true; crate.fill(0, cols); } else { cartLoad('crate', cols); s.cartLoad.crates.forEach((c) => c.fill(0, cols)); }
     const got = [], to = pick === 2 ? [s.liftAt[0], s.lift.position.y + 1.4, s.liftAt[1]] : [CART[0][0], 1.2, CART[0][1] + 0.6];
-    await pickAll(slots, (q) => fly([q.x, q.y + 0.6, q.z], to, q.plant.crop.col).then(() => { got.push(colsOf([q.plant.crop])[0]); n++; if (pick === 2) crate.fill(n, got); else { s.cartLoad.crates[0].fill(Math.min(6, n * 2), got.flatMap((c) => [c, c])); s.cartLoad.crates[1].fill(Math.max(0, n * 2 - 6), got.slice(3).flatMap((c) => [c, c])); } })); if (me !== run) return;
+    const still = pick === 0 ? sweep(slots) : () => {};
+    await pickAll(slots, (q) => fly([q.x, q.y + 0.6, q.z], to, q.plant.crop.col).then(() => { got.push(colsOf([q.plant.crop])[0]); n++; if (pick === 2) crate.fill(n, got); else { s.cartLoad.crates[0].fill(Math.min(6, n * 2), got.flatMap((c) => [c, c])); s.cartLoad.crates[1].fill(Math.max(0, n * 2 - 6), got.slice(3).flatMap((c) => [c, c])); } })); still(); if (me !== run) return;
     chime(); api.say(T.off[pick]); s.stage = 'off';
     if (pick === 2) {
       // the lift brings the crate down, and the cargo bike takes it to one side of the stall
@@ -262,7 +278,7 @@ function square() { const s = buildPlace(), g = s.g; s.crops = null; s.words0 = 
   const note = plate(s, '', [0, 0, 0], 'on'); note.hide = true; let noteN = 0; const say = (text, pos) => { const n = ++noteN; note.el.textContent = text; note.pos.set(...pos); note.hide = false; wait(2.6).then(() => { if (n === noteN) note.hide = true; }); };
   poke(3.6, 0, 8.3, 4.6, 2.7, 2, () => { s.family.userData.hop = now(); chime(); });
   s.walkers.forEach((w, i) => poke(w.position.x, 0, w.position.z, 1.6, 2.6, 1.6, () => { w.userData.hop = now(); w.rotation.y += 0.9; beep(500 + i * 110, 0.12); }));
-  s.trees.forEach((tr, i) => poke(tr.at[0], 0, tr.at[1], 4 * tr.at[2], 6.5 * tr.at[2], 4 * tr.at[2], () => { beep(240 + i * 30, 0.2, 'sine'); tw(0.7, (t) => { tr.rotation.z = Math.sin(t * 20) * 0.07 * (1 - t); }); }));
+  s.trees.forEach((tr) => scenery(tr, 'plant'));
   s.stalls.forEach((st, i) => [0, 1].forEach((side) => poke(st.x + (side ? 1.33 : -1.33), 0.9, STALLZ, 2.6, 1.3, 1.9, () => { beep(660, 0.1); say(T.note[st.kind[side] === 'basket' && i === s.pick && s.made[1] ? 'cover' : st.kind[side]], [st.x + (side ? 1.33 : -1.33), 2.3, STALLZ]); }, () => !!st.kind[side])));
   poke(-13.8, 0, -8, 12, 3, 5, () => { const n = now(); s.neighbours.forEach((p) => { p.userData.hop = n; }); beep(620, 0.1); say(T.wave, [-11.5, 2.3, -5.5]); }, () => s.shown[0] && !s.recapOn && s.w < 0.5);
   poke(15.5, 0.3, -12.4, 13, 10, 1, () => { beep(520, 0.25, 'sine'); say(T.glow, [15.5, 6, -12]); tw(0.9, (t) => s.lights(1 - 0.55 * Math.sin(t * Math.PI))); }, () => s.shown[2] && !s.recapOn && s.lightsOn > 0.95);
@@ -272,6 +288,6 @@ function square() { const s = buildPlace(), g = s.g; s.crops = null; s.words0 = 
   return s; }
 
 // ---- 4. hand it all to the kit ---------------------------------------------------------------------------------------------------------
-runLevel({ place: { number: 4, town: 'Eco Town', level: 'Food' }, words, plans, scene: square,
+runLevel(withBeats({ place: { number: 4, town: 'Eco Town', level: 'Food' }, words, plans, scene: square,
   results: (i) => RES[i], after: (i) => AFTER[i],
-  ends: (pick, s) => [{ step: T.endT, say: [...T.endSay[pick], IN_GAME ? words.endInGame : words.end], go: () => s.evening(pick) }] });
+  ends: (pick, s) => [{ step: T.endT, say: [...T.endSay[pick], IN_GAME ? words.endInGame : words.end], go: () => s.evening(pick) }] }));

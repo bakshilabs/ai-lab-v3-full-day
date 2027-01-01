@@ -7,7 +7,8 @@
 // The padded safety bar rises at x = 3.7, and whatever the shuttle meets (a dummy or a wooden cut-out) stands beyond it, from x = 6.
 // The practice bay is further back along the same lane, around x = -28. The few words painted in the hall are placeholders.
 import { THREE, B, blk, hash, group, fig, place, frame, texBox, tileMat, FAMILY, soft } from '../../level-kit/blocks.js';
-import { newScene, hot, glowMarks, tw, wait, ease, back, hitBox, plate, run } from '../../level-kit/stage.js';
+import { newScene, hot, glowMarks, tw, wait, ease, back, hitBox, plate, run, cam, view, SPEED } from '../../level-kit/stage.js';
+import { setSpeed, unitFor } from '../../engage/base.js'; import { slow } from '../../engage/breath.js'; import { makeBursts } from '../../engage/burst.js';   // the engagement round (../game/ENGAGE-NOTES.md, CS-3)
 import { beep, chime } from '../../level-kit/sound.js';
 import { icons, tick, cross } from './icons.js';
 import * as snd from './sound.js';
@@ -267,6 +268,14 @@ export function makeHall() {
   // out is what happens: 'pass' (noticed early, stops 2 stripes before the line), 'late' (noticed late, 1 stripe past), 'query' (noticed
   // something, did not know what, 2 past), 'querylate' (the same but later, 1 past) or 'none' (noticed nothing, the bar stops it 3 past).
   // o.seen is the list of pictures for the screen, o.t is what is on the road, o.mem the child's set-up. It gives back the stripe it stopped at
+  // The stop before the model dog is held on a breath (CS-3). In the last two metres time runs at a third of its speed for 0.6 seconds, drops leave each front tyre, and the nose dips by 3 degrees about the
+  // front wheels and rocks back. Where the shuttle stops, and what the test showed, are worked out before the drive and are the same
+  const bursts = makeBursts(THREE, s.scene); setSpeed(SPEED); let braking = null, rate = 1, dipped = 0; const setRate = (r) => { rate = r; }, FRONT = 1.45;
+  const dip = (deg) => { dipped = deg; const a = deg * Math.PI / 180; sh.g.rotation.z = -a; sh.g.position.y = Math.sin(a) * FRONT; };
+  const brakeHeld = (me, xb, xs, sec, put) => new Promise((res) => { let k = 0, near = false; braking = (dt) => { if (run !== me) { braking = null; dip(0); res(); return; } k = Math.min(1, k + dt * SPEED * rate / sec); const gone = 1 - (1 - k) * (1 - k); put(xb + (xs - xb) * gone, 1 - k); dip(dipped);
+    if (!near && (xs - xb) * (1 - gone) <= 2) { near = s.near = true; slow(setRate, { rate: 1 / 3, sec: 0.6 }); for (const z of [-1, 1]) { const at = { x: sh.g.position.x + FRONT, y: 0.16, z: z * 1.02 }, unit = unitFor(cam, at, view, { person: 2 }), free = unitFor(cam, at, view, { person: 99 }); bursts.burst('drops', at, { size: free > unit + 0.01 ? 'm' : 's', unit, dir: [1, 0.7, z * 0.8] }); } tw(0.22, (q) => dip(3 * ease(q))); }
+    if (k >= 1) { braking = null; res(); tw(0.5, (q) => dip(3 * (1 - q) * Math.cos(q * Math.PI * 1.5))); } }; });
+  s.leans = () => dipped;   // for the script that checks the stop
   const STOP = { pass: -2, late: 1, query: 2, querylate: 1, none: 3 };
   s.drive = async (out, o) => { const me = run, V = 6.2, stop = STOP[out], xs = out === 'none' ? BAR_X - 0.4 : stop, x0 = sh.nose, noticeAt = { pass: -14, late: -4.2, query: -9, querylate: -4.2, none: 99 }[out], xb = { pass: -12.5, late: -3.6, query: -5.5, querylate: -3.6, none: xs }[out];
     const scr = out === 'pass' ? o.seen : out === 'late' ? { faint: o.seen } : out === 'none' ? 'none' : '?'; let shown = false, moved = false;
@@ -283,7 +292,7 @@ export function makeHall() {
     const xh = Math.min(xb, -5); await tw(Math.max(0.02, (xh - x0 - acc) / V), (k) => set(lerp(x0 + acc, xh, k), 1)); if (me !== run) return stop;
     if (s.hold) { const h = s.held = (s.held || 0) + 1; while (s.hold && (s.released || 0) < h && me === run) await wait(0.1); }   // the recording script may hold the drive here for a picture
     if (xb > xh) await tw((xb - xh) / V, (k) => set(lerp(xh, xb, k), 1)); if (me !== run) return stop;
-    if (out !== 'none') { snd.brake(out !== 'pass'); await tw(2 * (xs - xb) / V, (k) => set(xb + (xs - xb) * (1 - (1 - k) * (1 - k)), 1 - k)); }
+    if (out !== 'none') { snd.brake(out !== 'pass'); if (o.t === 'dog') await brakeHeld(me, xb, xs, 2 * (xs - xb) / V, set); else await tw(2 * (xs - xb) / V, (k) => set(xb + (xs - xb) * (1 - (1 - k) * (1 - k)), 1 - k)); }
     else { snd.bump(); await tw(0.35, (k) => set(xs - Math.sin(k * Math.PI) * 0.22, 0)); }
     if (me !== run) return stop; snd.motor(0); res.pos.set(sh.nose - 1.2, 3.2, 0); return stop; };   // (repair 1 Dec 2026: the words stand a little lower, so they no longer cover the chart's words or reach the step at the top)   // seen from in front, the words stand below the shuttle's screen
   // the words that stand over the shuttle after a drive
@@ -355,7 +364,7 @@ export function makeHall() {
   s.parkForPlate = () => { s.clear(-22); };
 
   // ---- every picture ----------------------------------------------------------------------------------------------------------------------
-  s.tick = (t, dt) => { if (rain.count) { for (let i = 0; i < rain.count; i++) { const p = rp[i]; p[1] -= p[3] * dt; if (p[1] < 0) p[1] += 6.6; dm.position.set(p[0], p[1], p[2]); dm.updateMatrix(); rain.setMatrixAt(i, dm.matrix); } rain.instanceMatrix.needsUpdate = true; }
+  let was = 0; s.tick = (t, dt) => { const real = Math.min(0.12, Math.max(0, t - was)); was = t; bursts.tick(real); if (braking) braking(real); if (rain.count) { for (let i = 0; i < rain.count; i++) { const p = rp[i]; p[1] -= p[3] * dt; if (p[1] < 0) p[1] += 6.6; dm.position.set(p[0], p[1], p[2]); dm.updateMatrix(); rain.setMatrixAt(i, dm.matrix); } rain.instanceMatrix.needsUpdate = true; }
     const pulse = 1 + Math.sin(t * 4.2) * 0.035; for (const m of marks) if (m.visible && !(s.chosen && m.scale.x > 1.05)) m.scale.setScalar(pulse); fam.position.y = (fam.position.x < -10 ? 0 : 0.5) + hop; };
   for (const k of ['drive', 'practise']) { const f = s[k]; s[k] = async (...a) => { busy = true; try { return await f(...a); } finally { busy = false; } }; }   // the value that keeps the lane still (alive/)
   s.clear(-16); s.cams = CAMS; return s; }

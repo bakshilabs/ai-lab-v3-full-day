@@ -10,6 +10,7 @@ import { $, ui, btn, says, setStep, setPlace } from '../../level-kit/shell.js';
 import { setScene, start, glide, wait, run, project } from '../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { glass, found } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../district/discoveries.js';   // the discovery glass in Florence's band (../game/PART-2-PLAN.md, section 3)
+import { breath } from '../../engage/breath.js'; import { trial, bright } from '../game/engage-round.js';   // the engagement round (../game/ENGAGE-NOTES.md, CS-3 and the music)
 import { makeHall, CAMS } from './hall.js';
 import { iconEl } from './icons.js';
 import * as snd from './sound.js';
@@ -116,8 +117,8 @@ async function retest(test) { const me = run; if (S.inBay) { S.inBay = false; sc
   runTest(test, 'front'); }   // one press runs a test again, and it is seen from in front of the shuttle, beside whatever it meets
 
 // The drive. What happens is seen in the hall first: the flags, the bar, the screen on the shuttle and the words over it. Only then does the tile get its mark
-async function runTest(test, view = 'main') { const me = run; scene.noHands(); scene.tag(null); scene.result(''); ui({ step: `Testing: ${test.name}`, say: [W.running], tray: [] }); cam(view, 1.0);
-  const old = S.res[test.id], r = judge(test), stop = await scene.drive(r.out, { seen: test.seen, t: test.t, mem: S.mem, low: view === 'front' }); if (me !== run) return;
+async function runTest(test, view = 'main') { const me = run; scene.noHands(); scene.tag(null); scene.result(''); ui({ step: `Testing: ${test.name}`, say: [W.running], tray: [] }); cam(view, 1.0); trial();
+  const old = S.res[test.id], r = judge(test), stop = await scene.drive(r.out, { seen: test.seen, t: test.t, mem: S.mem, low: view === 'front' }); if (me !== run) return; if (test.t === 'dog') { await breath({ sec: 0.6 }); if (me !== run) return; }
   const ok = r.out === 'pass'; scene.result(`Stopped ${stripes(stop)}`, ok); scene.react(ok ? 'cheer' : 'worry'); if (ok) chime(); else snd.low(); await wait(1.1); if (me !== run) return;
   S.res[test.id] = { ...r, stop }; if (test.mix && !S.mixes.includes(test.id)) S.mixes.push(test.id); if (!ok) S.failedOnce.add(test.id); S.now = null; drawBoard(); const hand = S.byHand === test.id; S.byHand = null;
   // after a practice, Florence says whether it changed this test. A set that does not match changes nothing
@@ -154,7 +155,7 @@ function finale() { if (S.inBay) { S.inBay = false; scene.fromBay(); } scene.par
   const say = [`The label on the shuttle says what you found out. The EcoShuttle has passed ${ok.length} ${ok.length === 1 ? 'test' : 'tests'} that you chose.`];
   if (bad.length) say.push(`It did not pass ${list(bad.map((id) => mk(id).name))}.`); say.push(`It has not been tested in fog, snow or ice${never.length ? `, or in ${never.length} of the mixes` : ''}. Nobody knows yet what it does there.`);
   ui({ step: W.plateT, say, tray: [btn(W.ride, 'sun big', ride)] }); }
-async function ride() { const me = run; ui({ step: W.rideT, say: [W.riding], tray: [] }); await scene.ride(); if (me !== run) return; jingle(); tell('end');
+async function ride() { const me = run; ui({ step: W.rideT, say: [W.riding], tray: [] }); await scene.ride(); if (me !== run) return; jingle(); bright(); tell('end');
   ui({ step: W.rideT, say: [W.riding, W.end], tray: NEXT ? [btn(W.replay, '', boot), btn(NEXT, 'sun', () => tell('next'))] : [btn(W.replay, 'sun', boot)] }); }
 
 // ---- the record that the parts of City Streets pass on --------------------------------------------------------------------------------

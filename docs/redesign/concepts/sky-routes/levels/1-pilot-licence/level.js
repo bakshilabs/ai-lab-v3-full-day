@@ -18,6 +18,13 @@ import { drone, emergencyDrone, heron, child, fleetColour } from '../../district
 import { groundAt, kindAt, PLACES, SITES, POINTS, HILL_HOMES, AREAS } from '../../district/layout.js';
 import { cellOf, cellMiddle, CELL } from '../../district/routes.js';
 import * as SKS from '../../district/sky-sound.js';
+import { makeWeight } from '../../drone-playground/weight.js';
+import { reduced as calm, unitFor } from '../../../engage/base.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { wave as eWave } from '../../../engage/wave.js';
+import { land as eLand } from '../../../engage/carry.js';
+import { sfx as eSfx } from '../../../engage/sound.js';
+import { heldBreath, mood, bright } from '../../district/tune.js';
 const { hum, wind } = SKS;
 // No two loud sounds start at the same instant: when two would, the second waits a tenth of a second (LOOK-AND-FEEL-UPGRADE.md B5)
 let loudAt = 0;
@@ -210,9 +217,13 @@ const sparks = (at, k = 1) => burst(at, { n: 8, hex: COL, size: 0.36 * k, r0: 0.
 const CLOSE_RING = new THREE.RingGeometry(0.86, 1, 40);
 function closeRing(at) { const m = new THREE.Mesh(CLOSE_RING, fxMat('#ffffff', 0.9)); m.material.side = THREE.DoubleSide; m.material.color.multiplyScalar(2); m.rotation.x = -Math.PI / 2; m.position.set(...at); s.g.add(m);
   sTw(0.7, (k) => { const r = 1.4 + 4.6 * (1 - (1 - k) * (1 - k)); m.scale.set(r, r, r); m.material.opacity = 0.9 * (1 - k); if (k >= 1) { m.removeFromParent(); m.material.dispose(); } }); }
-function rimRun(at) { const g = new THREE.Group(); g.position.set(at[0], at[1] + 0.25, at[2]); s.g.add(g); const ms = [];
-  for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(DOT, fxMat('#ffffff', 0.25)); m.material.color.multiplyScalar(1.6); m.scale.setScalar(0.42); m.position.set(Math.cos(i / 8 * Math.PI * 2) * 3.2, 0, Math.sin(i / 8 * Math.PI * 2) * 3.2); g.add(m); ms.push(m); }
-  sTw(1.2, (k) => { const lit = k * 8; ms.forEach((m, i) => { const d = lit - i; m.material.opacity = d < 0 ? 0.2 : d < 1 ? 1 : Math.max(0.2, 1 - (d - 1) * 0.6); }); if (k >= 1) { for (const m of ms) m.material.dispose(); g.removeFromParent(); } }); }
+// SR-3: a gentle landing. Three circles of cream lights come on from the outside to the middle, each with its note, and end in a chord; the closed circles are the shape that shows it. A heavy landing lights none
+function rimWave(at) { const g = new THREE.Group(); g.position.set(at[0], at[1] + 0.25, at[2]); s.g.add(g); const mats = [];
+  const things = [[3.2, 20, 0.46], [2.3, 14, 0.36], [1.5, 10, 0.28]].map(([r, n, size], j) => { const mat = fxMat('#fff3d6', 0); mat.color.multiplyScalar(1.5); mats.push(mat); for (let i = 0; i < n; i++) { const m = new THREE.Mesh(DOT, mat), a = i / n * Math.PI * 2; m.scale.set(size, 0.16, size); m.rotation.y = -a; m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); g.add(m); }
+    return { at: [j, 0, 0], on: () => { mat.opacity = 1; } }; });
+  eWave({ from: [-0.5, 0, 0], things, sec: 0.6, size: 'm' }).then(() => sWait(1.1)).then(() => sTw(0.5, (k) => { for (const m of mats) m.opacity = 1 - k; if (k >= 1) { for (const m of mats) m.dispose(); g.removeFromParent(); } })); }
+// the drone's feet settle by 4 per cent
+const settle = () => { if (!calm()) sTw(0.4, (k) => { me.body.scale.y = 1 - 0.04 * (k < 0.3 ? ease(k / 0.3) : 1 - ease((k - 0.3) / 0.7)); }); };
 // a soft red tint that pulses once round the edge of the picture, when a place below is disturbed
 const tintPulse = () => { const el = hud('tint'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); };
 
@@ -262,6 +273,8 @@ for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, ()
 
 // ---- the flight --------------------------------------------------------------------------------------------------------------------------------
 const TURN = 70 * Math.PI / 180, TILT = 12 * Math.PI / 180;
+// the engagement round (docs/redesign/engagement/BUILD-PLAN.md, SR-1 to SR-3): the drone's lean and the parcel's swing, small bursts, and the landing
+const WT = makeWeight(), bursts = makeBursts(THREE, s.g);
 const F = { phase: 'idle', x: LAUNCH[0], y: LAUNCH[1] + 0.97, z: LAUNCH[2], h: -Math.PI / 2, vy: 0, held: false, down: false, landTo: null, auto: null, autoDone: null, touchRes: null,
   kind: '', waved: new Set(), lastY: 0, target: LAUNCH, wind: false, dist: 0, ev: {}, seen: new Set(), lowT: {}, warnAt: -99, warnIn: null, returning: false, restOff: 0.97, base: [], tellUntil: 0, helpUntil: 0, warnUntil: 0, planesUntil: 0, flight: null, others: [], hum: null, t0: 0, rate: 0, sp: 7 };
 const flights = []; let shown = -1;
@@ -312,16 +325,29 @@ function flyStep(dt) {
   if (out && !F.returning) { F.returning = true; tell(W.stay, 4); } if (F.returning && inPlot) F.returning = false;
   let rate = -tIn * TURN; if (F.returning) rate = clamp(wrap(Math.atan2(ST.x - F.x, ST.z - F.z) - F.h) * 1.5, -TURN * 0.6, TURN * 0.6);
   F.h = wrap(F.h + rate * dt); F.rate = rate;
-  const sp = held ? 2.5 : 7; F.sp = sp; F.x += Math.sin(F.h) * sp * dt; F.z += Math.cos(F.h) * sp * dt; if (F.wind) F.z -= 1.5 * dt;
+  const sp = WT.speed(held ? 2.5 : 7, dt); F.sp = sp; F.x += Math.sin(F.h) * sp * dt; F.z += Math.cos(F.h) * sp * dt; if (F.wind) F.z -= 1.5 * dt;
   F.y += cIn * 5 * dt; F.dist += sp * dt;
   // never lower than 3 above the ground or 2 above a roof: it rises by itself, looking a little ahead so that it is never inside a wall
   const fl = Math.max(floorAt(F.x, F.z), ...[4, 8, 12].map((d) => floorAt(F.x + Math.sin(F.h) * d, F.z + Math.cos(F.h) * d)));
   if (F.y < fl) F.y = Math.min(fl, F.y + 12 * dt); F.y = Math.min(34, Math.max(F.y, floorAt(F.x, F.z)));
   towersPush(dt);
-  me.set(F.x, F.y, F.z, F.h); me.setTilt(TILT * sp / 7, clamp(-rate * 0.3, -0.35, 0.35));
+  me.set(F.x, F.y, F.z, F.h); WT.tick(dt, { rate }); me.setTilt(WT.pitch, WT.roll); WT.swing(parcel);
   if (F.hum && F.hum.speed) F.hum.speed(clamp(0.25 + (sp - 2.5) / 4.5 * 0.55 + cIn * 0.2, 0, 1));   // the hum rises with speed and climbing, and falls when slowing (SOUND-NOTES.md)
-  trackPath(); watch(dt);
+  trackPath(); watch(dt); wash(dt);
 }
+// SR-2: the town answers the rotors. While the drone is lower than the height at which lowOver() acts, a ring of dust (over the lake, of drops) opens every 0.4 seconds on the ground
+// under it, set a quarter of a second ahead so that it opens round the drone's own place; and a tree it passes within 1.5 units drops a few leaves, once in a flight. Over people and over roofs nothing is added
+const TREES = []; town.group.traverse((m) => { if (m.userData && m.userData.tree) TREES.push({ box: new THREE.Box3().setFromObject(m) }); });
+const WASH = { t: 9, over: null, tree: false }, NEARP = new THREE.Vector3();
+const WPT = new THREE.Vector3();
+function wash(dt) { WASH.t += dt; WASH.over = null; WASH.tree = false; const g = groundAt(F.x, F.z); if (F.y - g >= 8) return;
+  // the ground straight below the drone is under the lower edge of the picture, so the ring lies as far ahead as is needed for it to be seen below the drone, clear of the words "Come lower"
+  let ahead = F.sp * 0.25; for (; ahead < 11; ahead += 0.5) if (WPT.set(F.x + Math.sin(F.h) * ahead, g + 0.12, F.z + Math.cos(F.h) * ahead).project(cam).y > -0.6) break;
+  const x = F.x + Math.sin(F.h) * ahead, z = F.z + Math.cos(F.h) * ahead, kind = kindAt(...sq(x, z)), free = !peoplePlace(F.x, F.z) && !peoplePlace(x, z);
+  if (free && roofAt(x, z) === 0) { WASH.over = kind === 'water' ? 'water' : 'ground';
+    if (WASH.t >= 0.4) { WASH.t = 0; const at = new THREE.Vector3(x, (kind === 'water' ? 0 : groundAt(x, z)) + 0.12, z); bursts.ring(kind === 'water' ? 'drops' : 'dust', at, { radius: 1.2, sec: 0.6, unit: unitFor(cam, at, view) }); } }
+  if (!free) return; NEARP.set(F.x, F.y, F.z);
+  for (const T of TREES) if (T.last !== F.flight && T.box.distanceToPoint(NEARP) <= 1.5) { T.last = F.flight; WASH.tree = true; const at = new THREE.Vector3(clamp(F.x, T.box.min.x, T.box.max.x), T.box.max.y - 0.3, clamp(F.z, T.box.min.z, T.box.max.z)); bursts.burst('leaves', at, { size: 's', unit: unitFor(cam, at, view) }); eSfx('rustle', { gain: 0.6 }); } }
 // within 3 units of a tower wall and lower than 2 above its top: pushed gently round it, and turned along the wall. Never a crash, never a stop
 function towersPush(dt) {
   let nx = 0, nz = 0, any = false;
@@ -443,6 +469,7 @@ function clearOthers() { for (const o of F.others) o.c.dispose(); F.others = [];
 async function takeOff(kind) {
   try { if (typeof SKS.ambience === 'function') SKS.ambience(10); } catch (e) { /* no sound is fine */ }
   SAFER = null; const id = ++flow, back = kind === 'back', from = back ? SITE1 : LAUNCH; sky.step = kind === 'back' ? 'fly2' : kind === 'again' ? 'again' : 'fly1';
+  heldBreath(); mood('thin');   // while the child flies, the drone's own hum carries the tune's place
   clearOthers(); clearLines(); hudOff(); parkEmergency();
   Object.assign(F, { waved: new Set(), lastY: 0, kind, phase: 'rise', target: back ? LAUNCH : SITE1, wind: kind === 'again', dist: 0, ev: {}, seen: new Set(), lowT: {}, warnAt: -99, warnIn: null, returning: false, down: false, landTo: null, vy: 0, flight: newFlight(kind), reland: null, base: [], tellUntil: 0, helpUntil: 0, warnUntil: 0, planesUntil: 0, sp: 7, rate: 0 });
   F.restOff = back ? 0.17 : 0.97; parcel.visible = !back; parcel.position.y = 0; if (!back) glasses.visible = false;
@@ -457,15 +484,16 @@ async function takeOff(kind) {
   const y0 = F.y, y1 = from[1] + 7;
   camGo(followView, 2, 'follow'); await sTw(2, (k) => { F.y = y0 + (y1 - y0) * ease(k); F.flight && trackPath(); me.set(F.x, F.y, F.z, F.h); me.setTilt(0, 0); });
   if (id !== flow) return;
-  F.phase = 'fly'; F.helpUntil = simT + 6; live(true); evt('fly');
+  WT.begin(7); F.phase = 'fly'; F.helpUntil = simT + 6; live(true); evt('fly');
 }
 const padH = (site) => (site === SITE1 && PADS.includes(1) ? 0.3 : 0);
 async function approach() {
   const id = flow, [tx, ty, tz] = F.target, a = [F.x, F.y, F.z], y1 = clamp(F.y, ty + 6, ty + 8);   // between 6 and 8 above the pad, so the drone is in the picture (QUESTIONS.md 21)
+  const p0 = WT.pitch, r0 = WT.roll, rear = calm() ? 0 : Math.PI / 30;   // it leans back by 6 degrees while it stops over the pad
   if (F.phase !== 'fly') return; F.phase = 'approach'; live(false); F.held = false;   // once only: this line had slipped into the comment above
   if (F.auto) { F.auto = null; if (F.autoDone) F.autoDone(); F.autoDone = null; }
   evt('approach'); hudOff(); show(hud('alt'), true); setStep(W.landStep); F.base = [W.land]; showBase(); showBeam(F.target, true);
-  camGo(landView(), 1); await sTw(1, (k) => { const e = ease(k); F.x = a[0] + (tx - a[0]) * e; F.y = a[1] + (y1 - a[1]) * e; F.z = a[2] + (tz - a[2]) * e; me.set(F.x, F.y, F.z, F.h); me.setTilt(TILT * (1 - k), 0); trackPath(); });
+  camGo(landView(), 1); await sTw(1, (k) => { const e = ease(k); F.x = a[0] + (tx - a[0]) * e; F.y = a[1] + (y1 - a[1]) * e; F.z = a[2] + (tz - a[2]) * e; me.set(F.x, F.y, F.z, F.h); me.setTilt(p0 * (1 - k) - rear * Math.sin(k * Math.PI), r0 * (1 - k)); trackPath(); });
   if (id !== flow) return; holdToLand();
 }
 // The landing view looks at a point half-way between the pad and the hovering drone, from further and higher, so that the drone stands in the
@@ -494,10 +522,11 @@ function downStep(dt) {
 async function touch(v) {
   const id = flow, gentle = v <= 2 + 1e-9, fl = F.flight; F.phase = 'landed'; F.down = false; live(false); setTray([]); show(hud('speed'), false); show(hud('alt'), false);
   fl.landing = gentle ? 'gentle' : 'bumpy'; fl.touch = +v.toFixed(2); decide('the speed of the landing'); trackPath(); F.landTo = null;
-  if (F.hum) { F.hum.stop(); F.hum = null; } if (F.wind) { wind(false); F.wind = false; }
-  thud(gentle); const padAt = [F.target[0], F.target[1] + padH(F.target) + 0.1, F.target[2]]; dustRing(padAt); rimRun(padAt); evt('touch');
+  if (F.hum) { F.hum.stop(); F.hum = null; } if (F.wind) { wind(false); F.wind = false; } mood(null);
+  const padAt = [F.target[0], F.target[1] + padH(F.target) + 0.1, F.target[2]]; dustRing(padAt); evt('touch');
+  if (gentle) { thud(true); rimWave(padAt); settle(); } else eLand(THREE, me.body, { weight: 'heavy' });   // the thud, and the feet give way by 10 per cent once
   sTw(1.5, (k) => { ROT.rate = 1 - ease(k); });   // the rotors slow to a stop
-  if (!gentle) { me.bounce(); if (parcel.visible) sTw(0.6, (k) => { parcel.position.y = Math.abs(Math.sin(k * Math.PI * 2)) * 0.35 * (1 - k); }); }
+  if (!gentle) { if (parcel.visible && !calm()) sTw(0.6, (k) => { parcel.position.y = Math.abs(Math.sin(k * Math.PI * 2)) * 0.35 * (1 - k); }); }
   if (F.touchRes) { F.touchRes(); F.touchRes = null; }
   showBeam(null);
   if (F.reland) { const which = F.reland; F.reland = null; await sWait(1.2); if (id !== flow) return; report(which); return; }
@@ -645,7 +674,7 @@ function endStep(keepCamera = false) {
   if (FRAMED && NEXT) tray.push(btn(NEXT, 'sun', () => { try { window.parent.postMessage({ skyRoutes: 'next', part: PART }, '*'); } catch (e) { /* fine */ } }));
   else tray.push(btn(W.playAgain, 'sun', () => location.reload()));
   ui({ step: W.endStep, say: W.end, tray }); speakable(tray[0]); writeLicence(); live(true);
-  if (!keepCamera) { if (!endCounted) { C.moveOn++; endCounted = true; } jingle(); try { if (FRAMED) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } }
+  if (!keepCamera) { if (!endCounted) { C.moveOn++; endCounted = true; } jingle(); bright(); try { if (FRAMED) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } }
 }
 let endCounted = false, clapUntil = 0;
 function lookFlight(i) {
@@ -700,7 +729,7 @@ function readyFlight(kind) {
 }
 
 // ---- the frame --------------------------------------------------------------------------------------------------------------------------------------------
-function stepSim(dt) { simT += dt; if (F.phase === 'fly') flyStep(dt); else if (F.phase === 'down') downStep(dt); othersStep(dt); if (TH.on) thirtyStep(); runTws();
+function stepSim(dt) { simT += dt; if (F.phase === 'fly') flyStep(dt); else { WT.tick(dt, { flying: false, pull: F.phase === 'approach' ? -6 : 0 }); WT.swing(parcel); if (F.phase === 'down') downStep(dt); } othersStep(dt); if (TH.on) thirtyStep(); runTws();
   for (const t of [...timers]) if (simT >= t.at) { timers.splice(timers.indexOf(t), 1); t.fn(); } }
 const v3 = new THREE.Vector3(); let PAUSED = false, PAUSE_AT = null, PAUSE_ON = null;   // the play script holds the clock while it takes a picture
 // a named moment; the play script can ask the clock to stop a set time after one, to take a picture of it
@@ -709,8 +738,9 @@ const setPaused = (on) => { PAUSED = !!on; document.body.classList.toggle('held'
 s.tick = (t) => {
   const now = performance.now() / 1000; if (lastNow === null) { lastNow = now; firstPicture(); } const dt = PAUSED ? 0 : Math.min(0.25, Math.max(0, now - lastNow)) * SPEED * (now < FEEL.slowUntil ? 0.4 : 1); lastNow = now;
   acc += dt; let n = 0; while (acc >= STEP - 1e-9 && n < 400) { if (PAUSE_AT !== null && simT >= PAUSE_AT - 1e-9) { PAUSE_AT = null; acc = 0; setPaused(true); break; } stepSim(STEP); acc -= STEP; n++; }
-  ROT.t += dt * ROT.rate; feelFrame(dt);
-  town.tick(t); me.tick(ROT.t); for (const o of F.others) o.c.tick(t); for (const d of TH.list) { d.c.tick(t); if (d.tagUntil && simT > d.tagUntil) { d.tagUntil = 0; d.c.tag(null); } } if (parked) parked.tick(t);
+  ROT.t += dt * ROT.rate; feelFrame(dt); bursts.tick(dt / SPEED);
+  town.tick(t); me.tick(ROT.t); if (me.body.scale.y !== 1) me.body.position.y -= F.restOff * (1 - me.body.scale.y);   // its feet stay on the pad while it settles
+  for (const o of F.others) o.c.tick(t); for (const d of TH.list) { d.c.tick(t); if (d.tagUntil && simT > d.tagUntil) { d.tagUntil = 0; d.c.tag(null); } } if (parked) parked.tick(t);
   for (const p of everyone) p.tick(t);
   camH += wrap(F.h - camH) * (1 - Math.exp(-dt / 0.33)); if (camMode === 'follow') { const v = followView(dt); CAM.eye = v.eye; CAM.at = v.at; CAM.fov = v.fov; }
   if (clapUntil && simT < clapUntil) crewMan.setArms(Math.floor(simT * 4) % 2 ? ['fwd', 'fwd'] : ['up', 'up']); else if (clapUntil) { clapUntil = 0; crewMan.setArms(['down', 'down']); }
@@ -751,6 +781,7 @@ const sky = window.sky = {
   step: 'brief', counts: C, decisions: decisionLog, S: F,
   record: () => { try { return localStorage.getItem(REC) || ''; } catch (e) { return ''; } },
   state: () => { const r = canvas.getBoundingClientRect(); return { x: F.x, y: F.y, z: F.z, heading: F.h, t: simT, phase: F.phase, step: sky.step, target: F.target, near: SAFER ? 1 : 0, vy: F.vy, rate: F.rate, fov: FEEL.fov, roll: FEEL.roll, close: F.flight ? F.flight.close.length : 0, low: F.flight ? [...F.flight.low] : [], rect: { left: r.left, top: r.top, width: r.width, height: r.height } }; },
+  weight: () => ({ ...WT.now(), over: WASH.over, tree: WASH.tree, bursts: bursts.alive() }),   // for checking only
   fly: (points) => new Promise((res) => { F.auto = { pts: points, i: 0 }; F.autoDone = res; }),
   land: (speed) => new Promise((res) => { F.landTo = speed; F.touchRes = res; }),
   pause: (on) => { setPaused(on); }, paused: () => PAUSED, pauseAfter: (name, sec) => { PAUSE_ON = { name, sec }; }, pauseAt: (t) => { PAUSE_AT = t; },

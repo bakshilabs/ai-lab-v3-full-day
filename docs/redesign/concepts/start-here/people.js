@@ -1,5 +1,5 @@
 // The family of Game 0: Mina, her little brother Joss and their gran, and the cyclists who pass. A person is made of blocks with joints, so that it can walk, sit, fan itself and wave.
-//   const p = person(parent, look)   p.g the group; p.at(x, z, turn); p.pose(name) stand | sit | fan | sitwave | wave | lean | reach | frown | hold | swing | ride;  p.walk([[x, z], …], speed) a promise;  p.lookAt(x, z);  p.tick(t, dt)
+//   const p = person(parent, look)   p.g the group; p.at(x, z, turn); p.pose(name) stand | sit | fan | sitwave | sitback | wave | lean | reach | frown | hold | swing | ride;  p.walk([[x, z], …], speed) a promise;  p.lookAt(x, z);  p.tick(t, dt)
 //   LOOKS                            mina, joss, gran
 import { B, group } from '../level-kit/blocks.js';
 import { tw } from '../level-kit/stage.js';
@@ -12,7 +12,7 @@ export const LOOKS = {
 const J = ['hipL', 'hipR', 'kneeL', 'kneeR', 'shL', 'shR', 'elL', 'elR', 'spL', 'spR', 'head', 'lean'];
 // angles of each pose: hips and knees, shoulders (forward), elbows, shoulders (sideways), the head's nod and the body's lean
 const POSE = { stand: {}, sit: { hipL: -1.5, hipR: -1.5, kneeL: 1.5, kneeR: 1.5, shL: -0.45, shR: -0.45, elL: -0.5, elR: -0.5 }, lean: { shR: -0.5, elR: -0.35, lean: 0.13, head: 0.12 }, wave: { spR: 2.5, elR: -0.3 }, reach: { shL: -1.3, shR: -1.3 }, hold: { shL: -0.9, shR: -0.9, elL: -0.7, elR: -0.7 }, ride: { hipL: -0.9, hipR: -0.9, kneeL: 1.2, kneeR: 1.2, shL: -1.1, shR: -1.1, lean: 0.25 } };
-POSE.fan = { ...POSE.sit, shL: -1.7, elL: -1.5, head: 0.15 }; POSE.frown = { ...POSE.sit, head: 0.1 }; POSE.swing = { hipL: -1.4, hipR: -1.4, kneeL: 1.0, kneeR: 1.0, shL: -2.2, shR: -2.2, elL: -0.3, elR: -0.3 }; POSE.sitwave = { ...POSE.sit, spL: -2.5, shL: 0, elL: -0.3 };
+POSE.fan = { ...POSE.sit, shL: -1.7, elL: -1.5, head: 0.15 }; POSE.frown = { ...POSE.sit, head: 0.1 }; POSE.swing = { hipL: -1.4, hipR: -1.4, kneeL: 1.0, kneeR: 1.0, shL: -2.2, shR: -2.2, elL: -0.3, elR: -0.3 }; POSE.sitwave = { ...POSE.sit, spL: -2.5, shL: 0, elL: -0.3 }; POSE.sitback = { ...POSE.sit, lean: -0.2, head: -0.16 };
 export function person(parent, o) {
   const g = group(parent, 0, 0, 0), body = group(g, 0, 0.82, 0), a = {}, now = {}; g.scale.setScalar(o.k); for (const j of J) now[j] = a[j] = 0;
   const limb = (p, x, y, z, w, h, c, foot) => { const u = group(p, x, y, z); B(u, 0, 0, w, w, -h, h, c); if (foot) B(u, 0, 0.06, w + 0.03, w + 0.16, -h - 0.02, 0.12, foot); return u; };

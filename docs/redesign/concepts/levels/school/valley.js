@@ -3,6 +3,7 @@
 // "near" and "far" are a plain distance along one line. The camera stays low on the bank and never rises above the roofs.
 // This file builds the valley and plays a school morning in it: the bell rings, each child leaves home, and the children
 // who live near enough walk while the others are driven. The same morning is used for the test, for the town and for the end.
+import { scenery } from '../land/beats.js';   // the engagement round, 31 Dec 2026: the river and the hedges answer a click
 import { THREE, B, blk, group, fig, M, hash, texBox, tileMat, FAMILY } from '../../level-kit/blocks.js';
 import { tw, run, ease, back, hitBox } from '../../level-kit/stage.js';
 import { beep, chime } from '../../level-kit/sound.js';
@@ -20,7 +21,7 @@ export function buildValley(s) { const g = s.g, G = (hex) => tileMat('grass', he
   const toy = (o, w, h, fn) => { hitBox(s, o, 0, 0, 0, w / o.scale.x, h / o.scale.y, w / o.scale.x, () => !s.busTick, () => fn(o), { toy: true }); return o; }, boing = (o, k = 0.16) => { const k0 = o.userData.k0 ??= o.scale.y; tw(0.6, (t) => { o.scale.y = k0 * (1 + Math.sin(t * Math.PI * 3) * k * (1 - t)); }); };
   const quack = (o) => { const k0 = o.userData.k0 ??= o.scale.x; tw(0.45, (t) => o.scale.setScalar(k0 * (1 + Math.sin(t * Math.PI) * 0.5))); beep(520, 0.07, 'square', 0.04); setTimeout(() => beep(410, 0.1, 'square', 0.04), 90); }, rustle = (o) => { boing(o); beep(900, 0.05, 'triangle', 0.04); beep(1200, 0.07, 'triangle', 0.03); }; let spin = 0;
   // ---- the ground, the river and the two banks ----
-  texBox(g, 0, -49.5, 240, 101, -1, 1, G(GRASS), 5, 5); B(g, 0, 31, 240, 62, -1.3, 1.05, '#2b7fd8'); B(g, 0, 1.1, 240, 0.5, -1, 0.9, '#b79a62');
+  texBox(g, 0, -49.5, 240, 101, -1, 1, G(GRASS), 5, 5); scenery(B(g, 0, 31, 240, 62, -1.3, 1.05, '#2b7fd8'), 'water'); B(g, 0, 1.1, 240, 0.5, -1, 0.9, '#b79a62');
   texBox(g, 0, 80, 240, 34, -1, 2.2, G('#7ab045'), 5, 5);
   const streaks = []; for (let k = 0; k < 46; k++) streaks.push(B(g, -70 + hash(k, 1) * 140, 3 + hash(k, 2) * 56, 2 + hash(k, 3) * 6, 0.22, -0.24, 0.03, k % 3 ? '#6db6f2' : '#bfe3ff', { unlit: true, raw: true, shadow: false }));
   for (let k = 0; k < 40; k++) reeds(g, -52 + k * 2.7 + hash(k, 5) * 1.6, 0.9, -0.2, 3);
@@ -56,7 +57,7 @@ export function buildValley(s) { const g = s.g, G = (hex) => tileMat('grass', he
   for (const [x, z, h, c] of [[10.2, -7, 4.6, 0], [18.6, -13, 5.6, 2], [21.6, -6.6, 4.2, 1], [30.6, -7.2, 5, 3], [40, -9, 6, 0], [45, -7, 5, 4], [9, -12, 5, 5]]) tree(g, x, z, h, AUTUMN[c]);
   // ---- the land behind: fields in strips, hedges, woods in autumn colours and far hills ----
   const FIELD = ['#e9c04e', '#b7c94f', '#c98a4a', '#8fbe45', '#f0d06a', '#a9b842'];
-  texBox(g, 0, -30, 240, 12, 0, 2.2, G('#93c450'), 5, 5); for (let k = 0; k < 22; k++) { const x = -5 + k * 5.2 + hash(k, 3) * 2; if (x > 6) B(g, x, -27, 4.6, 5, 2.2, 0.12, FIELD[k % 6], { tex: 'stripe', shadow: false }); B(g, -62 + k * 6, -24.1, 5.5, 0.6, 0, 2.2 + (k % 2) * 0.5, '#5f9a3c', { tex: 'leaf' }); }
+  texBox(g, 0, -30, 240, 12, 0, 2.2, G('#93c450'), 5, 5); for (let k = 0; k < 22; k++) { const x = -5 + k * 5.2 + hash(k, 3) * 2; if (x > 6) B(g, x, -27, 4.6, 5, 2.2, 0.12, FIELD[k % 6], { tex: 'stripe', shadow: false }); scenery(B(g, -62 + k * 6, -24.1, 5.5, 0.6, 0, 2.2 + (k % 2) * 0.5, '#5f9a3c', { tex: 'leaf' }), 'plant'); }
   for (let k = 0; k < 30; k++) tree(g, -60 + k * 4.3 + hash(k, 4) * 2, -29 - hash(k, 5) * 4, 5 + hash(k, 6) * 3.4, AUTUMN[Math.floor(hash(k, 7) * 6)]).position.y = 2.2;
   texBox(g, 0, -47, 260, 14, 0, 6.2, G('#a3c657'), 6, 6); for (let k = 0; k < 16; k++) B(g, -70 + k * 9.4 + hash(k, 8) * 3, -41, 7.5, 2, 2.4, 3.9, FIELD[(k + 2) % 6], { tex: 'stripe', shadow: false });
   for (let k = 0; k < 34; k++) tree(g, -80 + k * 4.9 + hash(k, 9) * 2, -46 - hash(k, 10) * 5, 6 + hash(k, 11) * 4, AUTUMN[Math.floor(hash(k, 12) * 5)]).position.y = 6.2;

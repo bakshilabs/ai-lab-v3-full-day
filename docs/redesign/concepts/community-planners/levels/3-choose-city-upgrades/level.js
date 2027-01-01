@@ -15,11 +15,13 @@ import { NEEDS, INCOME, SPEAKS, UPGRADES, IDS3, needs, tinNow, tinAfter, canPay,
 import { street, oldEngine } from './street.js';
 import { handover } from './outside.js';
 import { el, card, sheet, yearSheet, little, finishedYear } from './pics.js';
+import { setSpeed } from '../../../engage/base.js';
+import * as tune from '../../yard/tune.js';
 import * as W from './words.js';
 
 const AT = QS.get('at') || '', sleep = (s) => new Promise((r) => setTimeout(r, s * 1000 / SPEED)), READY = RECORDS[QS.get('rec')] || RECORDS.one, copy = (v) => JSON.parse(JSON.stringify(v)), ZERO = { bins: 0, cars: 0, power: 0 };
 await Promise.all([document.fonts.load('800 20px Bricolage'), document.fonts.load('700 20px Inter')]);
-setPlace({ number: 1, town: 'Willowbank', level: '', label: '' });
+setSpeed(SPEED); setPlace({ number: 1, town: 'Willowbank', level: '', label: '' });
 cornerButton({ into: view, map: () => { keepDraft(); try { if (parent !== window) parent.postMessage({ planners: 'map', part: 'year' }, '*'); } catch (e) { /* played alone */ } }, label: W.B.map });
 
 // ---- the layer of the brief's own pixels over the picture ------------------------------------------------------------------------------------------
@@ -101,9 +103,9 @@ function pauseTray(set) { let on = false; const b = still(btn('', 'pause', () =>
 function picture() { return new Promise((res) => { let n = 0; const take = () => { try { const c = document.createElement('canvas'); c.id = 'fade'; c.width = canvas.width; c.height = canvas.height; const x = c.getContext('2d'); x.drawImage(canvas, 0, 0); const d = x.getImageData(c.width >> 1, 8, 1, 1).data; if (d[3] === 0 && n++ < 3) { requestAnimationFrame(take); return; } res(d[3] ? c : null); } catch (e) { res(null); } }; requestAnimationFrame(take); }); }
 async function come() { act(); G.free = false; G.greta = G.need = G.sheet = null; setTray([]); const k = G.built + 1, id = G.order[k - 1], fresh = k < 4 ? id : null, path = key(k, G.order), again = G.seen.has(path), sec = (k === 4 ? 8 : 10) / (again ? 2 : 1); refresh(); const fade = await picture(); if (fade) { fade.className = ''; canvas.after(fade); } setStep(`${SEASONS[k]}-film`); G.built = k; G.film = { t: 0, sec, paused: true, last: performance.now() }; show(k); X.pose(0, 0); calendar(); drawPapers(); drawCards(); rings(); folk(); drawPast(); if (fade) tw(1.3, (u) => { fade.style.opacity = 1 - u; }).then(() => fade.remove());
   setTimeout(() => fade?.remove(), 6000); const D = {}, once = (n, at, u, fn) => { if (u >= at && !D[n]) { D[n] = 1; fn(); } }, P = needs(G.order, k);
-  await new Promise((res) => { Object.assign(G.film, { paused: false, last: performance.now(), res, on(u) { if (fade && u > 0.3) fade.remove(); if (fresh) { once('h', 0.03, u, () => sfx('hammer')); once('s', 0.13, u, () => sfx('saw')); once('h2', 0.24, u, () => sfx('hammer')); } if (k === 3) once('l', 0.4, u, () => sfx('leaves')); if (k === 4) for (let i = 0; i < 4; i++) once(`w${i}`, 0.15 + i * 0.2, u, () => sfx('snow'));
+  await tune.before(); await new Promise((res) => { Object.assign(G.film, { paused: false, last: performance.now(), res, on(u) { if (fade && u > 0.3) fade.remove(); if (fresh) { once('h', 0.03, u, () => sfx('hammer')); once('s', 0.13, u, () => sfx('saw')); once('h2', 0.24, u, () => sfx('hammer')); } if (k === 3) once('l', 0.4, u, () => sfx('leaves')); if (k === 4) for (let i = 0; i < 4; i++) once(`w${i}`, 0.15 + i * 0.2, u, () => sfx('snow'));
     once('b', 0.45, u, () => sfx(P.bins ? 'lid' : 'crow')); if (fresh === 'shed') { once('r', 0.62, u, () => sfx('rumble')); } if (fresh === 'bus') once('e', 0.5, u, () => sfx('bus')); if (fresh === 'bike') once('k', 0.55, u, () => sfx('bike')); if (P.power < 2) once('c', 0.7, u, () => sfx('crackle')); } }); pauseTray((v) => { if (G.film) G.film.paused = v; }); });
-  G.film = null; X.rest(); setTray([]); G.seen.add(path); if (fresh && G.stated[k - 1] === UPGRADES[fresh].need) found(DISCOVERIES, 'year.need', { at: page([1025, 90]) }); await strips(k); }
+  G.film = null; X.rest(); setTray([]); tune.after(); G.seen.add(path); if (fresh && G.stated[k - 1] === UPGRADES[fresh].need) found(DISCOVERIES, 'year.need', { at: page([1025, 90]) }); await strips(k); }
 
 // ---- the two strips: the forecast, and what happened under it -------------------------------------------------------------------------------------------------------------------------
 const waiting = (k) => { const n = needs(G.order, k); return NEEDS.find((q) => n[q] === 0); };
@@ -114,7 +116,7 @@ async function strips(k, quick = false) { G.free = false; const main = k < 4 ? k
 
 // ---- the year sheet ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 const waits = (o) => NEEDS.map((n) => { const i = o.findIndex((id) => UPGRADES[id].need === n); return W.W97[n][i < 0 ? 3 : i]; });
-function yearEnd(fresh) { if (fresh) G.total++; if (!AT) { save('year', fieldNow()); } G.sheet = null; G.need = null; G.show = [...G.order]; G.shown = null; G.free = true; const Y = year(G.order); G.guard = performance.now() + 450; setStep('year-sheet'); say(waits(G.order)); if (fresh) { sfx(Object.values(Y.moods).includes(0) ? 'sorry' : 'glad'); } refresh(); keepDraft(); }
+function yearEnd(fresh) { if (fresh) G.total++; if (!AT) { save('year', fieldNow()); } G.sheet = null; G.need = null; G.show = [...G.order]; G.shown = null; G.free = true; const Y = year(G.order); G.guard = performance.now() + 450; setStep('year-sheet'); say(waits(G.order)); if (fresh) { const glad = !Object.values(Y.moods).includes(0); sfx(glad ? 'glad' : 'sorry'); if (glad) tune.lift(); } refresh(); keepDraft(); }
 function seeYear(i) { if (!G.free || (i !== null && performance.now() < G.guard)) return;   // "Close" has set the guard itself
   act(); sfx('paper'); if (i === null || (G.show && G.shown === i)) { G.shown = null; if (G.built === 4) { G.show = [...G.order]; setStep('year-sheet'); } else { G.show = null; setStep(pinned() ? 'pinned' : `${SEASONS[G.built + 1]}-ask`); } say(G.back || G.words); G.back = null; refresh(); return; } G.back ??= G.words; G.sheet = G.need = G.greta = null; G.shown = i; const o = G.years.slice(-3)[i]; G.show = [...o]; setStep('earlier-year'); G.words = waits(o); says(G.words); refresh(); }
 async function another() { act(); sfx('paper'); G.years.push([...G.order]); while (G.years.length > 3) G.years.shift(); Object.assign(G, { order: [], built: 0, stated: [null, null, null], show: null, shown: null, back: null }); made.forEach((q, id) => { if (id !== key(0, [])) made.delete(id); }); await begin([W.W79]); }

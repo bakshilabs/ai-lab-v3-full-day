@@ -12,7 +12,9 @@ import { buildDistrict, districtLook, applyLook } from '../district/district.js'
 import { drone, taxi, pad, noFly, fleetColour } from '../district/craft.js';
 import { SITES, AREAS, POINTS } from '../district/layout.js';
 import { findWay } from '../district/routes.js';
-import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, stage, playing as musicNow, loudness, state as musicState } from '../../game/music.js';
+import { setSpeed } from '../../engage/base.js';
+import { breath } from '../../engage/breath.js';
 import { ambience, pressedInFrame } from '../district/sky-sound.js';
 import { skyPress, cornerButton, lure, showTitle } from '../press/press.js';
 import { mission } from '../../explorer/record.js';
@@ -74,7 +76,7 @@ const RECORD = 'skyroutes.v1', GAME = 'skyroutes.game.v1';
 const readRecord = () => { try { const r = JSON.parse(localStorage.getItem(RECORD) || '{}'); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch (e) { return {}; } };
 const writeRecord = (r) => { try { if (r) localStorage.setItem(RECORD, JSON.stringify(r)); else localStorage.removeItem(RECORD); } catch (e) { /* the levels still play */ } };
 const readGame = () => { try { const v = JSON.parse(localStorage.getItem(GAME)); return Array.isArray(v) ? v.filter((i) => Number.isInteger(i) && i >= 0 && i < N) : null; } catch (e) { return null; } };
-let played = readGame() || [];
+let played = readGame() || [], begun = false;   // begun: the child has pressed something in the opening, so the music is no longer far off
 const saveGame = () => { try { localStorage.setItem(GAME, JSON.stringify(played)); } catch (e) { /* the game goes on without it */ } };
 const has = (i) => played.includes(i);
 // the ready-made record of DIRECTION.md section 7
@@ -456,7 +458,7 @@ function open(i, extra = '', whole = false) { playing = i; ended = -1; snap = re
   if (tidier) tidier.disconnect(); tidier = null;
   frame = document.createElement('iframe'); frame.title = SPOTS[i].name; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
   frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame, levelCorner.el);
-  $('play').classList.toggle('whole', whole); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
+  $('play').classList.toggle('whole', whole); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); if (i === 0) begun = false; fullness(); music(); }
 // a level's last screen must not offer "Play again" inside the game: any button with exactly those words is put out of sight (the levels are not changed)
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
   tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide(); } catch (e) { /* the level is left as it is */ } }
@@ -466,7 +468,7 @@ function bar() { levelCorner.close(); levelCorner.el.hidden = $('play').classLis
 function levelEnded() { if (playing < 0 || playing === PLAY) return; if (ended !== playing) { ended = playing; if (!has(playing)) { played.push(playing); played.sort(); saveGame(); }
     if (playing === 5 && !m.isComplete()) m.complete(DISCOVERIES); } }   // the final challenge is over: this attempt is complete, and the postcard, the badge and perhaps the stamp are the child's
 // back to the town map: the frame is taken away, and the map shows what the level added
-function dropFrame() { playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; }
+function dropFrame() { playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; fullness(); }
 // The Drone Playground opens in the same frame. from says what shows when the child leaves it: 'map' (its sign), 'choices' ("Continue Creating") or 'ending' (its own part of the ending).
 // The round corner button leaves it for the map in every case. In the ending the map then has "Go on", and the ending goes on at the Mission Debrief
 let playFrom = 'map';
@@ -486,12 +488,12 @@ let waiting = null; const until = (what) => new Promise((res) => { waiting = { w
 // the night map after Thirty in the Sky: Florence says one sentence, and "Go on" is the only thing to press
 function goOnToEnding() { window.game.afterThirty = false; ui({ step: W.title, say: [W.say.H], tray: [btn(W.goOn, 'sun big', () => { counts.moveOn++; runEnding(); })], over: '' }); }
 const bareMap = () => { if (playing >= 0) dropFrame(); quiet(true); showMap(); ui({ step: W.title, say: [], tray: [], over: '' }); music(); };
-async function runEnding() { if (window.game.ending) return; window.game.ending = true;
+async function runEnding() { if (window.game.ending) return; window.game.ending = true; fullness();
   await closing({ id: 'sky', D: DISCOVERIES, steps: {
     creative: () => { const p = until('left'); playground('ending'); return p; },
     debrief: () => { const p = until('debriefed'); if (playing === PLAY) dropFrame(); open(6, 'seg=debrief', true); return p; },
     questions: () => { const p = until('asked'); if (playing !== 6) open(6, 'seg=debrief&at=q1', true); return p; },
-    reveal: () => new Promise((onDone) => { bareMap(); reveal({ ...REWARDS, stamped: m.stamped(), onDone }); }),
+    reveal: () => new Promise((onDone) => { bareMap(); breath({ sec: 0.5 }); reveal({ ...REWARDS, stamped: m.stamped(), onDone }); }),
     farewell: () => { const p = until('next'); open(6, 'seg=farewell', true); return p; } } });
   window.game.ending = false; showChoices(); }
 // the three choices over the map
@@ -517,6 +519,11 @@ export const MUSIC = {
     { piece: 'flowerbed-fields', vol: 0.16 }],   // the last is the Drone Playground: the map's piece, as loud as on the map
 };
 let heard = false, duckTimer = 0;
+// Music through the hour (docs/redesign/engagement/BUILD-PLAN.md, 2.19, MU-a and MU-d): it begins as if from a little way off, opens out at the child's first press in the opening, and is fuller
+// from two and from four finished levels on; the ending is always at its fullest. This is called when a level opens and when it closes, and never while one is played (it would clear the level's own mood)
+setSpeed(SPEED);
+function fullness() { const n = played.filter((i) => i > 0).length; stage(window.game.ending || n >= 4 || (n === 0 && playing !== 0 && m.everComplete()) ? 3 : !begun && !n && (playing === 0 || !played.length) ? 0 : n >= 2 ? 2 : 1); }
+const begins = () => { if (playing !== 0 || begun) return; begun = true; fullness(); };
 const tune = () => (playing >= 0 ? MUSIC.levels[playing] : timeOf(played) >= 19 ? MUSIC.mapNight : MUSIC.map);
 function music() { if (!heard) return; clearTimeout(duckTimer); const m = tune(); playPiece(m.piece, m.vol); air(); }
 // Florence warns in a level: the music dips to six tenths and comes back after 2 seconds (LOOK-AND-FEEL-UPGRADE.md B5 5)
@@ -525,7 +532,7 @@ function duck() { if (!heard) return; const m = tune(); playPiece(m.piece, m.vol
 function air() { if (!heard) return; try { if (playing >= 0 || !map) ambience(lookNow, false); else ambience(lookNow); } catch (e) { /* no sound */ } }
 const first = () => { if (heard) return; heard = true; pressedInFrame(); music(); };
 addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
-function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); f.contentWindow.addEventListener('keydown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', begins, true); f.contentWindow.addEventListener('keydown', begins, true); f.contentWindow.addEventListener('pointerdown', first, true); f.contentWindow.addEventListener('keydown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
 document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
@@ -539,10 +546,10 @@ window.game = { LEVELS, READY, counts, ending: false, afterThirty: false, choice
   personSpot: (name) => { const f = folk.find((p) => p.name === name), r = canvas.getBoundingClientRect(); return project(f.head[0], f.head[1] - 1.5, f.head[2], r); },
   open, leave, showMap, playground, PLAY,
   // for checking only: whether the music has begun, whether it is on, and what is playing
-  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune(), loudness: loudness(), state: musicState() }) };
 if (jump >= 0 && jump < N) { fromNothing(); played = Array.from({ length: jump }, (_, k) => k); saveGame(); writeRecord(readyBefore(jump)); clearNewest(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
-else if (mapAt >= 0 && mapAt < N) { fromNothing(); played = Array.from({ length: mapAt + 1 }, (_, k) => k); saveGame(); writeRecord(readyBefore(mapAt + 1)); clearNewest(); if (mapAt === 5) { m.complete(DISCOVERIES); window.game.afterThirty = true; quiet(true); } showMap(); }
-else begin();
+else if (mapAt >= 0 && mapAt < N) { fromNothing(); played = Array.from({ length: mapAt + 1 }, (_, k) => k); saveGame(); writeRecord(readyBefore(mapAt + 1)); clearNewest(); if (mapAt === 5) { m.complete(DISCOVERIES); window.game.afterThirty = true; quiet(true); } fullness(); showMap(); }
+else { fullness(); begin(); }
 // what the page does when it opens (PART-2-PLAN.md, section 9.4)
 async function begin() { const list = readGame(), want = QS.get('open'); if (!list || !list.includes(0)) { if (!list) { writeRecord(null); clearNewest(); } played = []; saveGame(); }
   if (played.includes(5) && !m.isComplete() && (!m.everComplete() || !m.rewards())) m.complete(DISCOVERIES);   // a record from before the postcard and the badge is brought forward, and its ending then waits as any other child's, even when the old closing was played too

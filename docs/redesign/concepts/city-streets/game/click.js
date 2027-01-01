@@ -19,6 +19,7 @@ import { cur, hover, cam, canvas, THREE } from '../../level-kit/stage.js';
 // the look of City Streets' own pieces, added after every style sheet of the page so that it wins over the part's own rules
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('click.css', import.meta.url).href; document.head.append(l); }
 
+const resting = () => document.documentElement.classList.contains('cs-rest');   // the three seconds after a great moment (engage-round.js)
 const visibleChain = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
 const own = [];   // lures that a part adds by itself: { parent, at() => [x, y, z], r, beam, small, can }
 
@@ -36,7 +37,7 @@ function lureLoop() { let scene = null, set = null;
       if (p.lure === false || !p.mesh || !p.mesh.parent) continue; let q = map.get(p);
       const prm = p.mesh.geometry.parameters || { width: 1, height: 1, depth: 1 }, sc = p.mesh.scale, o = p.lure || {}, w = prm.width * sc.x, h = prm.height * sc.y, d = prm.depth * sc.z;
       const vertical = o.vertical ?? (Math.min(w, d) < 0.6 * Math.max(w, d) && h > 1.3 * Math.min(w, d) && Math.min(w, d) < 1.6);
-      if (!q || q.vertical !== vertical || q.parent !== p.mesh.parent) { if (q) L.remove(q); q = L.add(p.mesh.parent, { r: 1, beam: 0, small: !!o.small, can: () => !p._csBig && p.can() && visibleChain(p.mesh) });
+      if (!q || q.vertical !== vertical || q.parent !== p.mesh.parent) { if (q) L.remove(q); q = L.add(p.mesh.parent, { r: 1, beam: 0, small: !!o.small, can: () => !resting() && !p._csBig && p.can() && visibleChain(p.mesh) });
         q.vertical = vertical; q.parent = p.mesh.parent; if (vertical) { if (w < d) q.g.rotation.z = Math.PI / 2; else q.g.rotation.x = Math.PI / 2; } map.set(p, q); }
       // a large upright thing (the side of a bus, a whole board) already shows the part's own yellow frame, and a ring over it would cover the people in it
       p._csBig = vertical && o.r === undefined && Math.max(h, w, d) > 4;
@@ -44,7 +45,7 @@ function lureLoop() { let scene = null, set = null;
       q.g.position.set(o.x ?? pos.x, (o.y ?? (vertical ? pos.y : pos.y - h / 2)) + 0.08, o.z ?? pos.z); q.g.scale.setScalar(r); q.r = r; q.beam = 0; }
     for (const p of [...map.keys()]) if (!(s.picks || []).includes(p)) { L.remove(map.get(p)); map.delete(p); }
     for (const c of own) { let root = c.parent; while (root && root.parent) root = root.parent; if (root !== s.scene) continue;   // a lure belongs to the scene its thing is in
-      if (!c.q) c.q = L.add(c.parent, { r: 1, beam: 0, small: !!c.small, can: () => c.can() });
+      if (!c.q) c.q = L.add(c.parent, { r: 1, beam: 0, small: !!c.small, can: () => !resting() && c.can() });
       const a = c.at(), r = typeof c.r === 'function' ? c.r() : c.r || 1; c.q.g.position.set(a[0], a[1] + 0.08, a[2]); c.q.g.scale.setScalar(r); c.q.r = r; c.q.beam = 0; }
     for (const q of L.list) q.next = Infinity;   // 8 Dec 2026 (owner): the ring stays, with no sparkles round it and no beam of light above it
     L.tick(now / 1000, map.get(hover) || own.find((c) => c.q && c.hover && c.hover())?.q || null); };

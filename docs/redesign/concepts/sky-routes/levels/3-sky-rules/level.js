@@ -2,6 +2,7 @@
 // The child paints no-fly zones on the town, sets the gap and the heights, and sends eight flights in three waves. The sums are in model.js.
 import { $, btn, esc, ui, says, setStep, setPlace, meter, MARK } from '../../../level-kit/shell.js';
 import { skyPress } from '../../press/press.js';
+import { heldBreath, bright } from '../../district/tune.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../district/discoveries.js';
 import { speakable } from '../../../explorer/speak.js';
@@ -328,7 +329,7 @@ function untangle() { const fixed = [...document.querySelectorAll('.top > *')].m
 const nextWords = ['Send the first 3 flights', 'Send the next 3 flights', 'Send the last 2 flights'];
 const T = { on: false, t: 0, waves: [], holdK: null, heldAt: null, idle: 0, lastReal: 0, events: [] };
 function startTest() {
-  if (S.step !== 'build') return; taxiBusy++; if (oneTaxi) oneTaxi.group.visible = false; closePinSay(); clearSigns(); clearPins(); clearFlights();
+  if (S.step !== 'build') return; heldBreath(); taxiBusy++; if (oneTaxi) oneTaxi.group.visible = false; closePinSay(); clearSigns(); clearPins(); clearFlights();
   for (const c of town.children) c.coverEars(false); town.herons.settle(); town.plane.park();
   const rules = { painted: paintedList(), gap: S.gap, heights: S.heights }; R = runTest(rules, PADS);
   // the discovery rules.test: these rules differ from what flew before them in this visit (the last test, or the one sky taxi with no rules)
@@ -426,7 +427,7 @@ function stepResult(fresh = false) {
   ui({ step: 'What happened', say: floSays(r, rows), tray: [btns, main] }); speakable(main.querySelector('.rows'));
   showOn(); main.querySelectorAll('.trybtn').forEach((b) => { b.onclick = () => { const k = +b.dataset.t; if (k === S.shown) return; beep(600, 0.08); S.shown = k; showTest(S.tests[k]); stepResult(); }; });
   if (fresh) rows.forEach((q, k) => setTimeout(() => beep({ g: 880, f: 600, p: 300 }[q.mark], 0.12, q.mark === 'p' ? 'sine' : 'triangle', q.mark === 'p' ? 0.05 : 0.07), (k * 350 + 260) / SPEED));
-  if (fresh && rows.every((q) => q.mark === 'g')) setTimeout(() => { sChime(); lightWave(); moment('lightwave'); }, (2 * 350 + 600) / SPEED); }
+  if (fresh && rows.every((q) => q.mark === 'g')) setTimeout(() => { sChime(); lightWave(); bright(); moment('lightwave'); }, (2 * 350 + 600) / SPEED); }
 // an earlier test again, without flying: its painted cells, gap, heights, pins, speech signs and result rows
 function showTest(test) { taxiBusy++; clearFlights(); clearPins(); clearSigns(); town.herons.settle(); town.plane.park(); for (const c of town.children) c.coverEars(false);
   setPainted(test.rules.painted); S.gap = test.rules.gap; S.heights = test.rules.heights; showSheets(S.heights); showGap(S.gap); R = test.R;

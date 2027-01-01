@@ -8,6 +8,7 @@ import { newScene, setScene, start, plate, glowMarks, hitBox, tw, wait, ease, ba
 import { $, ui, btn, says, setPlace, meter, sentenceRow, esc } from '../../level-kit/shell.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { glass, found } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../district/discoveries.js';   // the discovery glass in Florence's band (../game/PART-2-PLAN.md, section 3)
+import { trial, bright } from '../game/engage-round.js';   // the music that listens (../game/ENGAGE-NOTES.md)
 import { buildDistrict, districtLook } from '../district/district.js';
 import { tag } from '../alive/alive.js'; import { aliveDistrict, looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { sign, text, rr, car, plainVan, openCar, heroVan, bus, WHO, anyone, person, PINS, pinCanvas, drawPlan, toPlan, PW, PH, INK, NO } from './things.js';
@@ -142,7 +143,7 @@ function boardStep(first) { const left = JOURNEYS.filter((j) => !td.done[j.id]);
   ui(first ? { step: 'Traffic Detective', say: ['I was asked to count the cars at the crossroads. My map shows 14 cars in a queue.', 'I have not counted anyone else\'s morning. Will you find out what it is like? Click the driver to follow the first journey.'] }
     : { step: 'Whose journey next?', say: [`You have followed ${5 - left.length} of the 5 journeys. Each one starts again at 8 o'clock.`, 'Click a person on a yellow place to follow them.'] }); td.want = 'person'; }
 const meet = (title, lines, label) => { ui({ step: title, say: lines }); td.want = 'button'; note(`meet-${title}`); return new Promise((res) => $('tray').replaceChildren(btn(label, 'sun', () => { td.want = ''; $('tray').replaceChildren(); beep(660, 0.08); res(); }))); };
-const RUN = {}, tidy = () => { kid.g.visible = grown.g.visible = nurse.g.visible = vanG.visible = vanMan.g.visible = false; countPlate.hide = true; auto = true; westHold = false; }; async function go(j) { td.state = j.id; j.shots = []; for (const q of JOURNEYS) { q.mark.visible = false; } ticks = 0; tickWords = ''; showTicks(); onTick = null; setTime(0);
+const RUN = {}, tidy = () => { kid.g.visible = grown.g.visible = nurse.g.visible = vanG.visible = vanMan.g.visible = false; countPlate.hide = true; auto = true; westHold = false; }; async function go(j) { trial(); td.state = j.id; j.shots = []; for (const q of JOURNEYS) { q.mark.visible = false; } ticks = 0; tickWords = ''; showTicks(); onTick = null; setTime(0);
   await RUN[j.id](j); chime(); td.want = 'button'; await new Promise((res) => $('tray').replaceChildren(btn('See the photographs', 'sun', res))); tidy(); photoStep(j); }
 
 // 1. The driver. The queue only creeps when the light lets a few cars through, and the cable ticks once for each car.
@@ -246,7 +247,7 @@ const pinMeshes = []; function countStep() { td.state = 'count'; for (const m of
       tray: [sen, row, ...(Object.keys(tried).length && !busy ? [btn('Go on', 'sun', endStep)] : [])], wide: true }); $('say').after(tally); td.want = busy ? '' : 'word'; };
   draw(); }
 const NEXT = window.parent !== window ? QS.get('next') : null, tell = (what) => { if (!NEXT) return; try { window.parent.postMessage({ cityStreets: what, part: 'traffic-detective' }, '*'); } catch (e) { /* the page of the whole game is not there */ } };
-function endStep() { td.state = 'end'; totalPlate.hide = true; for (const q of document.querySelectorAll('.tally')) q.remove(); strip.visible = false; td.want = 'button'; jingle(); setCam(VIEW.board, false, 1.2); show({ people: true }); for (const j of JOURNEYS) { j.mark.visible = false; j.plate.hide = true; j.fig.forEach((f) => f.set({ arms: ['up', 'down'] })); } tell('end');
+function endStep() { td.state = 'end'; totalPlate.hide = true; for (const q of document.querySelectorAll('.tally')) q.remove(); strip.visible = false; td.want = 'button'; jingle(); bright(); setCam(VIEW.board, false, 1.2); show({ people: true }); for (const j of JOURNEYS) { j.mark.visible = false; j.plate.hide = true; j.fig.forEach((f) => f.set({ arms: ['up', 'down'] })); } tell('end');
   ui({ step: 'The end of Traffic Detective', say: [`Florence counted the ${mode}, because that is what you asked her to count.`, 'Next, you will plan a bus route for the people you followed.'], tray: [btn('Play again', NEXT ? '' : 'sun', () => location.reload()), ...(NEXT ? [btn(NEXT, 'sun', () => tell('next'))] : [])] }); }
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------
