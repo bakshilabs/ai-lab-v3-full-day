@@ -5,7 +5,7 @@ import '../../../level-kit/shell.js'; import { setPlace } from '../../../level-k
 import { THREE, newScene, setScene, start, view, canvas, cam, project } from '../../../level-kit/stage.js';
 import { mat, glow, box, cyl, ball, plane, canvasTex, picMat, COL } from '../../station/mats.js';
 import { CAMERAS, spot, sizeAt } from '../../station/layout.js'; import { earth } from '../../station/earth.js'; import * as S from '../../station/station.js'; import { person, knitted } from '../../station/folk.js';
-import { reach, crate, sign } from '../../station/machines.js'; import { alive } from '../../station/alive.js'; import { SIZES } from '../../station/cargo-model.js';
+import { reach, crate, sign } from '../../station/machines.js'; import { alive } from '../../station/alive.js'; import { SIZES } from '../../station/cargo-model.js'; import { pulse } from '../../../engage/wave.js'; import { unitFor } from '../../../engage/base.js';
 export { THREE, view, canvas };
 export const UNIT = 70, MID = [615, 272], D = 12.5, C = CAMERAS.cargo;
 const W1 = sizeAt(C, UNIT, D);                                       // one unit of the model in the world, at the plane of the catch
@@ -30,6 +30,8 @@ const K = sizeAt(C, 112, D) / 0.95; export const arm = use(reach(s.scene, { k: K
 // p: a pixel of 1280 by 524, d: how far away, q: how far the fingers are closed, look: where Reach's camera looks
 export function setClaw([x, y], d = D, q = 0.1, look = null, lift = 0) { const at = new THREE.Vector3(...spot(C, x, y - lift, d)), P = at.clone().addScaledVector(TO, -PINCH * K); const ex = Math.min(1010, x * 0.42 + 640), ey = Math.min(58, y * 0.3 - 26);
   arm.pose(spot(C, 1090, -260, 17), spot(C, ex, ey, 14.6), P.toArray(), Math.PI, TO.toArray()); arm.grip(q); if (look) arm.eye(look); clawAt = P; }
+// one bead of light runs once round the claw's closed fingers
+export function pulseClaw() { const r = sizeAt(C, 62, D), at = clawAt.clone().addScaledVector(TO, PINCH * K); at.z += 0.9 * W1; return pulse({ THREE, scene: s.scene, sec: 0.4, unit: unitFor(cam, at, canvas, { pulse: true }), path: Array.from({ length: 33 }, (_, i) => { const a = Math.PI / 2 - i / 32 * Math.PI * 2; return [at.x + Math.cos(a) * r, at.y + Math.sin(a) * r, at.z]; }) }); }
 let clawAt = new THREE.Vector3(); const stopSign = sign(s.scene, 'stop', sizeAt(C, 62, D - 2)); stopSign.visible = false;
 export const showStop = (on) => { stopSign.visible = !!on; };
 const placeStop = () => { if (!stopSign.visible) return; const r = { left: 0, top: 0, width: 1280, height: 524 }, [a, b] = project(...clawAt.toArray(), r); stopSign.position.set(...spot(C, a + 84, b + 4, D - 2)); };

@@ -19,3 +19,6 @@
 
 /* a speech bubble waits until the title at the top of the picture has gone, so that the two never lie on each other */
 .sl-bubble { transition: opacity .6s ease .3s; } .view:has(.press-title:not(.gone)) .sl-bubble { opacity: 0; transition: none; }
+
+/* after a great moment the turning outline waits three seconds; every button is there and works (../station/tune.js, calm) */
+body[data-st-calm] [data-press="next"]::before { display: none !important; } body[data-st-calm] [data-press="next"] { animation: none !important; }

@@ -5,7 +5,7 @@ import { says, setTray, btn, MARK } from '../../../level-kit/shell.js'; import {
 import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js'; import { glass, found } from '../../../discovery/discovery.js'; import { showTitle } from '../../../pressable/pressable.js';
 import { pauseButton, soundWon } from '../../../mars-chapter/shell/figures.js';
-import { DISCOVERIES } from '../../station/discoveries.js'; import { result, READY } from '../../station/record.js'; import { sfx, hum, whirr } from '../../station/station-sound.js'; import { nod } from '../../station/alive.js';
+import { DISCOVERIES } from '../../station/discoveries.js'; import { result, READY } from '../../station/record.js'; import { sfx, hum, whirr } from '../../station/station-sound.js'; import { nod } from '../../station/alive.js'; import { heldBreath, bright } from '../../station/tune.js'; import { slow } from '../../../engage/breath.js'; import { sfx as made } from '../../../engage/sound.js'; import { reduced } from '../../../engage/base.js';
 import * as M from '../../station/cargo-model.js'; import * as Z from './scene.js';
 const { view, canvas } = Z;
 
@@ -44,7 +44,7 @@ const HARD = [h('small', 7), h('small', 6.5), h('small', 6.5), h('mid', 6), h('s
 
 // ---- the clock ----
 let T = 0, last = performance.now(), paused = false, held = false, frozen = null; const stopped = () => paused || held || frozen !== null;
-const at = (ts) => (stopped() ? T : T + (ts - last) / 1000 * SPEED), clocks = [];
+const at = (ts) => (stopped() ? T : T + (ts - last) / 1000 * SPEED * pace), clocks = []; let pace = 1; const setPace = (r) => { advance(); pace = r; };   // pace: below 1 only for the moment after a steady catch
 function advance(now = performance.now()) { const t = at(now), dt = Math.max(0, t - T); last = now; if (dt > 0) T = t; return dt; }
 const after = (sec, f) => { clocks.push({ t: T + sec, f }); }, sleep = (sec) => new Promise((r) => after(sec, r)), real = (ms) => new Promise((r) => setTimeout(r, ms / SPEED));
 const setHeld = (v) => { advance(); held = v; if (!v) aim = { ...clawNow() }; };
@@ -84,7 +84,9 @@ function grip(t, X, Y) { if (!K || Q.mode === 'repeat' || act) return look(X, Y,
   const claw = clawAt(t), gap = Math.hypot(claw.x - M.crateX(K.c, q), claw.y - M.crateY(K.c, q)); if (gap > 1.5) return look(X, Y, t) || empty();
   if (CN.firstAction === null && !Q.practice) CN.firstAction = Math.round((performance.now() - lastPage) / 100) / 10; const r = M.close(K.c, q, claw, { from: from(K), bumps: K.bumps }); if (r.caught) caught('hand', q, r.precision); else bumped('hand', q); }
 const empty = () => { snap = T; sfx('tick'); };
-function caught(by, q, cm) { const k = K; k.state = 'caught'; k.steadied = by === 'hand' && Q.steady; k.at = q; sfx('claw'); const p = place({ ...k, state: 'free' }, k.start + q); act = { kind: 'catch', t0: T, k, p: p.p, deg: p.deg, by }; k.look = false; closeCard();
+// a catch as near the middle of the handle as the steadied claw itself holds (runClaw: 0.25 units, which is 12.5 centimetres) gets a slow moment and a light round the claw; at any other catch by hand the crate swings by 6 degrees and settles. Nothing says which it was
+const STEADY_CM = 0.25 * M.CM, swing = (u) => { const k = Math.min(1, u / 0.9); return 7.2 * Math.sin(k * Math.PI * 3) * (1 - k); };
+function caught(by, q, cm) { const k = K; k.state = 'caught'; k.steadied = by === 'hand' && Q.steady; k.at = q; const near = by === 'hand' && cm <= STEADY_CM; if (near) made('clunk'); else sfx('claw'); const p = place({ ...k, state: 'free' }, k.start + q); act = { kind: 'catch', t0: T, k, p: p.p, deg: p.deg, by, loose: by === 'hand' && !near && !reduced() }; k.look = false; closeCard(); if (near) { act.near = true; slow(setPace, { rate: 1 / 3, sec: 0.2 }); act.pulse = true; }
   if (Q.practice) { Q.practised = true; return; }
   if (by === 'hand') { Q.measures.S.hand.seconds += Math.max(0, k.spent); Q.measures.caught('hand', cm); } else { Q.measures.S.repeat.seconds += M.REPEAT_SECONDS; Q.measures.caught('repeat', 0); }
   Q.tags[k.i] = by; row(k).by = by; row(k).steady = k.steadied; if (k.c.strap) { Q.strap.by = by; Q.strapsDone.push(Q.strap); if (Q.strapsDone.length < straps()) Q.strap = { misses: 0, bumps: 0, by: null }; }
@@ -162,7 +164,7 @@ function drawTray(kind = tray) { tray = kind; const show = (b, v) => { b.classLi
   show(SB, !choosing && Q.mode === 'hand'); SB.textContent = Q.steady ? W.steadyOn : W.steadyOff; SB.setAttribute('aria-pressed', Q.steady ? 'true' : 'false'); SB.dataset.press = 'quiet'; SB.dataset.pressOwn = ''; SB.dataset.pressShine = 'no'; if (kind === 'live') setTray([PB.el, HB, RB, SB]); }
 let tray = '';
 function live() { const s = K && K.c.strap; const want = Q.mode === 'hand' ? (s ? 'c10' : 'c6') : s && K.c.strap && Q.strap.misses >= 2 ? 'c11' : Q.hard || Q.run > 1 ? (s ? 'c10' : 'c9') : 'c9'; if (want !== saidNow && !(saidNow === 'c21' && Q.mode === 'hand' && Q.steady && !s)) { saidNow = want; says(want === 'c11' && Q.strap.misses > 2 ? W.c11more(Q.strap.misses) : W[want]); } }
-function setMode(k) { const was = Q.mode; Q.mode = k; if (choosing) { CN.decisions++; const f = choosing; choosing = null; drawTray(); drawMeasures(); live(); f(k); return; } if (was === k) return; CN.decisions++; runClaw(T); aim = { ...clawNow() }; if (K) K.plan = null; drawTray(); drawMeasures(); live(); }
+function setMode(k) { const was = Q.mode; Q.mode = k; if (k === 'repeat' && was !== k) heldBreath(); if (choosing) { CN.decisions++; const f = choosing; choosing = null; drawTray(); drawMeasures(); live(); f(k); return; } if (was === k) return; CN.decisions++; runClaw(T); aim = { ...clawNow() }; if (K) K.plan = null; drawTray(); drawMeasures(); live(); }
 const choose = () => new Promise((r) => { choosing = r; drawTray('live'); });
 const H = async (words, rest = HOME) => { setHeld(true); Q.restAt = rest; await hold([].concat(words), { say: says, tray: setTray, button: btn, next: 'Next' }); saidNow = ''; };
 
@@ -183,9 +185,9 @@ function tick(t0, real) { const now = performance.now(), dt = advance(now); if (
   // where the claw is, and the crate it carries
   let q = 0.12, claw = null, d = Z.CLAW_D(); if (Q.mode === 'repeat' && !held) runRepeat(); else if (!act && !held && Q.mode === 'hand') runClaw(T); if (held && !act && Q.restAt) { const c = clawNow(), k = Math.min(1, real * 4); putClaw(c.x + (Q.restAt.x - c.x) * k, c.y + (Q.restAt.y - c.y) * k); }   // while everything waits, the claw waits too, clear of the figures
  
-  if (act && act.kind === 'catch') { const k = act.k, u = T - act.t0, home = !Q.practice; q = 0.84;
-    if (u < 0.3 || !home) { const p = u > 0.3 ? 0 : 0; void p; claw = [...Z.px(M.crateX(k.c, k.at) + (home ? 0 : 0), M.crateY(k.c, k.at))]; k.view.pose(act.p, act.deg); if (!home && u > 1.3) { act = null; k.start = T + 3.4; Object.assign(k, { state: 'bumped', hitAt: T, hx: M.crateX(k.c, k.at), hy: M.crateY(k.c, k.at), hdeg: k.view.deg || 0 }); putClaw(M.crateX(k.c, k.at) , M.crateY(k.c, k.at)); } }
-    else { const e = smooth((u - 0.3) / 0.8), A = act.p, B = Z.rackPlace(k.i), D0 = 4 - A[2], mid = Math.sin(e * Math.PI) * 0.7, p = [A[0] + (B[0] - A[0]) * e, A[1] + (B[1] - A[1]) * e + mid, A[2] + (B[2] - A[2]) * e + mid]; void D0; const near = Math.round((act.deg + 90) / 180) * 180 - 90, deg = act.deg + (near - act.deg) * e; k.view.pose(p, deg, 1 + (Z.RACK_SIZE / k.view.size - 1) * e); claw = p;
+  if (act && act.kind === 'catch') { const k = act.k, u = T - act.t0, home = !Q.practice; q = 0.84; const sway = act.loose ? swing(u) : 0;
+    if (u < 0.3 || !home) { const p = u > 0.3 ? 0 : 0; void p; claw = [...Z.px(M.crateX(k.c, k.at) + (home ? 0 : 0), M.crateY(k.c, k.at))]; k.view.pose(act.p, act.deg + sway); if (!home && u > 1.3) { act = null; k.start = T + 3.4; Object.assign(k, { state: 'bumped', hitAt: T, hx: M.crateX(k.c, k.at), hy: M.crateY(k.c, k.at), hdeg: k.view.deg || 0 }); putClaw(M.crateX(k.c, k.at) , M.crateY(k.c, k.at)); } }
+    else { const e = smooth((u - 0.3) / 0.8), A = act.p, B = Z.rackPlace(k.i), D0 = 4 - A[2], mid = Math.sin(e * Math.PI) * 0.7, p = [A[0] + (B[0] - A[0]) * e, A[1] + (B[1] - A[1]) * e + mid, A[2] + (B[2] - A[2]) * e + mid]; void D0; const near = Math.round((act.deg + 90) / 180) * 180 - 90, deg = act.deg + (near - act.deg) * e + sway; k.view.pose(p, deg, 1 + (Z.RACK_SIZE / k.view.size - 1) * e); claw = p;
       if (u > 1.1) { const by = act.by; k.view.remove(); Z.putOnRack(k.i, by, k.c.strap); sfx('latch'); const c = Z.toModel(...Z.pagePoint(B)); putClaw(Math.max(-6.2, c.x), Math.max(-1.6, c.y)); act = null; if (K === k) K = null; } } }
   else if (act && act.kind === 'bump') { const u = T - act.t0, wait = act.hold || 0; q = u < 0.12 ? 0.55 : u < wait ? 0.55 : 0.1; const back = Math.max(0, u - wait); claw = Z.px(act.at[0] - Math.sin(Math.min(1, back / 0.5) * Math.PI / 2) * 0.5, act.at[1] + Math.min(1, back / 0.5) * 0.45); if (back > 0.5) { putClaw(act.at[0] - 0.5, act.at[1] + 0.45); act = null; } }
   if (!claw) { const c = clawNow(); claw = Z.px(c.x, c.y); if (T - snap < 0.28 && snap > 0) q = 0.7; }
@@ -193,6 +195,7 @@ function tick(t0, real) { const now = performance.now(), dt = advance(now); if (
   const P = K && K.state !== 'caught' && !(K.state === 'stuck') ? place(K, T) : K && K.state === 'stuck' ? { p: Z.world(K.hx, K.hy), deg: K.hdeg, tilt: 0, on: true } : null; if (P) { K.view.show(P.on); if (P.on) K.view.pose(P.p, P.deg, 1, P.tilt); K.view.flap(K.state === 'float' ? K.ft * 2 : T * 1.7); }
   const eyeOn = P && P.on ? P.p : Z.world(-2, -0.4); if (claw.length === 2) Z.setClaw(claw, d, q, eyeOn); else { const v = Z.pagePoint(claw), r = canvas.getBoundingClientRect(); Z.setClaw([(v[0] - r.left) / r.width * 1280, (v[1] - r.top) / r.height * 524], 4 - claw[2] - 0.5, q, eyeOn); }
   const cl = claw.length === 2 ? claw : null; if (motor && cl) { const v = lastClaw ? Math.hypot(cl[0] - lastClaw[0], cl[1] - lastClaw[1]) / Math.max(0.016, real) / 210 : 0; motor.speed(paused ? 0 : Math.min(1, v)); lastClaw = cl; }
+  if (act && act.pulse) { act.pulse = false; Z.pulseClaw(); }
   if ((look2 += real) > 0.25) { look2 = 0; Z.tomas.look(P && P.on ? P.p : Z.world(-1, -0.4)); }
   if (watchEl) { const s = Math.floor(Q.measures.S[Q.mode].seconds + (K && Q.mode === 'hand' && K.state !== 'caught' ? K.spent : 0) + (K && Q.mode === 'repeat' && !K.c.strap && K.state === 'free' ? Math.max(0, Math.min(4, kt())) : 0)), x = `${s}`; if (x !== lastWatch) { lastWatch = x; watchEl.textContent = x; } }
   if (Q.knotting) Z.tomasHand(t0);
@@ -231,7 +234,7 @@ async function rack(quick = false) { setStep('rack'); Q.modesOpen = false; Q.idl
   sheet = el('div', 'cc-sheet', `<table><thead><tr><th></th><th>${W.gap}</th><th>${W.each}</th><th>${W.bumps}</th></tr></thead><tbody>${Q.first ? measureRows(Q.first, 'was') : ''}${measureRows(R)}</tbody></table>${lines.map(([t, m]) => `<p><i class="mark ${m}">${MARK[m]}</i><span>${t}</span></p>`).join('')}`); layer.append(sheet); says(say16(R));
   if (!Q.at) { if (QS.get('record') !== 'none') result('cargo', R, { tags: [...Q.tags], looked: Q.looked }); if (R.strap.repeatMisses >= 1 && R.strap.caughtBy === 'hand' && R.repeat.caught >= 3) found(DISCOVERIES, 'cargo.choose', { at: Z.pagePoint(Z.rackPoint()) }); }
   try { parent.postMessage({ spaceStation: 'end', part: 'cargo' }, '*'); } catch (e) { /* played alone */ }
-  if (!quick) await real(1100); sheet.classList.add('marked'); soundWon();
+  if (!quick) await real(1100); sheet.classList.add('marked'); soundWon(); bright();
   return new Promise((res) => { const again = btn(W.c17, 'cc-again', () => { CN.decisions++; res('again'); }); again.type = 'button'; again.dataset.cc = 'again'; again.dataset.pressOwn = ''; again.dataset.press = 'quiet'; again.dataset.pressShine = 'no'; const go = btn(W.goOn, 'sun next', () => { setStep('end'); try { parent.postMessage({ spaceStation: 'next', part: 'cargo' }, '*'); } catch (e) { /* played alone */ } sfx('tick'); void res; }); go.type = 'button'; go.dataset.cc = 'go'; PB.el.remove(); setTray([again, go]); if (!Q.first) Q.first = R; Q.lastR = R; }); }
 async function again() { setStep('again'); const pick = await new Promise((res) => { const one = (t, k) => { const b = btn(t, 'cc-mode', () => res(k)); b.type = 'button'; b.dataset.cc = k; b.dataset.press = 'wait'; b.dataset.pressRing = 'no'; b.dataset.pressOwn = ''; return b; }; setTray([one(W.same, 'same'), one(W.harder, 'harder')]); }); CN.decisions++; startAgain(pick === 'harder'); return row2(pick === 'harder'); }
 function startAgain(hard) { if (sheet) sheet.remove(); sheet = null; col.classList.remove('done'); Q.first = Q.lastR || Q.first; Q.shownR = null; Q.run++; Q.hard = hard; blank(); Z.clearRack(); Z.showWing(hard); Q.folded = 0; Q.idle = false; Q.steady = false; Q.mode = 'hand'; Q.modesOpen = false; act = null; putClaw(HOME.x, HOME.y); pinFirst(); drawMeasures(); drawStrip(); drawTray('live'); saidNow = ''; }
