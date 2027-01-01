@@ -16,6 +16,7 @@ import { alive } from '../../port/alive.js';
 import { clickSetup } from '../../port/click.js';
 import { sound, ambience } from '../../port/port-sound.js';
 import { spyglass } from '../../port/tube.js';
+import { heldBreath, follow, bright } from '../../port/tune.js';   // this also gives the level's own speed to the shared pieces of ../../../engage/
 import { jobs, JOBS } from '../../port/sim.js';
 import { makeWorld, ROW, ROW_CAM, CAB_CAM, OWNERS } from './scene.js';
 import { TAGPIC, planPic, rowPic } from './pics.js';
@@ -189,7 +190,8 @@ function refreshTray() { if (!(ST.step === 'row' || ST.step === 'card')) return;
 // ---- the trial hour -------------------------------------------------------------------------------------------------------------------------------
 const spy = spyglass({ size: 220, right: 16, top: 16 }); spy.el.classList.add('aj-spy');
 Wd.extra.push(() => spy.render());
-async function runTrial(o = {}) { if (ST.running) return; ST.running = true; closeCard(); ST.chosen = null; clearResult(); clearBubbles(); firstAct();
+follow(() => (ST.step === 'trial' ? 'full' : ['row', 'card'].includes(ST.step) ? 'low' : null));   // the music is low while the jobs are given out and full while the port runs
+async function runTrial(o = {}) { if (ST.running) return; ST.running = true; heldBreath(); closeCard(); ST.chosen = null; clearResult(); clearBubbles(); firstAct();
   const owners = { ...ST.owners }, res = jobs(owners), fast = ST.tries.length > 0, me0 = ++runN, me = () => me0 !== runN;
   ST.step = 'trial'; setTray([]); flo([W.ready]); const T0 = performance.now();
   bubble('marla', W.posts, fast ? 1.2 : 2);
@@ -238,7 +240,7 @@ function showResult(i = ST.tries.length - 1) { clearResult(); ST.showing = i; co
   // the count stands at the gate as plain white words, then the mark for "The boxes got through"
   const words = el('div', 'aj-count', `<p>${esc(W.reached(res.reached))}</p>${res.warm ? `<p>${esc(W.warm)}</p>` : res.box05 === 'wrongRow' ? `<p>${esc(W.wrongRow)}</p>` : ''}`); layer.append(words); els.push(words); life.label(words);
   const m = markOf(res.reached), mark = el('div', `aj-mark ${m}`, `<i class="mk ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i><span>${esc(W.got)}</span>`); mark.hidden = true; layer.append(mark); els.push(mark);
-  setTimeout(() => { if (resBits && resBits.mark === mark) { mark.hidden = false; (m === 'g' ? chime : () => sound('bonk', { gain: 0.4 }))(); } }, 1200 / SPEED);
+  setTimeout(() => { if (resBits && resBits.mark === mark) { mark.hidden = false; (m === 'g' ? () => { chime(); bright(); } : () => sound('bonk', { gain: 0.4 }))(); } }, 1200 / SPEED);
   // the child's row of owners stays in view in small; a second try shows the first try's row above it
   const mini = el('div', 'aj-mini'); const rowHtml = (tr, small) => `<div class="aj-minirow${small ? ' first' : ''}">${rowPic(tr.owners, NAME)}<p>${esc(W.reached(tr.res.reached))}</p></div>`;
   mini.innerHTML = (i > 0 ? rowHtml(ST.tries[i - 1], true) : '') + rowHtml(ST.tries[i], false); layer.append(mini); els.push(mini);

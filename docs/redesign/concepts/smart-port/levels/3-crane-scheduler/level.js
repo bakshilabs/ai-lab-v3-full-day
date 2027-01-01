@@ -17,6 +17,7 @@ import { alive } from '../../port/alive.js';
 import { clickSetup } from '../../port/click.js';
 import { sound, ambience } from '../../port/port-sound.js';
 import { spyglass } from '../../port/tube.js';
+import { heldBreath, follow, bright } from '../../port/tune.js';   // this also gives the level's own speed to the shared pieces of ../../../engage/
 import { cranes as simCranes, CRANES } from '../../port/sim.js';
 import { BERTHS, QUAY_EDGE, RAIL_Z, tideY } from '../../port/layout.js';
 import { makeWorld, HOUR, PX, PLACE_LIST, SHIP_NAME } from './scene.js';
@@ -169,7 +170,8 @@ function closeCard() { card.hidden = true; if (spyOn === 'jonah') spyShow(null);
 
 // ---- working an hour ----------------------------------------------------------------------------------------------------------------------------
 let hourRun = 0;
-async function workHour() { if (ST.running || ST.step !== 'plan' || ST.h >= 6) return; firstAct(); ST.running = true; ST.ring = 0; ST.chosen = null; Wd.showDash(null); closeCard(); markNext();
+follow(() => (ST.step === 'hour' ? 'full' : ST.step === 'plan' ? 'low' : null));   // the music is low while an hour is planned and full while the port works it
+async function workHour() { if (ST.running || ST.step !== 'plan' || ST.h >= 6) return; if (ST.h === 0) heldBreath(); firstAct(); ST.running = true; ST.ring = 0; ST.chosen = null; Wd.showDash(null); closeCard(); markNext();
   const me = ++hourRun, T = ST.fast ? 2 : 4, T0 = performance.now(), h = ST.h; ST.step = 'hour';
   ST.plan.push({ ...ST.cur }); const res = simCranes(pad(ST.plan)), hr = res.hours[h]; setTray([]); window.port.lastHour = hr;
   // the cranes that can lift swing one load each; two cranes at one ship take the two top loads
@@ -235,7 +237,7 @@ function showResult(i, fresh = false) { ST.showing = i; ST.viewing = -1; const {
   for (const p of resWords.querySelectorAll('p')) life.label(p);
   const ms = markShips(res.onTime), mi = markIdle(res.idle), sym = { g: '✓', f: '–', p: '✕' }, wd = { g: 'tick', f: 'dash', p: 'cross' };
   marks.innerHTML = `<div class="cr-mark"><i class="mk ${ms}" aria-label="${wd[ms]}">${sym[ms]}</i><span>${esc(W.markShips)}</span></div><div class="cr-mark"><i class="mk ${mi}" aria-label="${wd[mi]}">${sym[mi]}</i><span>${esc(W.markIdle)}</span></div>`; marks.hidden = true;
-  const me = ++marksT; setTimeout(() => { if (me === marksT && ST.step === 'result' && ST.viewing < 0) { marks.hidden = false; (ms === 'g' && mi === 'g' ? chime : () => sound('bonk', { gain: 0.35 }))(); } }, (fresh ? 1400 : 300) / SPEED);
+  const me = ++marksT; setTimeout(() => { if (me === marksT && ST.step === 'result' && ST.viewing < 0) { marks.hidden = false; (ms === 'g' && mi === 'g' ? () => { chime(); if (fresh) bright(); } : () => sound('bonk', { gain: 0.35 }))(); } }, (fresh ? 1400 : 300) / SPEED);
   // a late ship wears the teal dashed ring
   point(res.late.map((k) => () => { const r = Wd.rectOf(Wd.SH[k].g), v = view.getBoundingClientRect(); return { x: v.left + (r.x0 + r.x1) / 2, y: v.top + (r.y0 + r.y1) / 2, w: Math.min(360, r.x1 - r.x0 + 30), h: Math.min(170, r.y1 - r.y0 + 30) }; }));
   flo(sentence(res));

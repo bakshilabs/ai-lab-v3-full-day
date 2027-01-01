@@ -11,7 +11,7 @@
 // ?at=open|debrief|notes|q1|q2|q3|asked|photo|lamp|end opens one step; ?record=sample|poor|asked|none uses a ready-made record;
 // ?disc=all|none|75 is the shared discovery module's own; ?cam=ex,ey,ez,ax,ay,az,fov tries another balcony camera (checking only).
 import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
-import { setScene, start, QS, wait, tw, view, glide, SPEED } from '../../../level-kit/stage.js';
+import { setScene, start, QS, wait, tw, view, glide, SPEED, cam, THREE } from '../../../level-kit/stage.js';
 import { chime, jingle } from '../../../level-kit/sound.js';
 import { glass } from '../../../discovery/discovery.js';
 import { use, board, question } from '../../../debrief/debrief.js';
@@ -21,6 +21,9 @@ import * as record from '../../port/record.js';
 import { alive } from '../../port/alive.js';
 import { clickSetup } from '../../port/click.js';
 import { sound, ambience } from '../../port/port-sound.js';
+import '../../port/tune.js';   // this gives the level's own speed to the shared pieces of ../../../engage/
+import { note } from '../../../engage/sound.js';
+import { after } from '../../../engage/breath.js';
 import { rush, jobs, JOBS } from '../../port/sim.js';
 import { makeWorld, VIEWS } from './scene.js';
 import * as P from './pics.js';
@@ -188,8 +191,15 @@ view.addEventListener('click', (e) => { if (photo.hidden || e.target.closest('.c
 
 // ---- the last thing: Beacon's lamp, and Kittiwake leaving on the tide ------------------------------------------------------------------------------
 const ring = button('cl-ring', '<i></i>', 'Beacon', () => lampClick()); ring.hidden = true;
-async function toLamp() { ST.step = 'lamp'; bubble('finn', null); turnToChild(false); Wd.kitti.horn(); sound('horn', { gain: 0.6 }); flo([W.lamp]);
+async function toLamp() { ST.step = 'lamp'; sea = null; bubble('finn', null); turnToChild(false); Wd.kitti.horn(); sound('horn', { gain: 0.6 }); flo([W.lamp]);
   tw(2.5, (k) => Wd.leave(0.03 * k)); await glide(VIEWS.lamp, 1.6); ring.hidden = false; ring.classList.add('cl-next'); }
+// SP-5 (docs/redesign/engagement/BUILD-PLAN.md): at the goodnight Beacon's light follows the pointer over the sea. Each ship it crosses lights her own lamps once and plays her note;
+// when every ship has answered, the goodnight goes on by itself as if the lamp had been clicked. A plain click on the lamp does it at once, and nothing happens to a child who does nothing
+const answered = new Set(), rayS = new THREE.Raycaster(), ndc = new THREE.Vector2(); let sea = null;
+view.addEventListener('pointermove', (e) => { sea = [e.clientX, e.clientY]; }); view.addEventListener('pointerleave', () => { sea = null; });
+function seaAt([x, y]) { const r = view.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); rayS.setFromCamera(ndc, cam); const o = rayS.ray.origin, d = rayS.ray.direction; if (d.y > -0.05) return null; const t = Math.min(140, o.y / -d.y); return [o.x + d.x * t, 0, o.z + d.z * t]; }
+Wd.extra.push(() => { const on = ST.step === 'lamp' && !ring.hidden && !ST.lampDone; Wd.sweepTo(on && sea ? seaAt(sea) : null); if (!on || !sea) return;
+  for (const i of Wd.shipsIn()) if (!answered.has(i)) { answered.add(i); ST.answered = answered.size; Wd.shipAnswers(i); note(answered.size * 2 - 2); if (answered.size === Wd.ships) after(1, () => { if (ST.step === 'lamp' && !ST.lampDone) lampClick(); }); } });
 async function lampClick() { if (!['lamp', 'end'].includes(ST.step)) return; ring.classList.remove('cl-next'); ST.flashes++;
   if (ST.flashes === 1) C.decisions++;
   Wd.flash(); for (let i = 0; i < 3; i++) setTimeout(() => sound('bell', { gain: 0.55 }), i * 800 / SPEED); Wd.answerLight();

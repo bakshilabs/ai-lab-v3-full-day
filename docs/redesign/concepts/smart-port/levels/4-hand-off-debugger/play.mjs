@@ -48,12 +48,12 @@ const still = async (p, k) => { if (!STILL) return; const look = () => p.evaluat
 const sizes = async (p, k) => note(`sizes at ${k}: ${JSON.stringify(await p.evaluate(() => window.port.sizes()))}`);
 
 if (ats) { // single steps
-  for (const a of ats.split(',')) { let done = false; for (let k = 1; k <= 3 && !done; k++) { const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); try { const p = await open(ctx, `&at=${a}`);
+  for (const a of ats.split(',')) { let done = false; for (let k = 1; k <= 3 && !done; k++) { const ctx = await b.newContext({ deviceScaleFactor: +arg('dpr', '1'), viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); try { const p = await open(ctx, `&at=${a}`);
     await p.waitForTimeout(['end'].includes(a) ? 22000 / SPEED + 4000 : ['plug'].includes(a) ? 9000 / SPEED + 3000 : ['pads'].includes(a) ? 6000 / SPEED + 2000 : ['through'].includes(a) ? 5000 / SPEED : ['result', 'again'].includes(a) ? 5000 : 4500);
     if (arg('eval', '')) note(`${a} eval: ${JSON.stringify(await p.evaluate(arg('eval', '')))}`);
     await shot(p, a); await sizes(p, a); done = true; } catch (e) { console.log(a, 'attempt', k, 'failed', e.message.split('\n')[0]); } await ctx.close(); } }
 } else {
-  const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); const p = await open(ctx);
+  const ctx = await b.newContext({ deviceScaleFactor: +arg('dpr', '1'), viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); const p = await open(ctx);
   // the instruction pages: read 1 and 2, back once and forward again; on 3 "Show me", then open Rumble's canister, then "Next"
   const s1 = await say(p); note(`page 1 says ${words(s1)} words`); await shot(p, 'told1'); await still(p, 1);
   await press(p, '[data-instruct="next"]'); await shot(p, 'told2'); await still(p, 2);

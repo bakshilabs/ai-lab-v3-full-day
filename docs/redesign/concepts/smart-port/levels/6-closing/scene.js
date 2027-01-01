@@ -12,6 +12,7 @@ import { person, cat, gull, seal, mug } from '../../port/folk.js';
 import { container, ship, carrier, hospitalBoat } from '../../port/boxes.js';
 import { canister } from '../../port/tube.js';
 import { view, cam } from '../../../level-kit/stage.js';
+import { reduced } from '../../../engage/base.js';
 
 export const HOUR = 21.0;
 const FL = 22.4;   // the terrace's floor
@@ -99,6 +100,21 @@ export function makeWorld({ flag = 'stripes', flagColour = '#ec6a52', cam: camOv
   function lampTick(now) { const t = now - flashT; let k = 0; if (t >= 0 && t < 2.4) { const ph = (t % 0.8) / 0.8; k = ph < 0.45 ? Math.sin(ph / 0.45 * Math.PI) : 0; }
     if (lampM) { lampM.color.copy(WHITE_C).lerp(FLAG_C, k); lampM.emissive.copy(WHITE_E).lerp(FLAG_C, k); lampM.emissiveIntensity = 3.8 + 5 * k; }
     if (lampL) { lampL.color.set('#cdeeff').lerp(FLAG_C, k); lampL.intensity = 6 + 30 * k; } }
+  // SP-5 (docs/redesign/engagement/BUILD-PLAN.md): Beacon's light follows the pointer over the sea, as a soft cone of light and a pool on the water, and each ship it crosses lights her own lamps once
+  const coneG = new THREE.CylinderGeometry(0.06, 1, 1, 24, 1, true); coneG.translate(0, -0.5, 0); coneG.rotateX(-Math.PI / 2);
+  const glowM = (o, side) => new THREE.MeshBasicMaterial({ color: '#dff0ff', transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side });
+  const sweepG = group(s.g, 0, 0, 0), sweepCone = new THREE.Mesh(coneG, glowM(0, THREE.DoubleSide)), sweepPool = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32), glowM(0, THREE.FrontSide)); sweepPool.rotation.x = -Math.PI / 2; for (const m of [sweepCone, sweepPool]) { m.renderOrder = 5; m.frustumCulled = false; m.raycast = () => {}; } sweepG.add(sweepCone, sweepPool); sweepG.visible = false;
+  const sweep = { to: null, at: null, k: 0 }, SHIPS2 = [kitti, otter].map((g) => ({ g, half: SHIPS[g === kitti ? 'kittiwake' : 'seaOtter'].l / 2, lit: 0, glow: null }));
+  // a ship's own lamp: a warm white round of light above the end of her that is inside the picture; it flares once and then stays lit, small
+  const lampOn = (S) => { const e = [-0.72, 0.72].map((q) => new THREE.Vector3(q * S.half, 4.5, 0)), q = e.map((v) => toView(S.g.localToWorld(v.clone()))), i = q[0][0] > q[1][0] ? 0 : 1; const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowDot(), color: '#fff3e0', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); g.position.copy(e[i]); g.renderOrder = 6; g.raycast = () => {}; S.g.add(g); S.glow = g; };
+  let dot = null; function glowDot() { if (dot) return dot; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, '#fff'); gr.addColorStop(0.42, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); dot = new THREE.CanvasTexture(c); return dot; }
+  const sweepTo = (p) => { sweep.to = p ? new THREE.Vector3(p[0], tide + 0.15, p[2]) : null; if (p && !sweep.at) sweep.at = sweep.to.clone(); };
+  extra.push((t, dt) => { sweep.k += ((sweep.to ? 1 : 0) - sweep.k) * (reduced() ? 1 : Math.min(1, dt * 6)); if (sweep.to) sweep.at.lerp(sweep.to, reduced() ? 1 : Math.min(1, dt * 9)); sweepG.visible = sweep.k > 0.02;
+    if (sweepG.visible) { const L = lampWorld(), d = sweep.at.clone().sub(L); sweepCone.position.copy(L); sweepCone.scale.set(2.4, 2.4, d.length()); sweepCone.lookAt(sweep.at); sweepPool.position.copy(sweep.at); sweepCone.material.opacity = 0.16 * sweep.k; sweepPool.material.opacity = 0.34 * sweep.k; }
+    for (const S of SHIPS2) if (S.lit > 0) { S.lit = Math.max(0, S.lit - dt / 1.2); const k = Math.sin(Math.min(1, S.lit) * Math.PI); S.g.setLights(1 + 2.2 * k); S.glow.scale.setScalar(2.2 + 5 * (reduced() ? 0 : k)); } });
+  // which ships the light is on now: the ship's line from stern to bow comes within 46 pixels of the pool, or the pool lies on her
+  const shipsIn = () => { if (!sweep.at || sweep.k < 0.3) return []; const [px, py] = toView(sweep.at); return [0, 1].filter((i) => { const S = SHIPS2[i], e = [-1, 1].map((q) => toView(S.g.localToWorld(new THREE.Vector3(q * S.half, 1.5, 0)))), dx = e[1][0] - e[0][0], dy = e[1][1] - e[0][1], k = clamp(((px - e[0][0]) * dx + (py - e[0][1]) * dy) / (dx * dx + dy * dy || 1)); return Math.hypot(e[0][0] + dx * k - px, e[0][1] + dy * k - py) < 46; }); };
+  const shipAnswers = (i) => { if (!SHIPS2[i].glow) lampOn(SHIPS2[i]); SHIPS2[i].lit = 1; };
   // the lighthouse answers: its beam sweeps round once, quickly
   let spinT = -9; const answerLight = () => { spinT = performance.now() / 1000; };
 
@@ -127,5 +143,5 @@ export function makeWorld({ flag = 'stripes', flagColour = '#ec6a52', cam: camOv
   const rectOf = (o) => { box3.setFromObject(o); const xs = [], ys = []; for (const x of [box3.min.x, box3.max.x]) for (const y of [box3.min.y, box3.max.y]) for (const z of [box3.min.z, box3.max.z]) { const [a, b] = toView([x, y, z]); xs.push(a); ys.push(b); } return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
   const headOf = (o) => { box3.setFromObject(o); const c = new THREE.Vector3(); box3.getCenter(c); return toView([c.x, box3.max.y, c.z]); };
   const stationTop = () => { const v = new THREE.Vector3(); station.localToWorld(v.set(0, 1.25, 0)); return toView(v); };
-  return { s, port, cast, extra, marla, finn, anchor, beacon, kitti, otter, station, mg, leave, flash, answerLight, lampWorld, blue, blueOn, toView, rectOf, headOf, stationTop, faceTo, E, get leaveK() { return leaveK; } };
+  return { s, port, cast, extra, marla, finn, anchor, beacon, kitti, otter, station, mg, leave, flash, answerLight, sweepTo, shipsIn, shipAnswers, ships: SHIPS2.length, lampWorld, blue, blueOn, toView, rectOf, headOf, stationTop, faceTo, E, get leaveK() { return leaveK; } };
 }

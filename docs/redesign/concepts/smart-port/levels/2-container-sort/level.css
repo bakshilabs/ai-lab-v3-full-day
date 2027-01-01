@@ -61,8 +61,8 @@
 .cs-lever .stick { position: absolute; left: 50%; bottom: 0; width: 12px; height: 66px; margin-left: -6px; border-radius: 6px; background: linear-gradient(90deg, #8a919c, #d7dbe0 45%, #6f7680); transform-origin: 50% 100%; transition: rotate .25s; }
 .cs-lever .knob { position: absolute; left: 50%; top: 0; width: 70px; height: 34px; margin-left: -35px; border-radius: 17px; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 4px 0 #b88a1e, 0 6px 12px rgba(16,22,40,.45); transition: translate .25s; }
 .cs-lever:hover .knob { translate: 0 -3px; }
-.cs-lever.pulled .knob { animation: cs-pull .7s ease-in-out; } .cs-lever.pulled .stick { animation: cs-pullstick .7s ease-in-out; }
-@keyframes cs-pull { 40% { translate: 0 34px; } 100% { translate: 0 0; } } @keyframes cs-pullstick { 40% { scale: 1 .5; } 100% { scale: 1 1; } }
+/* SP-1: --k is how far the lever has been pulled over, from 0 to 1; --sx and --sy are the tremble of a lever that is about to drop */
+.cs-lever .stick { transition: scale .25s, rotate .25s; } .cs-lever.held .knob, .cs-lever.held:hover .knob { translate: var(--sx, 0) calc(var(--k) * 34px + var(--sy, 0px)); transition: none; } .cs-lever.held .stick { scale: 1 calc(1 - .5 * var(--k)); transition: none; }
 .cs-lever.spring .knob { animation: cs-spring .6s ease-out; } .cs-lever.spring .stick { animation: cs-springstick .6s ease-out; }
 @keyframes cs-spring { 30% { translate: 0 22px; } 55% { translate: 0 -8px; } 75% { translate: 0 4px; } 100% { translate: 0 0; } }
 @keyframes cs-springstick { 30% { scale: 1 .66; } 55% { scale: 1 1.1; } 100% { scale: 1 1; } }

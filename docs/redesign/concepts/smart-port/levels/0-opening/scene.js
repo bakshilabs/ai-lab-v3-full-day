@@ -74,6 +74,8 @@ export function makeQuay({ flag = null } = {}) {
     lampP.beam.intensity = 260 * beamNow.k; lampP.set(0.35 + 0.65 * beamNow.k); });
   // the lamp swings to a place (where: 'mouth' etc. or null for off)
   function beamTo(where) { if (!where) { beamNow.want = 0; return; } beamNow.to.set(...PLACE_AT[where].beam); beamNow.want = 1; }
+  // SP-5 (docs/redesign/engagement/BUILD-PLAN.md): the lamp follows the pointer to any point of the quay. Only the picture changes: Atlas works at the four ringed places alone
+  function aimBeam(p) { beamNow.to.set(...p); beamNow.want = Math.max(0.3, Math.min(1, (cam.position.distanceTo(beamNow.to) - 8) / 14)); }   // paler close to the camera, where it would lie over Finn and Marla
 
   // ---- the shed behind Atlas, with its roller door (the team comes out of it) ---------------------------------------------------------------
   const shedAt = rel(-8.5, -2), shed = group(s.g, shedAt[0], 0, shedAt[2]); faceCam(shed, 0.5); shed.name = 'shed'; shed.userData.kind = 'structure';
@@ -198,6 +200,6 @@ export function makeQuay({ flag = null } = {}) {
   const box3 = new THREE.Box3();
   const rectOf = (o) => { box3.setFromObject(o); const xs = [], ys = []; for (const x of [box3.min.x, box3.max.x]) for (const y of [box3.min.y, box3.max.y]) for (const z of [box3.min.z, box3.max.z]) { const [a, b] = toView([x, y, z]); xs.push(a); ys.push(b); } return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
   const headOf = (o) => { box3.setFromObject(o); return toView([o.position.x, box3.max.y, o.position.z]); };
-  return { s, port, atlas, marla, finn, team, otter, puffin, OB, PB, box07, car, lorries, bus, cast, extra, shed, setDoor, beamTo, beamNow, ghostCone, ghostBox, ghostM, lampPos, setCone, setHour, get hour() { return hourNow; },
+  return { s, port, atlas, marla, finn, team, otter, puffin, OB, PB, box07, car, lorries, bus, cast, extra, shed, setDoor, beamTo, aimBeam, beamNow, ghostCone, ghostBox, ghostM, lampPos, setCone, setHour, get hour() { return hourNow; },
     draw, reset, toView, rectOf, headOf, faceTo, faceCam, rel };
 }

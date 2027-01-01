@@ -18,7 +18,7 @@ const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const notes = [], problems = [], shots = []; let n = 0, errors = 0;
 const note = (s) => { console.log(s); notes.push(s); }, bad = (s) => { console.log('PROBLEM', s); problems.push(s); };
 async function open(ctx, q = '') { const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; bad(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); }); p.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) { errors++; bad(`console: ${m.text()}`); } });
-  await p.goto(`${URL0}?speed=${SPEED}${q}`, { timeout: 900000 }); await p.waitForFunction(() => window.port && window.port.targets && window.port.targets.can && document.querySelector('#say'), null, { timeout: 900000 }); await p.waitForTimeout(2500); return p; }
+  await p.goto(`${URL0}?speed=${SPEED}${q}${ats ? '' : arg('q', '') ? '&' + arg('q', '') : ''}`, { timeout: 900000 }); await p.waitForFunction(() => window.port && window.port.targets && window.port.targets.can && document.querySelector('#say'), null, { timeout: 900000 }); await p.waitForTimeout(2500); return p; }
 async function shot(p, name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}${W === 1280 ? '' : '-' + W}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 }); shots.push(f);
   const nx = await p.evaluate(() => [...document.querySelectorAll('.sp-next')].filter((e) => e.offsetParent !== null && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden').length); if (nx > 1) bad(`${name}: ${nx} things have the turning outline`);
   const ov = await p.evaluate(() => window.port.overlaps()); if (ov.out.length) bad(`${name}: ${ov.out.join('; ')}`);
@@ -55,7 +55,7 @@ const gone = async (p, tag) => { if (await p.locator('.cl-jobs, .cl-job, .disc-c
 const sent = (p) => p.evaluate(() => window.port.state.sent.join());
 
 // one piece of the page by itself
-async function piece(seg) { const tag = seg, ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); const p = await open(ctx, `&record=sample&disc=all&seg=${seg}`);
+async function piece(seg) { const tag = seg, ctx = await b.newContext({ deviceScaleFactor: +arg('dpr', '1'), viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); const p = await open(ctx, `&record=sample&disc=all&seg=${seg}`);
   if (seg === 'farewell') { await until(p, 'photo'); await gone(p, tag); await p.waitForTimeout(1200); await shot(p, `${tag}-can`); await said(p, `${tag} can`); await farewell(p, tag); if (await sent(p) !== 'end') bad(`${tag}: it sent ${await sent(p)} and not end`); await ctx.close(); return; }
   await shot(p, `${tag}-open`); await at(p, 'can'); await until(p, 'debrief'); await p.waitForTimeout(900); if (await sent(p)) bad(`${tag}: it sent ${await sent(p)} before the questions`); await at(p, 'tray', 'cl-q'); await until(p, 'q1'); if (await sent(p) !== 'debriefed') bad(`${tag}: it did not send debriefed at the questions`);
   await ask(p, 1, [1]); await ask(p, 2, [1]); await ask(p, 3, [1]); await until(p, 'asked'); await p.waitForTimeout(600); await gone(p, tag); await shot(p, `${tag}-asked`); await said(p, `${tag} asked`); if (!(await say(p))) bad(`${tag}: no thanks after the third answer`);
@@ -65,7 +65,7 @@ async function piece(seg) { const tag = seg, ctx = await b.newContext({ viewport
   await ctx.close(); }
 
 async function whole(r) { if (r === 4) return piece('debrief'); if (r === 5) return piece('farewell'); const R = [null, { rec: 'sample', disc: 'all' }, { rec: 'poor', disc: 'none' }, { rec: 'none', disc: '75' }][r]; const tag = `r${r}`;
-  const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); const p = await open(ctx, `&record=${R.rec}&disc=${R.disc}`);
+  const ctx = await b.newContext({ deviceScaleFactor: +arg('dpr', '1'), viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); const p = await open(ctx, `&record=${R.rec}&disc=${R.disc}`);
   await shot(p, `${tag}-open`); await sizes(p, `${tag} open`); await said(p, `${tag} open`);
   await at(p, 'can'); await until(p, 'debrief'); await p.waitForTimeout(900); await shot(p, `${tag}-debrief`); note(`${tag} board: ${await sheetText(p)}`); await small(p, `${tag} debrief`);
   // two evidence cards
@@ -85,7 +85,7 @@ async function whole(r) { if (r === 4) return piece('debrief'); if (r === 5) ret
   await ctx.close(); }
 
 if (ats) { // single steps
-  for (const a of ats.split(',')) { let done = false; for (let k = 1; k <= 3 && !done; k++) { const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); try { const p = await open(ctx, `&at=${a}${arg('q', '&record=sample&disc=all')}`);
+  for (const a of ats.split(',')) { let done = false; for (let k = 1; k <= 3 && !done; k++) { const ctx = await b.newContext({ deviceScaleFactor: +arg('dpr', '1'), viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); try { const p = await open(ctx, `&at=${a}${arg('q', '&record=sample&disc=all')}`);
     await p.waitForTimeout(['lamp', 'end'].includes(a) ? 7000 : a === 'photo' ? 5000 : 4000);
     await shot(p, a); await sizes(p, a); await small(p, a); done = true; } catch (e) { console.log(a, 'attempt', k, 'failed', e.message.split('\n')[0]); } await ctx.close(); } }
 } else { for (const r of RUNS) { for (let k = 1; k <= 3; k++) { try { await whole(r); break; } catch (e) { bad(`run ${r} attempt ${k} failed: ${e.message.split('\n')[0]}`); } } } }

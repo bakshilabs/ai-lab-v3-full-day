@@ -29,6 +29,7 @@ import { alive } from '../../port/alive.js';
 import { clickSetup } from '../../port/click.js';
 import { sound, ambience } from '../../port/port-sound.js';
 import { opening, OPENING } from '../../port/sim.js';
+import { heldBreath, follow } from '../../port/tune.js';   // this also gives the level's own speed to the shared pieces of ../../../engage/
 import { waterBus, flagTex } from '../../port/boxes.js';
 import { MAP_POS, toScene3, path, drive, rideCam, TIMES, STOP } from './ride.js';
 import { makeQuay, TOY_CAM, PLACE_AT, COUNT_AT, SPOT, rel } from './scene.js';
@@ -135,7 +136,7 @@ let lastT = 0, going = false, jT = -1, inQuay = false, lastHead = null;
 const DIR0 = new THREE.Vector3();
 function mapTick(t) { const dt = lastT ? Math.min(0.1, t - lastT) : 0; lastT = t; if (world) world.tick(t); if (arr) arr.tick(t, dt); if (mbus) mbus.tick(t); if (going) rideStep(dt); measureTurn(dt); publish(); }
 if (M) M.tick = (t) => mapTick(t);
-function quayTick(t, dt) { if (inQuay && going) rideStep(dt); measureTurn(dt); toyFrame(dt); placeOverlay(); publish(); }
+function quayTick(t, dt) { if (inQuay && going) rideStep(dt); measureTurn(dt); toyFrame(dt); beamHand(); placeOverlay(); publish(); }
 // the camera's turn in degrees over each second of the ride, measured for the play script (rule: never more than 40)
 const turnLog = [];
 function measureTurn(dt) { if (!going || jT < TIMES.dive) { lastHead = null; return; } cam.getWorldDirection(DIR0); const h = Math.atan2(DIR0.x, DIR0.z), now = performance.now() / 1000; if (lastHead !== null) { const hh = near(h, lastHead); turnLog.push([now, hh]); lastHead = hh; } else { lastHead = h; turnLog.push([now, h]); }
@@ -231,13 +232,25 @@ async function runPages(from = 0) { ST.phase = 'pages';
   C.leftPages = performance.now(); toyReady(); }
 
 // ---- the lamp toy ---------------------------------------------------------------------------------------------------------------------------------
-function clickPlace(p) { firstAct();
+function clickPlace(p) { firstAct(); hand.lock = hand.xy; hand.on = false;
   if (ST.phase === 'try') { ST.tryAim = p; Q.beamTo(p); snd('lever', { gain: 0.3 }); return; }
   if (ST.phase !== 'toy' || ST.paused || ST.toyT >= OPENING.seconds) return;
-  if (!ST.started) { ST.started = true; ST.running = true; setTray([pauseBtn()]); }
+  if (!ST.started) { heldBreath(); ST.started = true; ST.running = true; setTray([pauseBtn()]); }
   ST.beam.push({ t: ST.toyT, place: p }); Q.beamTo(p); snd('lever', { gain: 0.3 }); beep(520 + PLACES4.indexOf(p) * 70, 0.05, 'triangle', 0.05);
   for (const [k, b] of Object.entries(rings)) b.classList.toggle('on', k === p); }
 function pauseBtn() { const b = btn(ST.paused ? W.carry : W.pause, 'sun small op-pause', togglePause); b.dataset.pressShine = 'no'; return b; }
+// SP-5 (docs/redesign/engagement/BUILD-PLAN.md): while Atlas has nothing in its arms, its beam follows the pointer across the quay. While it works, and when the pointer leaves the picture,
+// the beam stands on the place the child clicked last. This is only the picture of the beam: ST.beam, the clock and what Atlas does are as before
+follow(() => (ST.phase === 'toy' && ST.running ? 'full' : null));
+const hand = { xy: null, over: null, lock: null, on: false }, rayB = new THREE.Raycaster(), ndc = new THREE.Vector2();
+view.addEventListener('pointermove', (e) => { hand.xy = [e.clientX, e.clientY]; hand.over = (e.target.closest && e.target.closest('.op-ring')?.dataset.place) || null; });
+view.addEventListener('pointerleave', () => { hand.xy = null; });
+function quayAt([x, y]) { const r = view.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); rayB.setFromCamera(ndc, cam); const o = rayB.ray.origin, d = rayB.ray.direction, t = d.y < -0.01 ? Math.min(75, (o.y - 0.3) / -d.y) : 75; return [o.x + d.x * t, Math.max(0.3, o.y + d.y * t), o.z + d.z * t]; }
+function beamHand() { if (!Q || !['try', 'toy'].includes(ST.phase)) { hand.on = false; return; } if (ST.paused) return;
+  if (hand.lock && hand.xy && Math.hypot(hand.xy[0] - hand.lock[0], hand.xy[1] - hand.lock[1]) > 40) hand.lock = null;
+  const busy = ST.phase === 'toy' && ST.running && sim && sim.place && sim.progress > 0;
+  if (hand.xy && !hand.lock && !busy) { hand.on = true; Q.aimBeam(hand.over ? PLACE_AT[hand.over].beam : quayAt(hand.xy)); }
+  else if (hand.on) { hand.on = false; Q.beamTo(ST.phase === 'try' ? ST.tryAim : ST.beam.length ? ST.beam[ST.beam.length - 1].place : null); } }
 function togglePause() { if (ST.phase !== 'toy' || !ST.running) return; ST.paused = !ST.paused; snd('tick', { gain: 0.4 }); setTray([pauseBtn()]); document.body.classList.toggle('op-paused', ST.paused); ST.step = ST.paused ? 'paused' : 'toy'; }
 function toyReady(o = {}) { ST.phase = 'toy'; ST.step = 'toy'; ST.beam = []; ST.toyT = 0; ST.running = false; ST.paused = false; ST.started = false; ST.said = { crane: false, puffin: false }; ST.lastLog = 0;
   Q.reset(); Q.beamTo(null); Q.port.setClock(6, 0); Q.setHour(6.08); showRings(true); for (const b of Object.values(rings)) b.classList.remove('on');

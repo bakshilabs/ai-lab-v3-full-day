@@ -16,6 +16,10 @@ import { alive } from '../../port/alive.js';
 import { clickSetup } from '../../port/click.js';
 import { sound, ambience } from '../../port/port-sound.js';
 import { spyglass } from '../../port/tube.js';
+import { heldBreath, follow, bright, music } from '../../port/tune.js';   // this also gives the level's own speed to the shared pieces of ../../../engage/
+import { reduced, run as over } from '../../../engage/base.js';
+import { chord, sfx } from '../../../engage/sound.js';
+import { wave } from '../../../engage/wave.js';
 import { TRIM } from '../../port/agents.js';
 import { rush, RUSH } from '../../port/sim.js';
 import { makeWorld, EV_MIN, WORK as WORK0 } from './scene.js';
@@ -28,7 +32,7 @@ const kindOf = (id) => EVENTS.find((e) => e.id === id).kind, agentOf = (id) => E
 
 // ---- the state ----------------------------------------------------------------------------------------------------------------------------------
 const ST = { step: 'pages', sw: { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null }, cardKind: null, cardSeen: false, demo: false, heldDone: false,
-  min: 0, running: false, paused: false, q: null, ev: null, answers: {}, plan: {}, done: new Set(), cans: [], shots: {}, spyUntil: 0, spyView: null, medShown: false,
+  min: 0, running: false, paused: false, q: null, ev: null, answers: {}, plan: {}, done: new Set(), cans: [], shots: {}, spyUntil: 0, medUntil: 0, spyView: null, medShown: false,
   tries: [], showing: -1, fast: false, shiftNo: 0, hourAsked: 0, hourAlone: 0, inspected: new Set(), kept: null };
 const C = { moveOn: 0, decisions: 0, pages: 0, longestWait: 0, firstAction: null, leftPages: null };
 const firstAct = () => { if (C.firstAction === null && C.leftPages !== null) C.firstAction = Math.round((performance.now() - C.leftPages) / 100) / 10; };
@@ -123,7 +127,12 @@ function samples(on) { for (const e of rack.querySelectorAll('.pr-sample')) e.re
 
 // ---- the spyglass at the top right, and the pictures behind each event ---------------------------------------------------------------------------
 const spy = spyglass({ size: 220, right: 16, top: 12, into: view }); spy.el.classList.add('pr-spy'); Wd.extra.push(() => spy.render());
-let spyNow = null; function setSpy(key) { if (key === spyNow) return; spyNow = key; if (!key) { spy.hide(); return; } spy.show(Wd.s.scene, (Wd.FACES[key] || Wd.VIEWS[key])()); }
+// SP-3: how wide the round picture is. It is twice its size while the hospital's windows light, and 220 pixels at every other time
+const SPY = 220; let spySize = SPY, spyGoal = SPY, spyGrow = 0;
+function sizeSpy(to, sec = 0.35) { spyGoal = to; const me = ++spyGrow, a = spySize; if (to > a) spy.renderer.setSize(to, to, false); if (reduced()) sec = 0.01; over(sec, (k) => { if (me !== spyGrow) return; spySize = Math.round(a + (to - a) * k * k * (3 - 2 * k)); spy.el.style.width = spy.el.style.height = `${spySize}px`; if (k >= 1 && to < a) spy.renderer.setSize(to, to, false); }); }
+// twice its size, or as much as there is room for above the canisters and their notes
+const spyBig = () => { const lt = layer.getBoundingClientRect(), x = lt.right - 16 - SPY * 2 - 12; let top = rack.offsetTop + 32; for (const e of rack.querySelectorAll('.pr-cap, .pr-flag, .pr-note')) { const isNote = e.classList.contains('pr-note'), q = e.getBoundingClientRect(), y = isNote ? e.parentNode.getBoundingClientRect().bottom - 82 - e.offsetHeight : q.top; if (q.right > x && (isNote || q.height > 2)) top = Math.min(top, y - lt.top); } return Math.min(SPY * 2, top - 12 - 14); };
+let spyNow = null; function setSpy(key) { if (key === spyNow) return; if (spyNow === 'hospital') sizeSpy(SPY, key ? 0.35 : 0.01); spyNow = key; if (key === 'hospital') sizeSpy(spyBig()); if (!key) { spy.hide(); return; } spy.show(Wd.s.scene, (Wd.FACES[key] || Wd.VIEWS[key])()); }
 let snapR = null; const SNAP_W = 480, SNAP_H = 270;
 function snapshot(key, exact = false) { if (!snapR) { snapR = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); snapR.setPixelRatio(1); snapR.setSize(SNAP_W, SNAP_H, false); snapR.outputColorSpace = THREE.SRGBColorSpace; snapR.toneMapping = THREE.ACESFilmicToneMapping; snapR.shadowMap.enabled = true; }
   const v = Wd.VIEWS[key](), c = new THREE.PerspectiveCamera(exact ? v.fov : v.fov * 1.25, SNAP_W / SNAP_H, 0.05, 3000); c.position.set(...v.eye); c.lookAt(...v.at); c.updateMatrixWorld(); c.updateProjectionMatrix();
@@ -186,13 +195,13 @@ function boardTray() { const go = btn(W.start[0], 'pr-go', () => startShift()); 
 function toBoard() { ST.step = 'board'; board.classList.remove('run'); res.hidden = true; prev.hidden = true; instrEl.hidden = false; rack.classList.remove('rolled'); closeEv(); point(null); medWords.hidden = true; for (let k = 1; k <= 6; k++) drawSwitch(k); boardSay(); }
 
 // ---- running the shift ---------------------------------------------------------------------------------------------------------------------------------
-function resetShift() { ST.min = 0; ST.answers = {}; ST.plan = {}; ST.done = new Set(); ST.inspected = new Set(); ST.shots = {}; ST.medShown = false; ST.q = null; clearRack(); closeEv(); qCard.hidden = true; medWords.hidden = true; Wd.flags(null); Wd.turnPeople(false); ST.spyUntil = 0; ST.snapDone = new Set(); ST.stripShots = {}; Wd.setMin(0, ST.plan); }
+function resetShift() { Wd.hospitalDark(); ST.min = 0; ST.answers = {}; ST.plan = {}; ST.done = new Set(); ST.inspected = new Set(); ST.shots = {}; ST.medShown = false; ST.q = null; clearRack(); closeEv(); qCard.hidden = true; medWords.hidden = true; Wd.flags(null); Wd.turnPeople(false); ST.spyUntil = 0; ST.medUntil = 0; ST.snapDone = new Set(); ST.stripShots = {}; Wd.setMin(0, ST.plan); }
 async function startShift() { if (ST.step !== 'board' || !allSet()) return; firstAct(); ST.shiftNo++; ST.fast = ST.tries.length > 0; resetShift(); res.hidden = true; prev.hidden = true;
   if (!ST.heldDone) { ST.step = 'ready'; setTray([]); const sm = samples(true); point(sm, { pad: 8 }); await hold([W.held], { say: flo, tray: setTray, button: (l, c, f) => btn(l, c, () => { C.moveOn++; f(); }), words: INSTRUCT_WORDS }); point(null); samples(false); ST.heldDone = true; }
   runHour(1); }
 const hourOf = (m) => Math.min(3, Math.floor(m / 60) + 1);
 function runHour(h) { ST.step = 'hour'; ST.hour = h; ST.running = true; ST.paused = false; ST.hourAsked = 0; ST.hourAlone = 0; ST.hourT0 = performance.now(); ST.pauseMs = 0; for (let k = 1; k <= 6; k++) SW[k].cell.classList.add('locked');
-  board.classList.add('run'); camTo(WORK, 1.2);
+  board.classList.add('run'); camTo(WORK, 1.2); if (!ST.quiet) heldBreath();
   sound('flaps', { gain: 0.5 }); if (h > 1) flo([floNow[0]]); pauseTray(); markNext(); }
 function pauseTray() { const p = btn(ST.paused ? W.carry : W.pause, 'pr-pause small', () => togglePause()); setTray([p]); }
 function togglePause() { if (ST.step !== 'hour') return; ST.paused = !ST.paused; if (ST.paused) ST.pausedAt = performance.now(); else ST.pauseMs += performance.now() - ST.pausedAt; sound('tick', { gain: 0.4 }); pauseTray(); }
@@ -204,7 +213,7 @@ function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.1, (no
     if (next) event(next.id); else if (m >= end) endHour(); }
   // the wind gauge's cups, faster as the wind rises
   cupA += dt * (60 + windAt(ST.min) * 12) * (ST.step === 'hour' && !ST.paused ? 1 : 0.4); cups.style.transform = `rotate(${cupA}deg)`;
-  spyglassNow(); layout(); }
+  storm(dt); tuneNow(); spyglassNow(); layout(); }
 requestAnimationFrame(frame);
 function tickWorld() { Wd.setMin(ST.min, ST.plan); clockEl.textContent = hhmm(ST.min); windEl.textContent = W.wind(windAt(ST.min));
   for (const [id, at] of Object.entries(SNAP_AT)) if (ST.min >= at && !ST.snapDone.has(id) && ST.done.has(id)) { ST.snapDone.add(id); ST.shots[id] = snapshot(id);
@@ -212,17 +221,34 @@ function tickWorld() { Wd.setMin(ST.min, ST.plan); clockEl.textContent = hhmm(ST
     if (ST.ev === id && !evCard.hidden) { const pane = evCard.querySelector('.pr-did'); if (pane && !pane.querySelector('img')) pane.innerHTML = `<img alt="" src="${ST.shots[id]}"><i class="pr-veil"></i>`; } }
   const T = medMin();
   for (const [k, at] of stripAt()) if (ST.min >= at && !ST.snapDone.has(k)) { ST.snapDone.add(k); ST.stripShots[k] = snapshot(...STRIP_VIEW[k]); }
-  if (T !== null && ST.min >= T && !ST.medShown) { ST.medShown = true; medWords.textContent = `Medicine at the hospital ${ST.plan.medicine}`; medWords.hidden = false; if (!ST.quiet) { chime(); ST.spyView = 'hospital'; ST.spyUntil = performance.now() + 4500 / SPEED; } } }   /* 3000 to 4500: at least four seconds at the arrival (PROUD-PLAN item 2) */
+  if (T !== null && ST.min >= T && !ST.medShown) { ST.medShown = true; medWords.textContent = `Medicine at the hospital ${ST.plan.medicine}`; medWords.hidden = false; if (!ST.quiet) medicineCame(); } }   /* 3000 to 4500: at least four seconds at the arrival (PROUD-PLAN item 2) */
+// SP-3: a held breath while the boat reaches the steps; then the hospital at twice its size for its 4.5 seconds, and its windows light floor by floor with a row of notes and a chord.
+// When the medicine comes late the same windows light together, calmly, with a small chord and nothing else
+async function medicineCame() { const onTime = rush({ switches: ST.sw, answers: ST.answers }).onTime, shift = ST.shiftNo; ST.spyView = 'steps'; ST.medUntil = ST.spyUntil = performance.now() + (600 + 4500) / SPEED; music({ dip: 0, sec: 0.3 / SPEED });
+  await heldBreath(0.6, false); music({ rise: 0.8 / SPEED }); if (ST.spyView !== 'steps') return; ST.spyView = 'hospital'; if (ST.shiftNo !== shift || !ST.cans.length) return;
+  const all = [...Array(Wd.hospitalWindows).keys()], glow = (i, sec) => over(sec, (k) => { if (ST.cans.length) Wd.lightHospital(i, 2.4 * k); });
+  if (!onTime) { chord({ size: 's' }); for (const i of all) glow(i, 1.6); return; }
+  bright(); await wait(0.3); await wave({ from: [0, 0, 0], things: all.map((i) => ({ at: [1 + (i % 2) * all.length / 2 + (i >> 1), 0, 0], on: () => glow(i, 0.25) })), sec: 1.6, size: 'm' }); }
+// SP-4: while the wind is over the safe limit, drops are blown sideways across the window every half a second and the quay lamps sway; each gust has its own sound. It stands still when the clock does
+const SAFE = 40; let stormT = 0, gust = 0; const stormOn = () => ST.step === 'hour' && windAt(ST.min) > SAFE;
+function storm(dt) { const on = stormOn(), runs = on && ST.running && !ST.paused && !ST.q && !ST.ev; if (runs) { stormT += dt * SPEED; while (stormT >= 0.5) { stormT -= 0.5; if (gust % 4 === 0) sfx('whoosh', { gain: 0.5 }); Wd.blowDrops(gust++); } }
+  swayK += ((runs ? 1 : 0) - swayK) * Math.min(1, dt * 3); Wd.sway(performance.now() / 1000, reduced() ? 0 : swayK); }
+let swayK = 0;
+// what the level asks of the music (section 2.19): low while the switches are planned, full while the port runs, thin with a pulse in the storm, bright for the medicine
+let pulsing = false; follow(() => (['board', 'ready', 'between'].includes(ST.step) ? 'low' : ST.step === 'hour' ? (stormOn() ? 'thin' : 'full') : null));
+function tuneNow() { const p = stormOn(); if (p !== pulsing) { pulsing = p; music({ layer: 'pulse', on: p ? true : null }); } }
 function spyglassNow() { let k = null; const T = medMin();
   if (ST.step === 'result' || ST.step === 'end') k = null;
   else if (ST.ev) k = ST.ev; else if (ST.q) k = ST.q; else if (performance.now() < ST.spyUntil) k = ST.spyView;
   else if (ST.step === 'hour' && T !== null && ST.min >= T - 10 && ST.min < T) k = 'steps';
-  setSpy(k && Wd.VIEWS[k] ? k : null); }
+  setSpy(k && Wd.VIEWS[k] ? k : null);
+  if (spyNow === 'hospital' && spyGoal > spyBig() + 1) sizeSpy(spyBig(), 0.3); }   // a note is about to open under the large picture: it makes room first
 function planMedicine() { const r = rush({ switches: ST.sw, answers: ST.answers }); if (ST.done.has('e5')) ST.plan.medicine = r.medicine; }
 // an event: a question when its kind is set to "Ask me first", a note when the agents settle it alone
 function event(id, quick = false) { ST.done.add(id); const k = kindOf(id), asked = ST.sw[k] === 'ask';
   if (asked) { ST.hourAsked++; addCanister(id, true, quick); if (quick) return; openQuestion(id); }
-  else { ST.hourAlone++; ST.plan[id] = RUSH.alone[k]; if (id === 'e5' || id === 'e4') planMedicine(); addCanister(id, false, quick); if (quick) return; flo([NOTE[id]]); ST.spyView = id; ST.spyUntil = performance.now() + 3000 / SPEED; sound(agentOf(id), { gain: 0.5 }); }
+  else { ST.hourAlone++; ST.plan[id] = RUSH.alone[k]; if (id === 'e5' || id === 'e4') planMedicine(); addCanister(id, false, quick); if (quick) return; flo([NOTE[id]]); if (performance.now() >= ST.medUntil) { ST.spyView = id; ST.spyUntil = performance.now() + 3000 / SPEED; }   // SP-3: the hospital keeps its 4.5 seconds
+     sound(agentOf(id), { gain: 0.5 }); }
   if (id === 'e4') { Wd.kitti.horn && Wd.kitti.horn(); } }
 function endHour() { ST.running = false; const h = ST.hour; C.longestWait = Math.max(C.longestWait, Math.round(((performance.now() - ST.hourT0 - ST.pauseMs) / 1000) * SPEED * 10) / 10);
   if (h < 3) { ST.step = 'between'; board.classList.remove('run'); camTo(ROOM, 1.0); for (let k = 1; k <= 6; k++) SW[k].cell.classList.remove('locked'); flo([between(ST.hourAsked, ST.hourAlone)]); const go = btn(W.start[h], 'pr-go', () => { if (ST.step !== 'between') return; C.moveOn += 0; runHour(h + 1); }); setTray([go]); markNext(); sound('flaps', { gain: 0.4 }); return; }
@@ -243,7 +269,7 @@ function showTry(i, fresh = false) { ST.step = 'result'; ST.showing = i; closeEv
   if (together) { drawRes(ST.tries[other], prev, true); prev.hidden = false; } else prev.hidden = true;
   const marksEls = res.querySelectorAll('.pr-mark'); marksEls.forEach((m) => { m.style.visibility = 'hidden'; }); setTimeout(() => marksEls.forEach((m) => { m.style.visibility = ''; }), (fresh ? 1600 : 200) / SPEED);
   const say = [florence(tr.r)]; if (together && i === newest && i > 0) say.push(W.changed); flo(say);
-  if (fresh && tr.r.onTime && !tr.r.wrong.length) chime(); else if (fresh) sound('bonk', { gain: 0.25 });
+  if (fresh && tr.r.onTime && !tr.r.wrong.length) { chime(); bright(); } else if (fresh) sound('bonk', { gain: 0.25 });
   if (together && i > 0 && fresh) found(DISCOVERIES, 'rush.compare', { at: res.querySelector('.pr-strip') });
   resultTray(); }
 function resultTray() { const again = btn(W.again, 'pr-again', () => runAgain()); const keep = btn(W.keep, 'pr-keep', () => keepShift());
@@ -269,16 +295,16 @@ const setXY = (e, x, y) => { e.style.left = `${Math.round(x)}px`; e.style.top = 
 function layout() { const vw = view.clientWidth, vh = view.clientHeight;
   // the board at the bottom left; the rack along the bottom at the right of it; the clock and the gauge at the top, clear of the spyglass
   const bw = board.offsetWidth, rw = rack.offsetWidth; setXY(board, 12, vh - board.offsetHeight - 10); setXY(rack, Math.max(bw + 20, vw - rw - 8), vh - rack.offsetHeight - 10);
-  setXY(instrEl, vw - 16 - 220 - 18 - instrEl.offsetWidth, 12);
+  setXY(instrEl, vw - 16 - spySize - 18 - instrEl.offsetWidth, 12);
   // (final-check repair, 17 Dec 2026) the cards stand above the notes that are open over the canisters too, not only above the rack, so that they never cut a note, and
   // they keep left of the spyglass (regionR) when they are wider than the room beside the rack; the large card keeps inside the picture
   const lt = layer.getBoundingClientRect().top, notesT = [...rack.querySelectorAll('.pr-note.open')].reduce((m, n) => { const q = n.getBoundingClientRect(); return q.height > 2 ? Math.min(m, q.top - lt) : m; }, rack.offsetTop);
-  const rackL = rack.offsetLeft, rackT = Math.min(rack.offsetTop, notesT), regionL = rackL, regionR = spyNow ? vw - 16 - 220 - 14 : vw - 12;
+  const rackL = rack.offsetLeft, rackT = Math.min(rack.offsetTop, notesT), regionL = rackL, regionR = spyNow ? vw - 16 - spySize - 14 : vw - 12;
   if (!qCard.hidden) setXY(qCard, Math.max(12, Math.min(regionL + Math.max(0, (regionR - regionL - qCard.offsetWidth) / 2), regionR - qCard.offsetWidth)), Math.max(70, rackT - qCard.offsetHeight - 8));
   if (!evCard.hidden) { if (evCard.classList.contains('big')) setXY(evCard, Math.max(12, Math.min(regionL + Math.max(0, (vw - 12 - regionL - evCard.offsetWidth) / 2), vw - 12 - evCard.offsetWidth)), Math.max(64, rackT - evCard.offsetHeight - 8)); else setXY(evCard, Math.max(12, Math.min(regionL + Math.max(0, (regionR - regionL - evCard.offsetWidth) / 2), regionR - evCard.offsetWidth)), Math.max(70, rackT - evCard.offsetHeight - 8)); }
   if (!swCard.hidden) setXY(swCard, 12, board.offsetTop - swCard.offsetHeight - 8);
   /* beside the spyglass, at its left under the clock, and no longer over the board of switches or under a question (PROUD-PLAN item 2) */
-  if (!medWords.hidden) setXY(medWords, vw - 16 - 220 - 14 - medWords.offsetWidth, instrEl.offsetTop + instrEl.offsetHeight + 10);
+  if (!medWords.hidden) setXY(medWords, vw - 16 - spySize - 14 - medWords.offsetWidth, instrEl.offsetTop + instrEl.offsetHeight + 10);
   if (!res.hidden) setXY(res, regionL + Math.max(0, (vw - 12 - regionL - res.offsetWidth) / 2), rackT - res.offsetHeight - 8);
   if (!prev.hidden) setXY(prev, regionL + Math.max(0, (vw - 12 - regionL - prev.offsetWidth) / 2), Math.max(8, res.offsetTop - prev.offsetHeight - 6));
   if (!bub.hidden) { const [x, y, ok] = Wd.headOf(Wd.marla); if (ok) setXY(bub, Math.max(90, Math.min(bw - bub.offsetWidth, x - bub.offsetWidth / 2)), Math.max(70, Math.min(board.offsetTop - bub.offsetHeight - 10, y - bub.offsetHeight - 14))); }

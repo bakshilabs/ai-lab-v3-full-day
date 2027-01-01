@@ -17,6 +17,7 @@ import { alive } from '../../port/alive.js';
 import { clickSetup } from '../../port/click.js';
 import { sound, ambience } from '../../port/port-sound.js';
 import { spyglass } from '../../port/tube.js';
+import { heldBreath, bright } from '../../port/tune.js';   // this also gives the level's own speed to the shared pieces of ../../../engage/
 import { container } from '../../port/boxes.js';
 import { tagMesh } from '../../port/agents.js';
 import { handoff as simHandoff } from '../../port/sim.js';
@@ -279,7 +280,7 @@ const TEST_BOXES = [{ num: '22', colour: 'coral', pad: 1 }, { num: '21', colour:
 let testObjs = [], runId = 0;
 function clearTestBoxes() { for (const b of testObjs) b.parent && b.parent.remove(b); testObjs = []; for (const n of [1, 2, 3]) padWords[n].hidden = true; }
 const glideCam = (v, sec) => { const e0 = [...Wd.s.eye], a0 = [...Wd.s.at], f0 = Wd.s.fov; return tw(sec, (k) => { const q = ease(k); Wd.s.eye = mix(e0, v.eye, q); Wd.s.at = mix(a0, v.at, q); Wd.s.fov = f0 + (v.fov - f0) * q; }); };
-async function send(instant = false) { if (ST.step !== 'mend' || ST.running || !changed()) return; closePanel(); closeCard(); clearBubbles(); point(null); firstAct();
+async function send(instant = false) { if (ST.step !== 'mend' || ST.running || !changed()) return; if (!instant) heldBreath(); closePanel(); closeCard(); clearBubbles(); point(null); firstAct();
   const me = ++runId, ok = () => me === runId; ST.running = true; ST.step = 'through'; setTray([]); markNext(); const T0 = performance.now();
   const res = simHandoff({ lines: linesNow(), switches: { ...ST.sw } }), fast = ST.tries.length > 0, T = (fast ? 5 : 10) / 10;
   const tr = { lines: linesNow(), sw: { ...ST.sw }, res }; resBox.hidden = true; marks.hidden = true; marksT++;
@@ -336,7 +337,7 @@ function showResult(i, fresh = false) { ST.showing = i; const tr = ST.tries[i], 
   for (const n of [1, 2, 3]) { const d = TEST_BOXES.find((b) => b.pad === n); padWords[n].textContent = message(tr.lines, d.num, n); padWords[n].hidden = false; }
   const m = markOf(r), sym = { g: '✓', f: '–', p: '✕' }, wd = { g: 'tick', f: 'dash', p: 'cross' };
   marks.innerHTML = `<div class="hd-mark"><i class="mk ${m}" aria-label="${wd[m]}">${sym[m]}</i><span>${esc(W.mark)}</span></div>`; marks.hidden = true;
-  const me = ++marksT; setTimeout(() => { if (me === marksT && ST.step === 'result') { marks.hidden = false; (m === 'g' ? chime : () => sound('bonk', { gain: 0.3 }))(); } }, (fresh ? 1400 : 300) / SPEED);
+  const me = ++marksT; setTimeout(() => { if (me === marksT && ST.step === 'result') { marks.hidden = false; (m === 'g' ? () => { chime(); if (fresh) bright(); } : () => sound('bonk', { gain: 0.3 }))(); } }, (fresh ? 1400 : 300) / SPEED);
   gateShows(r); spy.show(Wd.s.scene, GATE_SPY);
   // a box that was stopped, or that wrongly left, wears the teal dashed ring: here, the gate in the spyglass
   point(r.stopped || r.left ? [() => { const b = spy.el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width + 22, h: b.height + 22 }; }] : null);

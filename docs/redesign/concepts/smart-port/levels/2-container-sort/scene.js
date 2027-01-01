@@ -6,6 +6,10 @@
 // the gate comes from port/sim.js sort(), never from here.
 import { THREE, mat, box, cyl, ball, group, canvasTex } from '../../port/mats.js';
 import { portScene, portCamera, buildPort } from '../../port/port.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { land } from '../../../engage/carry.js';
+import { jolt } from '../../../engage/breath.js';
+import { unitFor } from '../../../engage/base.js';
 import { PLACES, TURNTABLE, CRANE_PLACES, BERTHS, QUAY_EDGE, SHIPS, BOX } from '../../port/layout.js';
 import { agent } from '../../port/agents.js';
 import { person, gull, crab, seal, cat } from '../../port/folk.js';
@@ -74,14 +78,18 @@ export function makeWorld({ flag = 'stripes' } = {}) {
     /* the plug lamp on the fridge unit: lit while the box is cold, dark when it went warm (PROUD-PLAN item 7) */
     if (b.fridge) { const lm = new THREE.MeshStandardMaterial({ color: '#7be08a', emissive: '#3fdc5a', emissiveIntensity: 1.6, roughness: 0.3 }); const l = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), lm); l.position.set(-BOX.l / 2 - 0.2, BOX.h * 0.82, -0.6); g.body.add(l);
       g.plugLamp = (on) => { lm.color.set(on ? '#7be08a' : '#30343a'); lm.emissiveIntensity = on ? 1.6 : 0; }; } }
-  const deckY = 0.26;
+  const deckY = 0.26, bursts = makeBursts(THREE, s.scene, { max: 40 }); extra.push((t, dt) => bursts.tick(dt));
   function putOnTable(id, a = Math.PI) { if (onTable && onTable !== BX[id]) onTable.visible = false; const b = BX[id]; onTable = b; b.visible = true; b.position.set(TX, deckY, TZ); setTurn(a); return b; }
   // a box rolls on to the turntable from the pads at the right, in 0.8 seconds
   async function rollOn(id, sec = 0.8) { const b = putOnTable(id); const x0 = TX + 9; b.position.x = x0; await tw(sec, (k) => { b.position.x = x0 + (TX - x0) * ease(k); }); b.position.x = TX; sound('bong', { pitch: SORT.boxes[id].colour, gain: 0.45 }); }
   // a box goes down a track on a small flat wagon in 3 seconds; then it is in its row
   const wag = wagon(s.g, { at: [TX, 0, TZ] }); wag.visible = false;
   async function sendDown(row, sec = 3) { const b = onTable; if (!b) return; onTable = null; const T = TRACK[row], u = T.u, d0 = 0, d1 = 3.2 + T.len + 1.5;
-    wag.visible = true; wag.rotation.y = T.ang + Math.PI / 2; b.rotation.y = T.ang + Math.PI / 2;
+    wag.visible = true; wag.rotation.y = T.ang + Math.PI / 2; 
+    // SP-1 (docs/redesign/engagement/BUILD-PLAN.md): sparks at the points, the box is lifted and lands on its wagon, and the picture jolts by two pixels
+    { const at = new THREE.Vector3(TX + 0.3, 0.55, TZ + 2.1); bursts.burst('sparks', at, { size: 's', unit: unitFor(cam, at, view) }); }
+    const r0 = b.rotation.y, half = Math.round((r0 - T.ang - Math.PI / 2) / (2 * Math.PI)) * 2 * Math.PI, r1 = T.ang + Math.PI / 2 + half; await tw(0.2, (k) => { b.position.y = deckY + (0.95 - deckY) * ease(k); b.rotation.y = r0 + (r1 - r0) * ease(k); });
+    await land(THREE, b, { weight: 'heavy', material: 'metal', at: [TX, 0.6, TZ], burst: () => jolt(cam, { strength: 2 }) });
     await tw(sec, (k) => { const d = d0 + (d1 - d0) * ease(k); wag.position.set(TX + u[0] * d, 0, TZ + u[1] * d); b.position.set(TX + u[0] * d, 0.6, TZ + u[1] * d); });
     b.visible = false; wag.visible = false; }
 

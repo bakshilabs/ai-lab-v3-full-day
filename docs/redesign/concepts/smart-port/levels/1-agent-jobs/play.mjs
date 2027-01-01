@@ -16,7 +16,7 @@ const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu
 const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const notes = [], problems = [], shots = []; let n = 0, errors = 0;
 const note = (s) => { console.log(s); notes.push(s); }, bad = (s) => { console.log('PROBLEM', s); problems.push(s); };
-async function open(ctx, q = '') { const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; bad(`page error: ${e.message}`); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; bad(`console: ${m.text()}`); } });
+async function open(ctx, q = '') { const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; bad(`page error: ${e.message}`); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; bad(`console: ${m.text()}`); } }); if (process.argv.includes('--no-glass')) await p.route('**/port/tube.js', async (route) => { const t = fs.readFileSync(path.join(root, 'concepts/smart-port/port/tube.js'), 'utf8'); await route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: t.replace('if (scene) r.render(scene, cam);', "if (scene && !location.pathname.includes('1-agent-jobs')) r.render(scene, cam);") }); });   /* see game/play.mjs; this function keeps to two lines, because game/play.mjs leaves it out */
   await p.goto(`${URL0}?speed=${SPEED}${q}${arg('q', '') ? '&' + arg('q', '') : ''}`); await p.waitForFunction(() => window.port && document.querySelector('#say'), null, { timeout: 900000 }); await p.waitForTimeout(2500); return p; }
 async function shot(p, name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}${W === 1280 ? '' : '-' + W}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86, timeout: 900000 }); shots.push(f);
   const nx = await p.evaluate(() => [...document.querySelectorAll('.sp-next')].filter((e) => e.offsetParent !== null).length); if (nx > 1) bad(`${name}: ${nx} things have the turning outline`);
@@ -35,10 +35,10 @@ async function trial(p, name) { const T0 = Date.now(); await button(p, 'Run a tr
 const words = (s) => s.split(/\s+/).filter(Boolean).length;
 
 if (ats) { // single steps
-  for (const at of ats.split(',')) { let done = false; for (let k = 1; k <= 3 && !done; k++) { const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); try { const p = await open(ctx, `&at=${at}`); await p.waitForTimeout(at === 'trial' ? 4000 : at === 'end' || at === 'board' ? 6000 : 2000);
+  for (const at of ats.split(',')) { let done = false; for (let k = 1; k <= 3 && !done; k++) { const ctx = await b.newContext({ deviceScaleFactor: +arg('dpr', '1'), viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); try { const p = await open(ctx, `&at=${at}`); await p.waitForTimeout(at === 'trial' ? 4000 : at === 'end' || at === 'board' ? 6000 : 2000);
     const lay = await p.evaluate(() => window.port.layoutCheck ? window.port.layoutCheck() : []); if (lay.length && ['row', 'card', 'told3'].includes(at)) note(`${at}: layout ${lay.join('; ')}`); if (arg('click', '')) { await p.click(arg('click', '')); await p.waitForTimeout(800); note(await p.evaluate(() => { const h = document.querySelector('.aj-handoff'); return h ? JSON.stringify(h.getBoundingClientRect()) + ' ' + getComputedStyle(h).display : 'no handoff'; })); } await shot(p, at); { const f = await p.evaluate(() => { const e = document.getElementById('fps'); return e && !e.hidden ? e.textContent : ''; }); if (f) note(`${at}: ${f}`); } done = true; } catch (e) { console.log(at, 'attempt', k, 'failed', e.message.split('\n')[0]); } await ctx.close(); } }
 } else {
-  const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); const p = await open(ctx);
+  const ctx = await b.newContext({ deviceScaleFactor: +arg('dpr', '1'), viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); const p = await open(ctx);
   // the three pages
   let s1 = await say(p); note(`page 1 says ${words(s1)} words`); await shot(p, 'told1');
   await press(p, '[data-instruct="next"]'); note(`page 2 says ${words(await say(p))} words`); await shot(p, 'told2');

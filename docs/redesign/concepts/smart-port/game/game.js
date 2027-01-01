@@ -27,7 +27,9 @@ import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, project, fit, resize, newScene } from '../../level-kit/stage.js';
 import { plate } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
-import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow, stage, loudness, state as musicState } from '../../game/music.js';
+import { bed } from '../../engage/sound.js';
+import { breath } from '../../engage/breath.js';
 import { watchPressable, cornerButton } from '../../pressable/pressable.js';
 import { portScene, portCamera, buildPort } from '../port/port.js';
 import { PLACES, CRANE_PLACES, BERTHS, PADS, TURNTABLE, QUAY_EDGE, SHIPS, TUBE, sq } from '../port/layout.js';
@@ -314,6 +316,7 @@ function choices() { showMap(); music(); quiet(true); finishedChoices({ id: 'por
 const SUNSET = [0, 1, 2, 3, 4, 5];
 const showReveal = () => new Promise((go) => { playing = -1; ended = -1; clearInterval(watcher); frame = null; app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); look = null;
   busy = true; document.body.classList.add('sp-sheet'); map = makeMap(record.all(), SUNSET); setScene(map.s); styleBoards(map); showBoards(false); try { ambH = ambience(map.hour) || null; } catch (e) { /* no sound */ } music();
+  breath({ sec: 0.5 });   // the music dips for half a second as the postcard comes
   reveal({ ...REWARDS, stamped: m.stamped(), onDone: () => { busy = false; go(); } }); });
 
 // ---- clicking a board --------------------------------------------------------------------------------------------------------------------------
@@ -328,7 +331,7 @@ function clickBoard(i) { if (playing >= 0 || busy || performance.now() < guardUn
 // The level's own page in a frame that fills the page. Levels 1 to 5 get "?next=" with the words of the round map button (item 81) for their last
 // button; the opening keeps its own last button, "Give out the jobs", and the closing its own, which goes to the world map. extra is a piece of the
 // level's own address. whole: the opening of a new game, with its title screen, world map and ride, and no round map button until the port appears.
-function open(i, extra = '', whole = false) { playing = i; ended = -1; try { if (ambH) ambH.stop(); ambH = null; } catch (e) { /* no sound */ } map = null; mapToken++;
+function open(i, extra = '', whole = false) { playing = i; ended = -1; if (i === 0) begun = false; try { if (ambH) ambH.stop(); ambH = null; } catch (e) { /* no sound */ } map = null; mapToken++;
   const q = new URLSearchParams(); if (i >= 1 && i <= 5) q.set('next', W.toMap); for (const k of ['speed', 'fx', 'plain', 'fps', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
   frame = document.createElement('iframe'); frame.title = i === BUILDER ? W.builder : LEVELS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
   const qs = [q.toString(), extra].filter(Boolean).join('&'); frame.src = `${i === BUILDER ? BUILDER_PAGE : page(i)}${qs ? `?${qs}` : ''}`; $('hold').replaceChildren(frame);
@@ -353,10 +356,18 @@ const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3
 // ---- music ------------------------------------------------------------------------------------------------------------------------------------------
 let heard = false;
 const tune = () => (playing < 0 || playing === BUILDER ? MUSIC.map : MUSIC.levels[playing]);
-function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
+// How full the music is (docs/redesign/engagement/BUILD-PLAN.md, section 2.19): 1 with no level or one behind the child, 2 with two or three, 3 from four on and in the ending; the opening is not counted.
+// In the opening of a new game it stays far away (0) until the child's first press in it. music() is called whenever the page changes, and a stage also clears what the level before it asked for
+let begun = false;
+function fullness() { const n = played.filter((i) => i > 0).length; stage(ending || n >= 4 || (n === 0 && playing !== 0 && m.everComplete()) ? 3 : !begun && !n && (playing === 0 || !played.length) ? 0 : n >= 2 ? 2 : 1); }
+const begins = () => { if (playing !== 0 || begun) return; begun = true; fullness(); };
+// the harbour is heard under the music while the port map is on the page
+let harbour = null;
+function harbourBed() { const on = heard && playing < 0 && !!map; if (on && !harbour) harbour = bed('harbour'); if (!on && harbour) { harbour.stop(); harbour = null; } }
+function music() { fullness(); harbourBed(); if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
 addEventListener('pointerdown', first, true);
-function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); f.contentWindow.addEventListener('pointerdown', begins, true); } catch (e) { /* the music starts on the next press on the map */ } }
 document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- what the play script reads ---------------------------------------------------------------------------------------------------------------------
@@ -398,7 +409,7 @@ window.game = { LEVELS, counts, mapShown: 0, hold: false, halfway: false, lastGl
   closeRects: () => { const o = {}; if (!map) return o; const r = canvas.getBoundingClientRect(); for (const c of map.marks.close) { const bb = new THREE.Box3().setFromObject(c.obj); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
       for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { const [px, py] = project(x, y, z, r); x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); }
       o[c.name] = [x0, y0, x1, y1].map(Math.round); } return o; },
-  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }), tune: () => ({ loudness: loudness(), playing: musicNow(), state: musicState(), voices: !!harbour }) };
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
 // the ready-made record when levels 0 to n-1 are done (the briefs' sample paths), for ?map= and ?step=

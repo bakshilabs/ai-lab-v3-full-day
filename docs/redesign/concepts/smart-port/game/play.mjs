@@ -19,6 +19,7 @@
 //   --closings        the closing with no discoveries (the card face down), "My discoveries" on the map, and "Start a new game" (the title again)
 //   --site=http://localhost:9945/eco-town/   plays a copy that is served already (the built site) and starts no server of its own
 //   --speed N   the speed of the levels' animations (2 when not given; 5 on a slow machine)
+//   --dpr=0.4   draws the picture in fewer points (the page keeps its size), for a slow machine
 //   --plain   leaves the glow out, for a machine without a graphics card
 // Every picture is written to pictures/<run>/ with a number (the levels' own pictures in pictures/<run>/L<n>/), and pictures/<run>/sheet.jpg holds small
 // copies of all of them in order. A run folder that exists already is refused, so nothing is written over. It serves docs/redesign on port 9820 (or
@@ -28,7 +29,7 @@ const require = createRequire('/'), { chromium } = require('playwright'), here =
 const folder = path.relative(root, here).split(path.sep).join('/'), gameDir = path.resolve(here, '..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
-const SITE = (process.argv.find((a) => a.startsWith('--site=')) || '').slice(7); let PORT = 9820; for (; !SITE;) { const ok = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (ok) break; PORT++; if (PORT > 9824) throw new Error('no free port'); }
+const SITE = (process.argv.find((a) => a.startsWith('--site=')) || '').slice(7); let PORT = +((process.argv.find((a) => a.startsWith('--port=')) || '').slice(7) || 9820); for (; !SITE;) { const ok = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (ok) break; PORT++; if (PORT > 9824) throw new Error('no free port'); }
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.findIndex((a) => a === k || a.startsWith(`${k}=`)); if (i < 0) return d; const a = argv[i]; return a.includes('=') ? a.split('=').slice(1).join('=') : argv[i + 1]; }, flag = (k) => argv.includes(k);
 const FROM = +opt('--from', 0), TO = +opt('--to', 6), [VW, VH] = String(opt('--size', '1280x720')).split('x').map(Number), RUN = opt('--run', `run-${Date.now()}`), SPEED = +opt('--speed', 2);
 const BACK = flag('--back'), CARELESS = flag('--careless'), QUESTIONS = flag('--questions'), CLOSINGS = flag('--closings');
@@ -40,12 +41,20 @@ const T0 = Date.now(), problems = [], shots = [], log = (...a) => console.log(`[
 const fail = (m) => { problems.push(m); console.log('PROBLEM', m); };
 
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
-const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
-const page = await ctx.newPage(); page.setDefaultTimeout(900000);   /* 60 to 240 seconds: on a busy machine a click on a moving button waited longer than a minute (round 1) */
+const ctx = await b.newContext({ deviceScaleFactor: +opt('--dpr', 1), viewport: { width: VW, height: VH } });
+const page = await ctx.newPage();
+// --no-glass: the round picture of Agent Jobs is not drawn. On a machine without a graphics card one frame with it takes half a minute (see QUESTIONS.md, item 13)
+if (process.argv.includes('--no-glass')) await page.route('**/port/tube.js', async (route) => { const t = fs.readFileSync(path.join(root, 'concepts/smart-port/port/tube.js'), 'utf8'); await route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: t.replace('if (scene) r.render(scene, cam);', "if (scene && !location.pathname.includes('1-agent-jobs')) r.render(scene, cam);") }); });
+ page.setDefaultTimeout(900000);   /* 60 to 240 seconds: on a busy machine a click on a moving button waited longer than a minute (round 1) */
 let pageErrors = 0; page.on('pageerror', (e) => { pageErrors++; fail(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); });
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
 page.on('response', (r) => { if (r.status() === 404 && !/favicon/.test(r.url())) { missing++; console.log('MISSING', r.url()); } });
 const sleep = (ms) => page.waitForTimeout(ms);
+// --music: every change the game's music is told of, and what the music is then (docs/redesign/engagement/BUILD-PLAN.md, section 2.19)
+if (process.argv.includes('--music')) { await page.exposeFunction('heardMusic', (t) => console.log('   MUSIC', t)); await page.addInitScript(() => { if (window !== window.top) return;
+  const where = () => { try { const f = document.querySelector('#play iframe'), w = f && f.contentWindow; return `${window.game.playing < 0 ? 'the map' : `level ${window.game.playing}`}${w && w.port ? ` (${w.port.step || ''})` : ''}`; } catch (e) { return 'the page'; } };
+  addEventListener('engage:music', (e) => window.heardMusic(`told ${JSON.stringify(e.detail)} at ${where()}`)); let was = '';
+  setInterval(() => { try { const s = window.game.tune().state, now = `stage ${s.stage}, mood ${s.mood}, layers ${s.layers.join('+') || 'none'}`; if (now !== was) { was = now; window.heardMusic(`${now} at ${where()}, bed ${window.game.tune().voices}`); } } catch (e) { /* not ready */ } }, 150); }); }
 let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 900000 }); shots.push(f); return f; };
 
 // ---- the game page ------------------------------------------------------------------------------------------------------------------------------

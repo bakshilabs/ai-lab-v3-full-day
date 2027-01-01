@@ -50,13 +50,13 @@ const words = (s) => s.split(/\s+/).filter(Boolean).length;
 const still = async (p, k) => { const look = () => p.evaluate(() => document.querySelector('#say').innerText + ' | ' + document.querySelector('#tray').innerText); const a = await look(); await p.waitForTimeout(30000); if ((await look()) !== a) bad(`page ${k} changed by itself in 30 seconds`); else note(`page ${k} stayed the same for 30 seconds`); };
 
 if (ats) { // single steps
-  for (const a of ats.split(',')) { let done = false; for (let k = 1; k <= 3 && !done; k++) { const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); try { const p = await open(ctx, `&at=${a}`);
+  for (const a of ats.split(',')) { let done = false; for (let k = 1; k <= 3 && !done; k++) { const ctx = await b.newContext({ deviceScaleFactor: +arg('dpr', '1'), viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); try { const p = await open(ctx, `&at=${a}`);
     await p.waitForTimeout(a === 'muddle' ? 4200 / SPEED : a === 'hour' ? 1500 / SPEED : ['end', 'board', 'result', 'again'].includes(a) ? 6000 : 2500);
     if (arg('click', '')) { await p.click(arg('click', '')); await p.waitForTimeout(800); }
     if (arg('eval', '')) note(`${a} eval: ${JSON.stringify(await p.evaluate(arg('eval', '')))}`);
     await shot(p, a); if (['plan10', 'muddle', 'card'].includes(a)) note(`${a}: sizes ${JSON.stringify(await p.evaluate(() => window.port.sizes()))}`); done = true; } catch (e) { console.log(a, 'attempt', k, 'failed', e.message.split('\n')[0]); } await ctx.close(); } }
 } else {
-  const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); const p = await open(ctx);
+  const ctx = await b.newContext({ deviceScaleFactor: +arg('dpr', '1'), viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); const p = await open(ctx);
   // the first run of pages: the lists, the muddle, "Nobody was wrong"
   const s1 = await say(p); note(`page 1 says ${words(s1)} words`); await shot(p, 'lists'); await still(p, 1);
   await press(p, '[data-instruct="next"]'); await p.waitForTimeout(3000 / SPEED); await shot(p, 'muddle'); note(`sizes in the muddle: ${JSON.stringify(await p.evaluate(() => window.port.sizes()))}`);

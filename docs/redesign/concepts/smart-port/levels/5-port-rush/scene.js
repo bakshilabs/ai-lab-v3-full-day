@@ -8,6 +8,8 @@ import { portScene, portCamera, buildPort } from '../../port/port.js';
 import { portLook, lightScene } from '../../port/sky.js';
 import { PLACES, PADS, CRANE_PLACES, QUAY_EDGE, RAIL_Z, BOX, SHIPS, tideY } from '../../port/layout.js';
 import { agent } from '../../port/agents.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { unitFor } from '../../../engage/base.js';
 import { person, gull, seal, cat, mug, spyglassProp, oilcan } from '../../port/folk.js';
 import { container, ship, lorry, carrier, hospitalBoat, slip3d } from '../../port/boxes.js';
 import { sound } from '../../port/port-sound.js';
@@ -87,6 +89,13 @@ export function makeWorld({ flag = 'stripes' } = {}) {
   const wake = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); wake.rotation.x = -Math.PI / 2; s.g.add(wake);
   // the hospital's windows (port.js lights them all at night; here only one is lit, and a second when the medicine arrives)
   const hospWin = []; port.hospital.traverse((o) => { if (o.isMesh && o.material && o.material.emissive && o.material.emissive.getHexString() === 'ffe0b0') hospWin.push(o.material); });
+  // SP-3 (docs/redesign/engagement/BUILD-PLAN.md): how far each window is lit by the medicine's arrival, from 0. The even windows are the ground floor and the odd ones the floor above
+  const hospLit = hospWin.map(() => 0), lightHospital = (i, v) => { hospLit[i] = v; }, hospitalDark = () => hospLit.fill(0);
+  // SP-4: small bursts of drops blown sideways across the picture, outside the glass, and the quay lamps swaying. The picture's free middle is used, clear of the clock, the gauge and the rack
+  const bursts = makeBursts(THREE, s.scene, { max: 200 }); extra.push((t, dt) => bursts.tick(dt)); const quayLamps = port.toys.filter((o) => o.userData.kind === 'lamp'), aim = new THREE.Vector3(), side = new THREE.Vector3();
+  // the shared drops take the scene's light and were too dark to see against the evening, so the drops are the shared unlit blocks in the colours of water; they also fly fast and straight, as rain does in a strong wind
+  function blowDrops(n) { for (const [x, y] of [[-0.72, 0.28], [-0.2, 0.02], [0.3, 0.3]]) { aim.set(x + ((n * 37) % 11) / 40, y + ((n * 23) % 7) / 40, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(7).add(cam.position); side.setFromMatrixColumn(cam.matrixWorld, 0).multiplyScalar(1); side.y -= 0.12; bursts.burst('sparks', aim, { size: 's', dir: side, colour: ['#9bd6f4', '#cfeaf8', '#6fbdea'], unit: unitFor(cam, aim, view) }); } }
+  const sway = (t, k) => { const a = k * 4 * Math.PI / 180; quayLamps.forEach((h, i) => { h.rotation.z = a * Math.sin(t * 2.6 + i * 0.9); }); };
   // lorries at the gate: Priya's at the front of the lane, the next one behind her, and a late lorry still on Port Road
   const LANE = PLACES.gate.x + 1.6;
   const mkLorry = (c) => { const l = lorry(s.g, { at: [LANE, 0, -60], turn: Math.PI / 2, colour: c, lights: true }); cast.push(l); return l; };
@@ -200,7 +209,7 @@ export function makeWorld({ flag = 'stripes' } = {}) {
     // the boat: at the steps, then across the river mouth to the hospital's own steps
     const k = T === null ? 0 : seg(m, T - 9, T - 1); boat.position.set(lerp(-46.5, -57.5, k), 0, lerp(2.6, 4.6, k) + Math.sin(k * Math.PI) * 2.2); boatCrate.visible = on && m < T + 30;
     wake.material.opacity = T !== null && m > T - 9 && m < T ? 0.45 * Math.sin(seg(m, T - 9, T) * Math.PI) : 0; wake.scale.set(1.0, 7 * k + 0.1, 1); wake.position.set(lerp(-46.5, -57.5, k) + 3.6 * k, boat.children[0].position.y + 0.04, lerp(2.6, 4.6, k) + Math.sin(k * Math.PI) * 2.2); wake.rotation.z = Math.PI / 2;
-    hospWin.forEach((w, i) => { w.emissiveIntensity = i === 2 ? 2.2 : i === 3 && T !== null && m >= T ? 2.2 : 0; }); }
+    hospWin.forEach((w, i) => { w.emissiveIntensity = Math.max(hospLit[i], i === 2 ? 2.2 : i === 3 && T !== null && m >= T ? 2.2 : 0); }); }
   function gateAndLorries(m, p) {
     // lorry 0, Priya's: early; it loads at once, or waits; lorry 1 arrives; lorry 2 is the next lorry, lorry 3 the late one
     const leave0 = p.e1 === 'no' ? 22 : 12, a1 = 40, leave1 = 104, a2 = 120, e8 = 160, leave2 = p.e8 === 'no' ? 172 : 162, a3 = 166, leave3 = p.e8 === 'no' ? 164 : 174;
@@ -234,7 +243,7 @@ export function makeWorld({ flag = 'stripes' } = {}) {
   const toView = (p) => { v3.set(p[0], p[1], p[2]).project(cam); return [(v3.x + 1) / 2 * view.clientWidth, (1 - v3.y) / 2 * view.clientHeight, v3.z < 1]; };
   const rectOf = (o) => { box3.setFromObject(o); const xs = [], ys = []; for (const x of [box3.min.x, box3.max.x]) for (const y of [box3.min.y, box3.max.y]) for (const z of [box3.min.z, box3.max.z]) { const [a, b] = toView([x, y, z]); xs.push(a); ys.push(b); } return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
   const headOf = (o) => { box3.setFromObject(o); const c = new THREE.Vector3(); box3.getCenter(c); return toView([c.x, box3.max.y, c.z]); };
-  return { front, s, port, cast, extra, AG, marla, finn, mg, jonah, priya, asha, bo, boat, puffin, kitti, crooked, b41, chip, salty, anchor, VIEWS, FACES, setMin, flags, turnPeople, sounds, toView, rectOf, headOf, faceTo, CAM };
+  return { front, blowDrops, drops: () => bursts.alive(), sway, lightHospital, hospitalDark, hospitalWindows: hospWin.length, s, port, cast, extra, AG, marla, finn, mg, jonah, priya, asha, bo, boat, puffin, kitti, crooked, b41, chip, salty, anchor, VIEWS, FACES, setMin, flags, turnPeople, sounds, toView, rectOf, headOf, faceTo, CAM };
 }
 
 // The port's builder widened the balcony into a terrace on the east side (port/QUESTIONS.md 1 and 2), which stands in front of this level's

@@ -15,6 +15,10 @@ import { alive } from '../../port/alive.js';
 import { clickSetup } from '../../port/click.js';
 import { sound, ambience } from '../../port/port-sound.js';
 import { spyglass } from '../../port/tube.js';
+import { heldBreath, follow, bright } from '../../port/tune.js';   // this also gives the level's own speed to the shared pieces of ../../../engage/
+import { pull as handPull } from '../../../engage/hand.js';
+import { play } from '../../../engage/carry.js';
+import { sfx } from '../../../engage/sound.js';
 import { sort, SORT, tallyRow, sortNow, rowAllowed, hhmm } from '../../port/sim.js';
 import { makeWorld, TURN_CAM, GATE_CAM, RESULT_CAM, HOUR } from './scene.js';
 import { LANE, ROWS_ON_SCREEN, ROW_NAME, LINEPIC, STAMPPIC, miniBox } from './pics.js';
@@ -84,6 +88,7 @@ glass(DISCOVERIES, { slip: 'top' });
 clickSetup({ level: 'sort', press: '.cs-lever, .cs-line.can, .cs-stamp, .cs-ask, .cs-arrow, .cs-card, .cs-plate, .cs-pick, .cs-send, .cs-try', next: '.cs-next', title: 'Container Sort', small: 'Smart Port' });
 let floNow = []; const flo = (lines) => { floNow = [].concat(lines).filter(Boolean); says(floNow); };
 life.label($('say'));
+follow(() => (ST.step === 'test' ? 'full' : null));   // the boxes are sorted to the music's own stage; it is full while the port runs
 window.port = { world: Wd, get step() { return ST.step; }, record: () => record.get('sort'), counts: C, state: ST, part: PART, targets: {} };
 // hide the shared yard's own three cold boxes: the Cold Row here holds box 03 and the boxes the child sends to it
 { const z = Wd.port.places.coldRow.z; for (const b of Wd.port.yardBoxes) if (Math.abs(b.position.z - z - 0.6) < 0.4 && b.position.x > Wd.port.places.coldRow.x0 && b.position.x < Wd.port.places.coldRow.x1) b.visible = false; }
@@ -119,11 +124,16 @@ function stamp(k, v) { const id = ST.id; if (!id || !boxStep()) return; const ch
   tallyProposes(); }
 // the levers: a frame along the bottom of the picture, one tall lever for each row, its name and picture painted on the frame under it
 const frame = el('div', 'cs-frame'); layer.append(frame);
-const levers = {};
+const levers = {}, KNOB = 34;   // the knob's way down, in pixels
+// SP-1 (docs/redesign/engagement/BUILD-PLAN.md): the lever is pulled down by hand until it drops. It is made again after every pull, and springs back if it is let go too early
+function leverAt(r, k, x = 0, y = 0) { const lv = levers[r]; lv.classList.toggle('held', k > 0); lv.style.setProperty('--k', k.toFixed(3)); lv.style.setProperty('--sx', `${x.toFixed(1)}px`); lv.style.setProperty('--sy', `${y.toFixed(1)}px`); }
+function leverHand(r) { const lv = levers[r]; lv.hand?.stop(); lv.hand = handPull({ view: lv, hit: () => leverOk(), from: [0, 0], to: [0, KNOB], enough: 0.5, autoSec: 0.28,
+  onProgress: (k, { shake }) => leverAt(r, k, ...shake), onDone: () => { leverHand(r); pull(r); } }); }
 for (const r of ROWS_ON_SCREEN) { const bay = el('div', 'cs-bay'); bay.style.setProperty('--lane', LANE[r].colour);
   const lv = el('button', 'cs-lever', `<span class="stick"></span><span class="knob"></span>`); lv.type = 'button'; lv.dataset.row = r; lv.setAttribute('aria-label', ROW_NAME[r]);
-  lv.addEventListener('click', (ev) => { ev.stopPropagation(); pull(r); }); lv.addEventListener('pointerenter', () => { Wd.hover(r); sound('tick', { gain: 0.25 }); }); lv.addEventListener('pointerleave', () => Wd.hover(null));
-  bay.append(lv, el('div', 'cs-plaque', `<span class="pic">${LANE[r].svg}</span><span>${esc(ROW_NAME[r])}</span>`)); frame.append(bay); levers[r] = lv; }
+  lv.addEventListener('click', (ev) => { ev.stopPropagation(); if (leverOk()) levers[r].hand.auto(); });   // a plain click: the lever goes over by itself
+  lv.addEventListener('pointerenter', () => { Wd.hover(r); sound('tick', { gain: 0.25 }); }); lv.addEventListener('pointerleave', () => Wd.hover(null));
+  bay.append(lv, el('div', 'cs-plaque', `<span class="pic">${LANE[r].svg}</span><span>${esc(ROW_NAME[r])}</span>`)); frame.append(bay); levers[r] = lv; leverHand(r); }
 const arrowL = button('cs-arrow l', '<svg viewBox="0 0 40 40"><path d="M30 14a12 12 0 1 0 2 12" fill="none" stroke="#1f2a44" stroke-width="4.5" stroke-linecap="round"/><path d="M33 6v10H23" fill="none" stroke="#1f2a44" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'Turn the box', () => quarter(1));
 const arrowR = button('cs-arrow r', '<svg viewBox="0 0 40 40"><path d="M10 14a12 12 0 1 1-2 12" fill="none" stroke="#1f2a44" stroke-width="4.5" stroke-linecap="round"/><path d="M7 6v10h10" fill="none" stroke="#1f2a44" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'Turn the box', () => quarter(-1));
 arrowL.setAttribute('data-instruct-try', ''); arrowR.setAttribute('data-instruct-try', '');
@@ -144,10 +154,15 @@ const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
 const onBox = (e) => { const b = Wd.onTable(); if (!b) return false; const r = Wd.s && $('c').getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); return ray.intersectObject(b, true).length > 0; };
 let turnTw = 0;
 function turnBy(d, child = true) { Wd.setTurn(Wd.getTurn() + d); if (child) { ST.turnedByChild += Math.abs(d); } }
-async function quarter(dir) { if (!canTurn()) return; firstAct(); const me = ++turnTw, a0 = Wd.getTurn(); sound('crane', { gain: 0.25 }); await tw(0.35, (k) => { if (me === turnTw) Wd.setTurn(a0 + dir * Math.PI / 2 * k); }); if (me === turnTw) { Wd.setTurn(a0 + dir * Math.PI / 2); ST.turnedByChild += Math.PI / 2; } }
-$('c').addEventListener('pointerdown', (e) => { if (e.button !== 0 || !canTurn() || !onBox(e)) return; dragging = { x0: e.clientX, a0: Wd.getTurn(), last: e.clientX }; $('c').setPointerCapture(e.pointerId); view.classList.add('turning'); firstAct(); });
-$('c').addEventListener('pointermove', (e) => { if (!dragging) { view.classList.toggle('grab', canTurn() && onBox(e)); return; } const dx = e.clientX - dragging.last; dragging.last = e.clientX; turnBy(-dx * Math.PI / 340); if (Math.abs(dx) > 0) { const n = performance.now(); if (!dragging.snd || n - dragging.snd > 220) { sound('creak', { gain: 0.18 }); dragging.snd = n; } } });
-const endDrag = () => { if (dragging) { dragging = null; view.classList.remove('turning'); } };
+// SP-2: a box that is let go turns on by its own weight, by up to a quarter, and settles on its nearest side within half a second. Only the child's own turning is counted
+const Q4 = Math.PI / 2, near4 = (a) => Math.round(a / Q4) * Q4; let settling = null;
+function stopSettle() { if (!settling) return; const goal = settling.goal; settling.a.cancel(); settling = null; return goal; }
+function settle(v) { const a0 = Wd.getTurn(), on = Math.abs(v) > Math.PI ? Math.max(-Q4, Math.min(Q4, v * 0.25)) : 0, goal = near4(a0 + on); if (Math.abs(goal - a0) < 1e-3) { Wd.setTurn(goal); return; }
+  const me = { goal }; settling = me; me.a = play(on ? 0.5 : 0.3, (k) => { if (Wd.onTable()) Wd.setTurn(a0 + (goal - a0) * (1 - (1 - k) ** 3)); }); me.a.done.then((ok) => { if (!ok) return; if (settling === me) settling = null; sfx('creak'); }); }
+async function quarter(dir) { if (!canTurn()) return; firstAct(); const goal0 = stopSettle(), me = ++turnTw, a0 = Wd.getTurn(), a1 = (goal0 ?? near4(a0)) + dir * Q4; sound('crane', { gain: 0.25 }); await tw(0.35, (k) => { if (me === turnTw) Wd.setTurn(a0 + (a1 - a0) * k); }); if (me === turnTw) { Wd.setTurn(a1); ST.turnedByChild += Math.PI / 2; } }
+$('c').addEventListener('pointerdown', (e) => { if (e.button !== 0 || !canTurn() || !onBox(e)) return; stopSettle(); turnTw++; dragging = { x0: e.clientX, a0: Wd.getTurn(), last: e.clientX, way: [] }; $('c').setPointerCapture(e.pointerId); view.classList.add('turning'); firstAct(); });
+$('c').addEventListener('pointermove', (e) => { if (!dragging) { view.classList.toggle('grab', canTurn() && onBox(e)); return; } const dx = e.clientX - dragging.last; dragging.last = e.clientX; turnBy(-dx * Math.PI / 340); dragging.way.push([performance.now(), -dx * Math.PI / 340]); if (Math.abs(dx) > 0) { const n = performance.now(); if (!dragging.snd || n - dragging.snd > 220) { sound('creak', { gain: 0.18 }); dragging.snd = n; } } });
+const endDrag = () => { if (dragging) { const now = performance.now(), v = dragging.way.filter((w) => now - w[0] < 120).reduce((s, w) => s + w[1], 0) / 0.12; dragging = null; view.classList.remove('turning'); if (canTurn()) settle(v); } };
 $('c').addEventListener('pointerup', endDrag); $('c').addEventListener('pointercancel', endDrag);
 // how long each telling side has faced the camera, for Florence's hints and the noticing discovery
 Wd.extra.push((t, dt) => { const id = ST.id; if (!id || !PROBLEM[id] || ST.step !== 'box') return; const f = Wd.facing(); const want = id === '19' ? (f && (f.face === 'side' || f.face === 'fridge')) : (f && f.face === PROBLEM[id]);
@@ -162,17 +177,18 @@ function tallyProposes() { const id = ST.id; if (!id) { Wd.propose(null); bub.hi
   bub.textContent = text; bub.hidden = false; sound('tally', { gain: 0.45 }); Wd.tally.face('happy'); markNext(); }
 
 // ---- the lever ------------------------------------------------------------------------------------------------------------------------------
-async function pull(r) { if (!leverOk()) return; const id = ST.id, lv = levers[r]; firstAct();
-  lv.classList.remove('pulled', 'spring'); void lv.offsetWidth;
-  if (!rowAllowed(id, r)) { lv.classList.add('spring'); sound('lever', { gain: 0.5 }); sound('bonk', { gain: 0.35 }); flo([W.noFridge]); return; }
-  lv.classList.add('pulled'); sound('lever', { gain: 0.8 }); C.decisions++;
+async function pull(r) { if (!leverOk()) { leverAt(r, 0); return; } const id = ST.id, lv = levers[r]; firstAct();
+  lv.classList.remove('spring'); void lv.offsetWidth;
+  const up = (sec) => wait(sec).then(() => leverAt(r, 0));
+  if (!rowAllowed(id, r)) { lv.classList.add('spring'); up(0.55); sound('lever', { gain: 0.5 }); sound('bonk', { gain: 0.35 }); flo([W.noFridge]); return; }
+  up(0.5); sound('lever', { gain: 0.8 }); C.decisions++;
   // the full Cold Row: box 20 to the Cold Row while 03, 12 and 16 stand there
   if (r === 'cold' && id === '20' && ST.coldFull !== 'send03' && ['12', '16'].every((b) => ST.choice[b].row === 'cold')) { ST.choice[id].row = 'cold'; await coldFullAsk(); return; }
   if (id === '20' && r !== 'cold') ST.coldFull = null;
   ST.choice[id].row = r; await sendOff(id, r); }
-async function sendOff(id, r) { ST.sending = true; ST.line = null; drawStamps(); bub.hidden = true; Wd.propose(null); markNext(); sound('ring', { gain: 0.4 });
+async function sendOff(id, r) { ST.sending = true; stopSettle(); ST.line = null; drawStamps(); bub.hidden = true; Wd.propose(null); markNext(); sound('ring', { gain: 0.4 });
   const wasLooked = !!ST.hinted[id] || ST.asked.has(id);
-  await Wd.sendDown(r, 3); ST.sending = false; coldRowShow();
+  await Wd.sendDown(r, ST.i >= 3 ? 2 : 3); ST.sending = false; coldRowShow();
   if (id === '16' && r === 'long' && !wasLooked) flo([W.gone16]); else if (id === '13') flo([W.after13]); else flo([W.told3]);
   await nextBox(); }
 async function coldFullAsk() { ST.full = true; Wd.tally.ask(true); Wd.tally.face('wonder'); bub.textContent = W.full; bub.hidden = false; sound('hm', { gain: 0.5 }); markNext();
@@ -217,7 +233,7 @@ const spy = spyglass({ size: 200, left: 78, top: 14 }); spy.el.classList.add('cs
 const choiceNow = () => ({ boxes: Object.fromEntries(ORDER.map((id) => [id, { care: ST.choice[id].care, time: ST.choice[id].time, row: ST.choice[id].row || proposal(id) }])), coldFull: ST.coldFull });
 const leavesOf = (id) => { const [h, m] = BOXES[id].leaves.split(':').map(Number); return h * 60 + m; };
 let runN = 0;
-async function runTest() { if (ST.running) return; ST.running = true; C.moveOn++; firstAct(); const fast = ST.tries.length > 0, K = fast ? 0.5 : 1, me0 = ++runN, me = () => me0 !== runN;
+async function runTest() { if (ST.running) return; ST.running = true; C.moveOn++; firstAct(); const fast = ST.tries.length > 0, K = fast ? 0.5 : 1, me0 = ++runN, me = () => me0 !== runN; heldBreath();
   const ch = choiceNow(), res = sort(ch); sendBtn.hidden = true; signsLive(false); picks.hidden = true; peek.hidden = true; ST.step = 'test'; markNext(); setTray([]); clearResult();
   if (fast) flo([W.lorries]); const T0 = performance.now();
   Wd.propose(null); bub.hidden = true; slip.hidden = true; list.hidden = true; frame.hidden = true;
@@ -266,7 +282,7 @@ function showResult(i = ST.tries.length - 1) { clearResult(); ST.showing = i; co
   // the count: plain white words on the gatehouse wall, and after a moment the mark
   const words = el('div', 'cs-count told', `<p>${esc(W.count(res.good))}</p>`); layer.append(words); els.push(words); life.label(words);
   const m = markOf(res.good), mark = el('div', `cs-mark told`, `<i class="mk ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i><span>${esc(W.mark)}</span>`); mark.hidden = true; layer.append(mark); els.push(mark);
-  setTimeout(() => { if (resBits && resBits.mark === mark) { mark.hidden = false; (m === 'g' ? chime : () => sound('bonk', { gain: 0.4 }))(); } }, 1200 / SPEED);
+  setTimeout(() => { if (resBits && resBits.mark === mark) { mark.hidden = false; (m === 'g' ? () => { chime(); bright(); } : () => sound('bonk', { gain: 0.4 }))(); } }, 1200 / SPEED);
   // the small row of eleven boxes; a second try keeps the earlier one in small above it
   const mini = el('div', 'cs-mini told'); const rowHtml = (tr, small) => `<div class="cs-minirow${small ? ' first' : ''}"><span class="cs-mrow">${tr.res.order.map((id) => miniBox(BOXES[id].colour, tr.res.states[id].state === 'good')).join('')}</span><p>${esc(W.count(tr.res.good))}</p></div>`;
   mini.innerHTML = (i > 0 ? rowHtml(ST.tries[i - 1], true) : '') + rowHtml(ST.tries[i], false); layer.append(mini); els.push(mini);
