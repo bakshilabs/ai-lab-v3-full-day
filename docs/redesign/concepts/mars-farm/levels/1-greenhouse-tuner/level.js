@@ -12,6 +12,8 @@ import { onPicture } from '../../dome/click.js';
 import { sfx, hold as loop } from '../../dome/dome-sound.js';
 import { grow, bestCare, signs, markHealth } from '../../dome/grow-model.js';
 import { save, record } from '../../dome/record.js';
+import { heldBreath, bright, low, full } from '../../dome/tune.js';
+import { hum, scale } from '../../../engage/sound.js';
 import { WD, CTRL, CROP, fill } from './words.js';
 import * as Z from './scene.js';
 const KEEP = QS.get('record') !== 'none', AT = QS.get('at') || '', KEYS = ['W', 'L', 'H', 'F'], SOLS = 10, FIRST_SOL = 2;
@@ -40,7 +42,7 @@ const solEl = el('sol'); solEl.style.left = '91.8%'; solEl.style.top = '6%'; lay
 let BUB = null; const bubbleOff = () => { if (BUB) BUB.remove(); BUB = null; }; const bubble = (t, x = 22.6, y = 15.5) => { bubbleOff(); BUB = el('bubble', t); BUB.style.left = `${x}%`; BUB.style.top = `${y}%`; layer.append(BUB); };
 
 // ---- the four controls: a drag that follows the pointer exactly, a click on a notch, or a click on the handle and then a click on a notch ----
-const ctl = [], VOICE = ['squeak', 'lampUp', 'clunk', 'plink']; let held = null;
+const ctl = [], VOICE = ['squeak', 'lampUp', 'clunk', 'plink']; let held = null, tone = null;   // tone: the held note that follows a dial while it is turned
 const mayMove = (i) => !st.growing && !layer.classList.contains('busy') && (st.phase === 'play' || (st.phase === 'told' && document.body.dataset.instruct === 'try' && i === 0));
 function setCare(i, v, free = null) { const s = S(), k = KEYS[i], d = s.dials[i]; if (s.care[k] !== v) { s.care = { ...s.care, [k]: v }; sfx(i === 1 && v < d.value ? 'lampDown' : VOICE[i]); st.moved = true; } d.set(v, free); if (st.phase === 'told' && v !== 1) next(null); if (free === null) after(); }
 function valueAt(i, x, y, off = 0, was = null) { const d = S().dials[i]; if (i === 2) { const [, a] = d.notch(0), [, b] = d.notch(4); return Math.max(0, Math.min(4, ((a - y) / (a - b)) * 4 + off)); } const [mx, my] = d.middle(); let a = Math.atan2(x - mx, my - y) + off; if (was !== null) { while (a - was > Math.PI) a -= 6.2832; while (a - was < -Math.PI) a += 6.2832; } return { a }; }
@@ -51,8 +53,8 @@ for (let i = 0; i < 4; i++) { const e = el('gt-ctl'); e.setAttribute('role', 'sl
   e.addEventListener('pointermove', (ev) => { if (!held) e.classList.toggle('grab', onHandle(i, ev.clientX, ev.clientY)); });
   e.addEventListener('pointerdown', (ev) => { if (!mayMove(i) || ev.button) return; ev.preventDefault(); if (!onHandle(i, ev.clientX, ev.clientY)) { setCare(i, nearNotch(i, ev.clientX, ev.clientY)); return; }
     const d = S().dials[i]; held = { i, x0: ev.clientX, y0: ev.clientY, was: d.value, last: ANG(d.value), off: i === 2 ? d.value - valueAt(2, 0, ev.clientY) : ANG(d.value) - valueAt(i, ev.clientX, ev.clientY).a, moved: false }; try { e.setPointerCapture(ev.pointerId); } catch (q) { /* a scripted press */ } e.classList.add('held'); });
-  e.addEventListener('pointermove', (ev) => { if (!held || held.i !== i) return; if (!held.moved && Math.hypot(ev.clientX - held.x0, ev.clientY - held.y0) < 3) return; held.moved = true; let v; if (i === 2) v = valueAt(2, 0, ev.clientY, held.off); else { held.last = valueAt(i, ev.clientX, ev.clientY, held.off, held.last).a; v = VAL(held.last); } setCare(i, Math.round(v), v); });
-  const up = () => { if (!held || held.i !== i) return; held = null; e.classList.remove('held'); const d = S().dials[i]; if (d.shown !== d.value) { const a = d.shown, b = d.value; tw(0.12, (k) => { if (!held && d.value === b) d.set(b, k < 1 ? a + (b - a) * k : null); }); } after(); }; e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); }
+  e.addEventListener('pointermove', (ev) => { if (!held || held.i !== i) return; if (!held.moved && Math.hypot(ev.clientX - held.x0, ev.clientY - held.y0) < 3) return; held.moved = true; if (!tone) tone = hum(); let v; if (i === 2) v = valueAt(2, 0, ev.clientY, held.off); else { held.last = valueAt(i, ev.clientX, ev.clientY, held.off, held.last).a; v = VAL(held.last); } tone.set(v / 4); setCare(i, Math.round(v), v); });
+  const up = () => { if (!held || held.i !== i) return; held = null; if (tone) tone.stop(); tone = null; e.classList.remove('held'); const d = S().dials[i]; if (d.shown !== d.value) { const a = d.shown, b = d.value; tw(0.12, (k) => { if (!held && d.value === b) d.set(b, k < 1 ? a + (b - a) * k : null); }); } after(); }; e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); }
 const setAll = async (care, sec) => { const s = S(), a = { ...s.care }; if (sec) await tw(sec, (k) => s.dials.forEach((d, i) => { const v = a[KEYS[i]] + (care[KEYS[i]] - a[KEYS[i]]) * ease(k); d.set(Math.round(v), v); s.care[KEYS[i]] = Math.round(v); })); s.set(care); };
 
 // ---- the buttons in the picture and in the band ----
@@ -84,9 +86,10 @@ Z.everyTick(() => { const r = view.getBoundingClientRect(), s = S(), show = st.p
   for (const q of rings) { const [x, y] = spotPage(q.dataset.part); q.style.left = `${x - r.left}px`; q.style.top = `${y - r.top}px`; } placeNote(); });
 
 // ---- growing ten sols: 8 seconds the first time, 4 on a repeat; the sols stand still the moment "Pause" is pressed ----
-async function growTen(care, seconds) { const s = S(); busy(true); st.growing = true; ringsOff(); G.hidden = true; next(null); s.seed(); Z.yusuf.look(); loop('water', 1); shimmer(true); let k = 0, last = performance.now(); base.k = 0; const P = pauseButton({ view, onPause: () => { shimmer(false); }, onResume: () => { last = performance.now(); shimmer(true); } }); setTray([P.el]); base.pause = P;
-  await new Promise((done) => { const off = Z.everyTick(() => { const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now; if (P.paused) return; const was = Math.floor(k * SOLS); k = Math.min(1, k + dt * SPEED / seconds); base.k = k; s.grow(care, k); const n = Math.min(SOLS, Math.floor(k * SOLS)); if (n !== was) { sol(n); if (n % 3 === 0) sfx('rustle'); } Z.solLight(k < 1 ? (k * SOLS) % 1 : null); if (k >= 1) { off(); done(); } }); });
-  P.remove(); setTray([]); shimmer(false); sol(SOLS); loop('water', 0); st.growing = false; }
+// each sol the four plants take their step one after another: it goes a little too far and settles, and a plant that is healthy at that sol plays the next note of one scale. The notes are the tune meanwhile, so the piece is low
+async function growTen(care, seconds) { const notes = scale({ steps: 4 * SOLS }), steps = [0, 0, 0, 0]; let sunk = performance.now() - 4400; const s = S(); busy(true); st.growing = true; ringsOff(); G.hidden = true; next(null); s.seed(); Z.yusuf.look(); loop('water', 1); shimmer(true); let k = 0, last = performance.now(); base.k = 0; const P = pauseButton({ view, onPause: () => { shimmer(false); }, onResume: () => { last = performance.now(); shimmer(true); } }); setTray([P.el]); base.pause = P;
+  await new Promise((done) => { const off = Z.everyTick(() => { const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now; if (now - sunk > 5000) { sunk = now; low(); } if (P.paused) return; const was = Math.floor(k * SOLS); k = Math.min(1, k + dt * SPEED / seconds); base.k = k; s.grow(care, k); for (let j = 0; j < 4; j++) { const z = k * SOLS + 0.6 - 0.2 * j + 1e-6, m = Math.floor(z); if (m > steps[j]) { steps[j] = m; if (s.health(care, k)) notes.next(); } s.swell(j, k < 1 && steps[j] ? (z - m) / 0.5 : 1); } const n = Math.min(SOLS, Math.floor(k * SOLS)); if (n !== was) { sol(n); if (n % 3 === 0) sfx('rustle'); } Z.solLight(k < 1 ? (k * SOLS) % 1 : null); if (k >= 1) { off(); done(); } }); });
+  notes.finish(s.health(care, 1)); full(); P.remove(); setTray([]); shimmer(false); sol(SOLS); loop('water', 0); st.growing = false; }
 const shimmer = (on) => { loop('lamp', on ? 1 : 0); loop('bees', on ? 0.6 : 1); };
 
 // ---- one test, evidence first: the plants as they ended, then the strip, then the mark, and only then Florence's sentence ----
@@ -95,9 +98,9 @@ const isGood = (o, care, crop) => o.health >= 6 && !signs({ ...care, thin: 0, ea
 const sayResult = (o, care, crop) => { const c = crop === 'tomato' ? 'tomatoes' : 'red lettuce'; says([isGood(o, care, crop) ? (clean(care, crop) ? WD.W34[c] : WD.W34b[c]) : o.health >= 4 ? WD.W35 : WD.W36]); };
 const react = async (m, bolt) => { Z.yusuf.board(); Z.yusuf.pose('point'); await wait(1); Z.yusuf.pose('show'); Z.yusuf.look(); if (m === 'tick') Z.yusuf.cheer(); else if (m === 'cross' || bolt) { Z.yusuf.mood('oh'); await wait(1); Z.yusuf.mood('calm'); } };
 async function test(quick, byKofi = false) { const s = S(), crop = st.crop, care = four(s.care), o = grow({ ...care, thin: 0, early: 0, lampHigh: 0 }, crop), good = isGood(o, care, crop), m = good ? 'tick' : markHealth(Math.min(o.health, 5)), bolt = signs(care, crop).bolt; if (!byKofi) K.decisions++; st.phase = 'play'; step('growing');
-  if (!quick) { if (st.runs && !st.told10) { st.told10 = true; says([WD.W10]); } await growTen(care, byKofi || st.runs ? 4 : 8); st.runs++; } else { s.grow(care, 1); sol(SOLS); st.runs++; }
+  if (!quick) { if (!byKofi) heldBreath(); if (st.runs && !st.told10) { st.told10 = true; says([WD.W10]); } await growTen(care, byKofi || st.runs ? 4 : 8); st.runs++; } else { s.grow(care, 1); sol(SOLS); st.runs++; }
   st.tested = { care, health: o.health, good, byKofi }; Z.yusuf.mood('smile'); s.dials.forEach((d) => d.set(d.value)); step('evidence'); if (!quick) { sfx('rustle'); await wait(0.9); }
-  const q = await s.addStrip(care, m, quick); if (!quick) { sfx('paper'); await wait(0.45); q.mark(m); if (m === 'tick') { soundWon(); } else if (m === 'cross') soundLost(); else sfx('tick2'); if (!byKofi || m === 'tick') react(m, bolt); await wait(0.35); }
+  const q = await s.addStrip(care, m, quick); if (!quick) { sfx('paper'); await wait(0.45); q.mark(m); if (m === 'tick') { soundWon(); bright(); } else if (m === 'cross') soundLost(); else sfx('tick2'); if (!byKofi || m === 'tick') react(m, bolt); await wait(0.35); }
   sayResult(o, care, crop); if (!byKofi) { const T = R[crop].tests; T.push({ ...care, health: o.health, kg: o.kg }); if (crop === 'tomato') { if (!R.first) R.first = { health: o.health }; R.last = { health: o.health }; } if (good) { R[crop].kept = care; R[crop].byKofi = false; } keep();
     if (T.length > 1 && !same(T[T.length - 1], T[0]) && s.strips.length > 1) { const b = s.stripBox(q); found(DISCOVERIES, 'tuner.test', { at: [b[0] + b[2] / 2, b[1] + b[3] / 2] }); } if (good) found(DISCOVERIES, 'tuner.balance', { at: s.spot('leaves', care) }); }
   if (crop === 'lettuce' && bolt && !byKofi) { bubble(WD.W37d); } else if (!byKofi) bubbleOff();
@@ -119,7 +122,7 @@ async function pin() { Z.yusuf.board(); Z.yusuf.pose('hold'); sfx('paper'); awai
 
 // ---- the end: the two care cards, large, above both racks, with everything to say and to press at once ----
 const harvest = () => { bubble(WD.W39c, 23.2, 2.6); BUB.classList.add('down'); };
-async function end(quick) { bubbleOff(); st.phase = 'end'; step('to-result'); solEl.hidden = true; G.hidden = true; says([R.tomato.byKofi || R.lettuce.byKofi ? WD.W39b : WD.W39a]); Z.showCards(['tomato', 'lettuce'].map((n) => [titleOf(n), R[n].kept])); await Z.view('both', quick ? 0 : 2); busy(false); harvest(); Z.yusuf.look('eye'); soundWon(); Z.yusuf.cheer(); keep(); try { parent.postMessage({ marsFarm: 'end', part: 'tuner' }, '*'); } catch (e) { /* alone */ }
+async function end(quick) { bubbleOff(); st.phase = 'end'; step('to-result'); solEl.hidden = true; G.hidden = true; says([R.tomato.byKofi || R.lettuce.byKofi ? WD.W39b : WD.W39a]); Z.showCards(['tomato', 'lettuce'].map((n) => [titleOf(n), R[n].kept])); await Z.view('both', quick ? 0 : 2); busy(false); harvest(); Z.yusuf.look('eye'); soundWon(); bright(); Z.yusuf.cheer(); keep(); try { parent.postMessage({ marsFarm: 'end', part: 'tuner' }, '*'); } catch (e) { /* alone */ }
   AGAIN.hidden = false; const b = story(QS.get('next') || 'Next', 'story'); setTray([b]); next(b); step('end'); const what = await asked(); AGAIN.hidden = true; next(null); setTray([]);
   if (what === 'again') { bubbleOff(); K.decisions++; busy(true); R.tries++; for (const n of ['tomato', 'lettuce']) { const s = Z.stations()[n]; s.clearStrips(); s.seed(); s.set(ONE); R[n] = { tests: [], kept: R[n].kept, byKofi: false }; } st.crop = 'tomato'; says([WD.W23c]); await Z.view('tomato', 2); solEl.hidden = false; return true; }
   try { parent.postMessage({ marsFarm: 'next', part: 'tuner' }, '*'); } catch (e) { /* alone */ } if (!QS.get('next')) location.href = location.pathname + (QS.get('speed') ? `?speed=${QS.get('speed')}` : ''); return false; }
