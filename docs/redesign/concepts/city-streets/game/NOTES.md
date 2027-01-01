@@ -139,3 +139,20 @@ This section says how "Small faults: repair plan (30 December 2026)" in `PROUD-P
 **What was checked.** The map step was pictured at 1280 by 720 and at 1366 by 768 in five cases: no record, the check word for Eco Town, the check word for another town, a device record with all six levels, and a device record with five levels. The first sentence showed only for the check word for Eco Town and for the full record. `node play.mjs alone` in `journey/` gave 12 pictures, no page errors and no failed checks. The whole game was played at 1280 by 720 in two joined parts (steps 1 to 4, and step 5 to the three choices), with the animations three times as fast and the glow off, and gave no page errors. The pictures are in `pictures/small-faults-r1/`, and the contact sheet is `pictures/small-faults-r1/sheet.jpg`.
 
 **Known about the scripts.** `journey/play.mjs game` (the joined half of that script) is out of date: it does not pass over the offer of Game 0, so it waits at the start screen. The plan did not ask for it, and `game/play.mjs` covers the same path.
+
+## Engagement round (31 December 2026 and 1 January 2027)
+
+The four items of City Streets in `docs/redesign/engagement/BUILD-PLAN.md` (CS-1 to CS-4) and its part of the music are built. Where the plan did not fit the code is in `ENGAGE-NOTES.md`. The contact sheet is `pictures/engage/sheet.jpg`, and the full pictures are in `pictures/engage/` of each part.
+
+**What was pictured and checked, with real mouse events at 1280 by 720.**
+- CS-1, the air that clears like a curtain: pictures before, during and after, with the edge part of the way across. A street with four car lanes does not play it. The results are the same as in the copy from before the round.
+- CS-2, the lever: pulled by hand, pulled a little and let go, clicked once, and left alone. Every way opens the district with the same record, and the record is the same as before the round.
+- CS-3, the stop before the model dog: a test that is not passed and a test that is passed after practice. The stopping places and the results are as before.
+- CS-4, the carried strip: dragged, clicked into place, and let go off the street. The laid street is the same each way.
+- Each item was also checked with less movement asked for. The results are the same.
+- The play scripts of the street, the closing and the shuttle test passed, and then the whole game at one and a half times its speed, with 32 pictures and no page errors.
+- The music: the whole play prints each stage and mood as it changes. The stages were 0, 1, 2 and 3, and the moods were far, low, full and bright, each at its moment. Every test began with a dip to about a third, and so did the reveal.
+
+**What a person must still judge.** Every sound (the rustle, the slap, the chords), the music's moods, layers and dips, and whether the movements feel right at full speed: the curtain, the lever under the hand, the wave of toys, the slow moment before the stop, and the strip's weight. The edge of the curtain is quiet in a still picture, because the haze is thin near the camera.
+
+**The scripts.** `engage.mjs` is beside the play script of each changed part, and `engage-kit.mjs` here is what they share. `play.mjs` of the street and the closing now also take `PORT` and `OUT` from the surroundings.

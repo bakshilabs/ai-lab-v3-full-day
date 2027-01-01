@@ -382,7 +382,7 @@ function noteWidth() { if (S.runs) return; widthsSet.add(S.path); if (widthsSet.
 
 // ---- a flight ---------------------------------------------------------------------------------------------------------------------------------
 async function send() {
-  if (S.step !== 'run' && S.step !== 'path') return; setStepName('run'); busy(true); heldBreath(); pulsing = true; mood('alone', 0.8); music({ layer: 'pulse', on: true });   /* the emergency flight: the pulse alone, over the piece at a fifth */ drag.on = null; drag.carrying = false;
+  if (S.step !== 'run' && S.step !== 'path') return; setStepName('run'); busy(true); heldBreath(); pulsing = true; mood('alone', 0.8); music({ layer: 'pulse', on: true }); music({ layer: 'shaker', on: false });   /* the emergency flight: the pulse alone, over the piece at a fifth */ drag.on = null; drag.carrying = false;
   S.runs++; urgent(); widthSign.hide = true; for (const h of handles) h.g.visible = false;
   ui({ step: W.runTitle, say: [], tray: [countsBox()] });
   // every craft goes back to its start in a moment, so that each flight begins the same way
@@ -402,7 +402,7 @@ const ICON_HAND = '<svg viewBox="0 0 38 32" aria-hidden="true"><circle cx="19" c
 const ICON_CLOCK = '<svg viewBox="0 0 38 32" aria-hidden="true"><rect x="2" y="4" width="34" height="24" rx="5" fill="#141a2c" stroke="#1f2a44" stroke-width="2.5"/><g fill="#ffd23d"><rect x="7" y="10" width="3" height="12"/><rect x="17.5" y="12" width="3" height="3"/><rect x="17.5" y="18" width="3" height="3"/><rect x="25" y="10" width="7" height="3"/><rect x="29" y="10" width="3" height="12"/></g></svg>';
 function countsBox() { const row = document.createElement('div'); row.className = 'countsRow'; const b = document.createElement('div'); b.className = 'counts'; b.innerHTML = `<div class="count">${ICON_HAND}<span id="cHand">${esc(fill(W.handCount, 0))}</span></div><div class="count">${ICON_CLOCK}<span id="cWait">${esc(fill(W.waitCount, 0))}</span></div>`; row.append(minsEl, b); return row; }
 
-let pulsing = false; const calmMusic = () => { if (!pulsing) return; pulsing = false; mood(null); music({ layer: 'pulse', on: null }); };
+let pulsing = false; const calmMusic = () => { if (!pulsing) return; pulsing = false; mood(null); music({ layer: 'pulse', on: null }); music({ layer: 'shaker', on: null }); };
 async function finishRun() {
   const R = S.run, T0 = performance.now(), ms = () => Math.round(performance.now() - T0); S.running = false; insetEl.hidden = true; humOff(); calmMusic(); await riseBack(); WAITS.push(`(rise back ${ms()} ms)`); man.waving = 0; const res0 = R.result(); if (markMed(res0.minutes) === 'g' && markAll(res0.delayed) === 'g') { setTimeout(goodWave, 100); bright(); } else chime();
   for (const k of crafts) k.sign.hide = true; ring7.visible = false; sign7.hide = true;

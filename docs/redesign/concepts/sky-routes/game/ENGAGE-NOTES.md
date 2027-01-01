@@ -53,3 +53,14 @@ Each item is proved by an `engage.mjs` beside the level's own `play.mjs`. These 
 - The end of Thirty in the Sky and the whole ending are at the fullest stage. The postcard begins with a dip of half a second.
 - `node game/play.mjs --music` prints every change and the loudness that was measured then.
 - A person must still judge: every one of these changes by ear.
+- In Make Way the shaker of the fuller music is also silent during the emergency flight, so that the pulse is heard alone.
+- At the fullest stage the music is already bright, so the 6 bright seconds after a best result change nothing that can be heard in Thirty in the Sky or in a level that is played again late in the game.
+
+## What was checked
+
+- Pilot Licence was flown twice along the same two routes, in the unchanged copy and in the new one. The report and the record say the same after both: the same close calls, the same places disturbed, the same landings and the same wings.
+- The farewell was played in two ways, by steering and by doing nothing. Both end by themselves and write the same record.
+- Every `engage.mjs` was also run with less movement asked for. The box then hangs still and the bursts are small.
+- The levels' own play scripts for Pilot Licence, Thirty in the Sky and the farewell passed, and so did the flights of the Drone Playground.
+- The whole game was played at 1280 by 720 with `node game/play.mjs --no-glow --music`. It had no page errors, no cut words and no covered signs.
+- The bounce of a heavy landing and the settling of the feet are too small and short to be seen in the still pictures.

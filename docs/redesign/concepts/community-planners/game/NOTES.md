@@ -121,3 +121,21 @@ The shared parts of Part 2 (`docs/redesign/PART-2-SHARED-PLAN.md`) were joined i
 - **A finished mission.** The three choices, "My Discoveries" and "Replay Mission" are the shared ones. The Future Earth Explorer badge comes by itself in the reveal of the last of the eighteen missions.
 - **Whole play at 1280 by 720.** The sheet is `game/pictures/part2-careful-1280-whole-2/sheet.jpg`. Its only two reports came from the old check of the opening, which looked for Florence's sentence while the briefing card was up. The check now reads the card, and the opening was played again without a fault.
 - **At 1366 by 768.** Only the ending, the three choices, "My Discoveries" and the start of the creative play were played, without a fault. The whole game was not played at that size.
+
+## Engagement round
+
+The items are CP-1 to CP-8 and the lines for the music in `docs/redesign/engagement/BUILD-PLAN.md`. Where the plan met different code is written in `ENGAGE-NOTES.md`. Every picture is on `pictures/engage/sheet.jpg`, and the script of each level is `engage.mjs` in its folder. The records after playing by drag, by click and by doing nothing are the same as before the round in levels 1, 2, 4 and 5.
+
+| Item | What was pictured or checked | What a person must judge |
+|---|---|---|
+| CP-1, pieces with weight | The piece lifts and leans in the hand, comes down, is squashed a little, sends up dust, and two coins cross to the plot. The record is the same by drag, by click and with no piece moved. | Whether the landing feels heavy, and how the landing and the coins sound. |
+| CP-2, floors that snap | A floor rises into place, leaves again, and the tall frame sways. The frames drawn are the floors of the plan, also after quick moves up and down. | The clack, and whether the movement is quick enough at full speed. |
+| CP-3, "Hold to build faster" | The button before and while it is held, and the building that goes on. The film ends by itself when the button is not touched, and the button is gone afterwards. | The sound of hammer and saw while it is held. The speed could only be measured on a slow page. |
+| CP-4, wall, ramp and bins | Each of the three under the hand, with its own sound at every half unit in the log. | The three sounds. |
+| CP-5, the Saturday of the Square | The wave, the party with both arms raised and streamers, and a Saturday without the party. | Whether the party is big enough, and its music. |
+| CP-6, the clash | The ball in slow flight, the heads that follow it, the landing with leaves, and Halima's face. | Whether the slow flight reads well in movement, and the thud. |
+| CP-7, the three choices | The whole play: a finished mission opens with the three choices. | Nothing more. |
+| CP-8, less movement | One picture or more of CP-1 to CP-6 with less movement asked for. | Nothing more. |
+| Music | The whole play logs the piece, the stage, the mood and each dip. The opening begins at stage 0 and goes to 1. The music dips before each film and becomes bright after the best result. | How all of it sounds. |
+
+`hand.mjs` and `play.mjs` of the levels needed no change for the new timing. `play.mjs` of the joined game now also logs the music.
