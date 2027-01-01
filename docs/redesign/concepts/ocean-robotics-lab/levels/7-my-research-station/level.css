@@ -1,0 +1,14 @@
+/* My Underwater Research Station: the shelf of parts at the right, and the round window. Everything yellow here can be pressed. */
+.view { cursor: default; }
+.view.holding, .view.holding canvas { cursor: grabbing; }
+.part { width: 116px; height: 116px; padding: 0; border: 3px solid #17242d; border-radius: 22px; background: #ffdf3d; box-shadow: 0 5px 0 #17242d; cursor: grab; }
+.part canvas { display: block; margin: -4px auto 0; pointer-events: none; }
+.part:hover { transform: translateY(-3px); box-shadow: 0 8px 0 #17242d; }
+.part:active { transform: translateY(3px); box-shadow: 0 2px 0 #17242d; }
+.part[aria-disabled='true'] { background: #b9c8ce; cursor: default; transform: none; box-shadow: none; opacity: .6; }
+.rl .w.under { text-align: center; }
+/* the round window is a picture on the stage; this is the yellow frame round it, which is what the child presses */
+.porthole { box-sizing: border-box; width: 234px; height: 234px; padding: 0; border: 9px solid #ffdf3d; border-radius: 50%; background: none; box-shadow: 0 0 0 3px #17242d, inset 0 0 0 3px #17242d, 0 7px 0 3px #17242d; cursor: pointer; opacity: 0; transition: opacity .3s; }
+.porthole:hover { transform: translateY(-3px) scale(1.03); }
+.porthole.on { opacity: 1; }
+.porthole:not(.on) { pointer-events: none !important; }

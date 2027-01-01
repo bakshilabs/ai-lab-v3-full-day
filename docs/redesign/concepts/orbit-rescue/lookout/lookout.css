@@ -8,4 +8,4 @@ body { margin: 0; }
 .or-bubble.on { opacity: 1; translate: 0 0; }
 .or-bubble b { display: block; font: 800 18px/1.1 var(--ui-display); color: #a34a2f; margin-bottom: 3px; }
 .or-bubble::before { content: ''; position: absolute; left: -19px; top: 30px; border: 10px solid transparent; border-right-color: #fffaf0; border-left-width: 9px; }
-.or-proof { position: absolute; right: 30px; bottom: 26px; z-index: 5; }
+.view .btn.or-proof { position: absolute; left: auto; top: auto; right: 34px; bottom: 34px; z-index: 5; width: auto; }

@@ -1,0 +1,49 @@
+{
+  "polyhaven": {
+    "textures": {
+      "teak_veneer": "2k",
+      "smoked_walnut_veneer": "2k",
+      "rosewood_veneer1": "2k",
+      "wood_floor": "2k",
+      "painted_plaster_wall": "1k",
+      "rock_face_03": "1k",
+      "aerial_grass_rock": "1k"
+    },
+    "models": {
+      "modern_wooden_cabinet": "1k",
+      "mid_century_lounge_chair": "1k",
+      "vintage_radio_transceiver": "1k",
+      "vintage_binocular": "1k",
+      "binder_notebook": "1k",
+      "tea_set_01": "1k",
+      "vintage_electric_kettle": "1k",
+      "potted_plant_02": "1k",
+      "potted_plant_04": "1k",
+      "desk_lamp_arm_01": "1k"
+    }
+  },
+  "sketchfab": [
+    { "name": "telescope", "uid": "203d3b41fad94f008d29b4e0d9857c58", "changed": true },
+    { "name": "armillary", "uid": "d9c7e19aeef940fcac65efc964534a9c", "changed": true }
+  ],
+  "files": [
+    {
+      "name": "day-world.jpg",
+      "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/august/world.topo.bathy.200408.3x5400x2700.jpg",
+      "title": "Blue Marble Next Generation, August 2004, with topography and bathymetry",
+      "page": "https://visibleearth.nasa.gov/images/73776/august-blue-marble-next-generation-w-topography-and-bathymetry",
+      "author": "NASA Earth Observatory",
+      "licence": "Public domain",
+      "changed": true
+    },
+    {
+      "name": "night-world.jpg",
+      "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg",
+      "title": "Black Marble 2016",
+      "page": "https://earthobservatory.nasa.gov/images/144898/earth-at-night-black-marble-2016-color-maps",
+      "author": "NASA Earth Observatory",
+      "licence": "Public domain",
+      "changed": true
+    }
+  ]
+}

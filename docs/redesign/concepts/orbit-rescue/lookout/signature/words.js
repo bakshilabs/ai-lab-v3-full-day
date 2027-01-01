@@ -5,7 +5,7 @@ export const W = {
   P3: 'Herald reports its own place, so its path is a line. C4’s path is worked out from observations, so it is a range, which means everywhere C4 could be.',
   P4: 'C4 is going to come by Herald tonight. How near will it get?', P5: 'Take the knob',
   P6: { near: 'Nearest it could be', far: 'Furthest it could be', unit: 'kilometres', one: 'kilometre' },
-  P7: { wide: (n) => put('How wide the band is here: {n} kilometres', { n }), age: (n, time) => put('Last seen {n} minutes before this moment, at {time}', { n, time }) },
+  P7: { age: (n, time) => put('Last seen {n} minutes before this moment, at {time}', { n, time }) },
   P8: 'Set the pin', P9: { early: 'At this time the gap is still getting smaller.', late: 'At this time the gap is already getting bigger.' },
   P11: (a, b) => put('The gap could be anywhere from {a} to {b} kilometres. The telescope can see C4 where its path is drawn bright.', { a, b }),
   P11a: (a, b) => put('The gap could be anywhere from {a} to {b} kilometres.', { a, b }),          // the first sentence of W-P11 alone, for when the telescope has already looked (QUESTIONS.md, 3)

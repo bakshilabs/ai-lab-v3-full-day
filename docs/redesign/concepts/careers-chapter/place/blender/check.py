@@ -13,7 +13,10 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import given_place, say  # noqa: E402
+from common import cameras, given_place, say  # noqa: E402
+
+# the part of a black shape that a camera may see (the main session's decision, 1 January 2027)
+SEEN = .15
 
 faults = []
 
@@ -46,8 +49,54 @@ def islands(one):
         top = new
 
 
-def black_shapes(place, state, done):
-    """An island whose light is nearly nothing although the place is lit."""
+class Sight:
+    """What the cameras of the place see: how large a part of some triangles is open to a camera and inside its picture."""
+
+    def __init__(self, place, done):
+        from mathutils.bvhtree import BVHTree
+        place.build(place.states[0])
+        points, faces, base = [], [], 0
+        for one in [*done['sets'].values(), done['corners'], done['rest']]:
+            if one is not None:
+                points.append(one['v'])
+                faces.append(one['f'] + base)
+                base += len(one['v'])
+        self.tree = BVHTree.FromPolygons(np.concatenate(points).tolist(), np.concatenate(faces).tolist(), all_triangles=True)
+        self.eyes = [(c.name, c) for c in cameras()]
+        self.chance = np.random.default_rng(1)
+
+    def share(self, v):
+        """v holds the corners of the triangles. Gives back the largest share that any camera sees, and that camera's name."""
+        from mathutils import Vector
+        across = np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])
+        area = np.linalg.norm(across, axis=1)
+        which = self.chance.choice(len(v), 600, p=area / area.sum())
+        s, r = self.chance.random((2, 600))
+        s, r = np.where(s + r > 1, 1 - s, s)[:, None], np.where(s + r > 1, 1 - r, r)[:, None]
+        q = v[which, 0] * (1 - s - r) + v[which, 1] * s + v[which, 2] * r
+        best = (0.0, '')
+        for name, camera in self.eyes:
+            eye = np.array(camera.matrix_world.translation)
+            view = np.array(camera.matrix_world.inverted())
+            p = q @ view[:3, :3].T + view[:3, 3]
+            deep = np.maximum(-p[:, 2], 1e-3)
+            focal = camera.data.lens / camera.data.sensor_width
+            x, y = p[:, 0] / deep * focal - camera.data.shift_x, p[:, 1] / deep * focal - camera.data.shift_y
+            # a fourth more at each side, for a window that is not as wide as the still
+            inside = (p[:, 2] < 0) & (np.abs(x) < .625) & (np.abs(y) < .28125 * 1.25)
+            front = ((eye - q) * across[which]).sum(1) > 0
+            seen = 0
+            for i in np.flatnonzero(inside & front):
+                way = Vector(eye - q[i])
+                far = way.length
+                way /= far
+                seen += self.tree.ray_cast(Vector(q[i]) + way * .002, way, far - .004)[0] is None
+            best = max(best, (seen / 600, name))
+        return best
+
+
+def black_shapes(place, state, done, sight):
+    """An island whose light is nearly nothing although the place is lit. It is a fault only if a camera sees more than SEEN of it."""
     for name, one in done['sets'].items():
         light = np.load(os.path.join(place.out, 'light-' + state, name + '.npy')).astype(np.float32).mean(-1)
         size = light.shape[0]
@@ -62,17 +111,24 @@ def black_shapes(place, state, done):
         mean = np.bincount(back, area * value) / np.maximum(whole, 1e-9)
         usual = np.median(value)
         black = (mean < usual * .004) & (whole > .002)
-        where = one['v'][one['f'][np.argmax(back == np.argmax(black))][0]] if black.any() else None
-        at = '' if where is None else f'; one is at x {where[0]:.2f}, y {where[2]:.2f}, z {-where[1]:.2f}'
-        tell(not black.any(), f'{state}, {name}: {int(black.sum())} of {len(number)} baked shapes are black{at}')
+        open_ = []
+        for i in np.flatnonzero(black):
+            own = v[back == i]
+            share, camera = sight.share(own)
+            if share > SEEN:
+                where = own.reshape(-1, 3).mean(0)
+                open_.append(f'x {where[0]:.2f}, y {where[2]:.2f}, z {-where[1]:.2f} ({whole[i] * 1e4:.0f} square cm, {share * 100:.0f} parts in 100 seen from {camera})')
+        tell(not open_, f'{state}, {name}: {int(black.sum())} of {len(number)} baked shapes are black, and a camera sees more than '
+                        f'{SEEN * 100:.0f} parts in 100 of {len(open_)} of them {"; ".join(open_[:4])}')
 
 
 def main():
     place, w = given_place()
     done = place.load('pieces.pkl')
+    sight = Sight(place, done)
     for state in place.states:
         if os.path.exists(os.path.join(place.out, 'light-' + state)):
-            black_shapes(place, state, done)
+            black_shapes(place, state, done, sight)
 
     glb = read_glb(os.path.join(place.web, 'place.glb'))
     names = [n['name'] for n in glb['nodes']]

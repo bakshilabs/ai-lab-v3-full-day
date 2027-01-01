@@ -9,6 +9,8 @@ import { THREE } from '../../level-kit/stage.js';
 const LAMPS = 4;
 // the most light that a bulb seen in a window gives, before the glass takes all but about a twentieth of it
 const BULB = 30;
+// the most gloss of the sun or a lamp on a live thing that is not metal
+const GLOSS = 0.2;
 
 /** What two baked light states and the mix between them are called in every shader of a place. */
 function makeUniforms() {
@@ -158,6 +160,13 @@ for (int i = 0; i < ${LAMPS}; i++) {
   directLight.color = lampColour[i] * inside / max(far, 0.05);
   RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
 }
+// a flat side of a block throws the whole light back at once, and a small one, such as an eye, would then be white all over. So the gloss of the
+// sun and the lamps is held down softly; metal keeps its bright edge
+float glossMost = mix(${GLOSS.toFixed(2)}, 2.6, metalnessFactor);
+reflectedLight.directSpecular /= 1.0 + reflectedLight.directSpecular / glossMost;
+#ifdef USE_CLEARCOAT
+  clearcoatSpecularDirect /= 1.0 + clearcoatSpecularDirect / glossMost;
+#endif
 // light from above and from below
 vec3 soft = mix(air.down, air.up, turned.y * 0.5 + 0.5);
 float around = dot(soft, vec3(0.3333)) + air.key * dot(keyColour, vec3(0.06));

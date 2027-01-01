@@ -1,0 +1,15 @@
+/* The page of the free play piece: the picture fills the window, and two round yellow buttons stand at its right edge.
+   The top left corner, 100 by 100 pixels, is kept for the map button. */
+.top, #first, #label, .trial, #band, .band { display: none !important; }
+#view { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; border: 0 !important; border-radius: 0 !important; }
+
+.round-buttons { position: fixed; right: 24px; top: 24px; z-index: 5; display: grid; gap: 16px; }
+.round-buttons button {
+  width: 64px; height: 64px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  color: #1d2430; background: #ffdf3d; border: 3px solid #1d2430; border-radius: 50%; box-shadow: 0 5px 0 #1d2430;
+  transition: translate .12s, box-shadow .12s;
+}
+.round-buttons button:hover { translate: 0 -3px; box-shadow: 0 8px 0 #1d2430; }
+.round-buttons button:active { translate: 0 4px; box-shadow: 0 1px 0 #1d2430; }
+.round-buttons svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.round-buttons svg .full { fill: currentColor; }

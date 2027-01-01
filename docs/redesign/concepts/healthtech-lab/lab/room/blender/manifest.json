@@ -1,0 +1,22 @@
+{
+  "polyhaven": {
+    "textures": {
+      "oak_veneer_01": "2k",
+      "herringbone_parquet": "2k",
+      "painted_plaster_wall": "2k",
+      "rough_linen": "1k",
+      "ribbed_corduroy": "1k",
+      "red_brick": "1k"
+    },
+    "models": {
+      "potted_plant_01": "1k",
+      "potted_plant_02": "1k",
+      "mid_century_lounge_chair": "1k",
+      "screwdrivers_02": "1k",
+      "tea_set_01": "1k",
+      "throw_pillows_01": "1k",
+      "binder_notebook": "1k",
+      "old_drill_press": "1k"
+    }
+  }
+}

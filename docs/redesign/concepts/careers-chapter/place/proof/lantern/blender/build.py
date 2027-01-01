@@ -32,7 +32,7 @@ PLACE = {
     'grid': [(-4.25, .25, -4.25), (4.25, 2.25, 4.25)],  # where a live thing can be
     'env_at': (0, 1.5, .6),
     'env_hides': ['twin', 'water'],                     # the table stands in the middle of the room
-    'room': [(-4.5, 0, -4.5), (4.5, 3.95, 4.5)],        # the walls that a shiny floor reflects
+    'room': [(-4.5, 0, -4.5), (4.5, 4.7, 4.5)],         # the walls that a shiny surface reflects, up to the light under the roof
     'room_round': True,
     'back': {'at': (0, 2.3, 4.35), 'lon': (-48, 92), 'lat': (-30, 24), 'wide': 4096, 'far': 240},
 }

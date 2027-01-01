@@ -112,7 +112,8 @@ class Place {
     this.s = { scene: this.scene, picks: [], plates: [], still: true, minAspect: 1.6, eye: [0, 1, 4], at: [0, 1, 0], fov: 40 };
     this.s.tick = (t, dt) => this.tick(t, dt);
     this.ticks = [];
-    setLook(this.s, { ao: 0, tone: { map: tone, steps: row.tone[0], low: row.tone[1], high: row.tone[2] } });
+    // less glow than the shell gives: in Cycles a strip of light has almost none
+    setLook(this.s, { ao: 0, bloom: 0.04, tone: { map: tone, steps: row.tone[0], low: row.tone[1], high: row.tone[2] } });
     this.makeReflections();
     for (const piece of pieces) {
       this.add(piece);

@@ -6,7 +6,7 @@ This scene only proves the kit. It loads the unchanged scripts of `look-study/bl
 
 ## The state of this scene on 1 January 2027
 
-The morning and the night are both baked and exported, and both have been measured after the repairs. **Two measures still fail**: the squares over 15 parts in 100, and the black baked shapes.
+The morning and the night are both baked and exported, and both have been measured after the repairs. Against the first limits, which are the ones in the table, **two measures fail**: the squares over 15 parts in 100, and the black baked shapes.
 
 | Measure | Result | Limit | Passed |
 |---|---|---|---|
@@ -25,6 +25,10 @@ The morning and the night are both baked and exported, and both have been measur
 | Triangles of the place | 121,661 | 250,000 | yes |
 | Files: the place with the morning, the night, `still.jpg` | 6.54, 0.99 and 0.24 MB | 15, 1.5 and 0.4 MB | yes |
 | Unlit squares in the stills (`main` morning, `main` night, `floor`, `still.jpg`) | 2.2, 5.3, 3.3 and 0.9 | 8 | yes |
+
+The main session has since changed two limits (see the kit's `README.md`): up to 12 squares pass where the mean is under 4, and a black shape counts only if a camera sees more than 15 parts in 100 of it. By the figures above the three pictures without people pass the first. For the second, one black shape is over the limit: the inside of a leg of the desk at night.
+
+**Repairs that are written and have not been run or pictured:** the gloss of the sun and the lamps on live things is held down (`GLOSS` in `light.js`), for the white eyes, the bright line on a leg and the white head and shoulders; the glow is 0.04 in place of 0.1 (`place.js`), for the strip of light; and the room of reflections reaches up to 4.7 metres (`build.py` and `web/place.json`), for the three white ellipses, which are the light under the roof. The table above was measured before them.
 
 ### What is still wrong, and why
 

@@ -2,7 +2,8 @@
 // wool that shows its stitches, copper glasses, a beard, hair in locks. A person stands on the floor; hands go where they are told and the elbows follow.
 //   person(parent, name)   { root, at([x, y, z]), face(yaw), look(v3 | null), lean(k), hands({ L: v3 | null, R: v3 | null }), mood(name), breathe(), nod(), grip(), poke(), tick(t, dt), eyes() }
 //     hands: a place in the world for each hand, or null for the arm at rest.   mood: 'calm' | 'smile' | 'laugh' | 'wonder' | 'worry'
-import { THREE, mat, glow, rbox, cyl, ball, ring, tube, group, add, COL } from './mats.js';
+import { THREE, mat as base, glow, rbox, cyl, ball, ring, tube, group, add, COL } from './mats.js';
+const mat = (hex, o = {}) => base(hex, { ...o, table: 0.2 });   // the table's blue is at most a third of the light on a face
 export const LOOKS = {
   farah: { k: 0.94, skin: '#b07850', hair: '#2a1c1e', brow: '#2a1c1e', top: '#b5482f', cuff: '#8f3524', legs: '#3b4168', shoes: '#4a2f2a', lips: '#8f3b3c' },
   rafael: { k: 1.06, wide: 1.12, skin: '#c18a63', hair: '#6f7078', brow: '#5d5e66', top: '#1f8d89', cuff: '#166e6c', legs: '#4a4440', shoes: '#33261f', lips: '#96504a' },

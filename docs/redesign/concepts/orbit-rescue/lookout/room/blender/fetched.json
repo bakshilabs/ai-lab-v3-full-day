@@ -1,0 +1,727 @@
+{
+ "teak_veneer": {
+  "title": "Teak Veneer",
+  "author": "Jenelle van Heerden",
+  "page": "https://polyhaven.com/a/teak_veneer",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "textures/teak_veneer/Diffuse.jpg",
+    "bytes": 2547317,
+    "sha256": "9041a872e0125064e94433117491b97f69488d94e375bb0265084fb93b11ef59"
+   },
+   {
+    "file": "textures/teak_veneer/nor_gl.jpg",
+    "bytes": 1947991,
+    "sha256": "0d61c141daf97e3294cd52306f5ea852afe2325e0d8f5e34a794611bcbc27618"
+   },
+   {
+    "file": "textures/teak_veneer/Rough.jpg",
+    "bytes": 3122446,
+    "sha256": "fde99c4f1db3bcd138d7bac857b63d512bff9e08a4926045e99c081692d3a53f"
+   }
+  ]
+ },
+ "smoked_walnut_veneer": {
+  "title": "Smoked Walnut Veneer",
+  "author": "Jenelle van Heerden",
+  "page": "https://polyhaven.com/a/smoked_walnut_veneer",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "textures/smoked_walnut_veneer/Diffuse.jpg",
+    "bytes": 2136850,
+    "sha256": "9b2fa1de2705058cc82d012d74ecb483597a2e90b0287a9f0254d8e2a931c036"
+   },
+   {
+    "file": "textures/smoked_walnut_veneer/nor_gl.jpg",
+    "bytes": 1679452,
+    "sha256": "1ef44c50ecc6fabbc8c6252cc40d0ee4ace73a947623e98682a7ca4a239f75fa"
+   },
+   {
+    "file": "textures/smoked_walnut_veneer/Rough.jpg",
+    "bytes": 1594339,
+    "sha256": "e8245f6ec6dbe3064b1377c8eb443c60e964a4b62937e98019127a30303daebc"
+   }
+  ]
+ },
+ "rosewood_veneer1": {
+  "title": "Rosewood Veneer1",
+  "author": "Jenelle van Heerden",
+  "page": "https://polyhaven.com/a/rosewood_veneer1",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "textures/rosewood_veneer1/Diffuse.jpg",
+    "bytes": 3294736,
+    "sha256": "4aae1766165d5058ae0311d94d53fb0d5c7cb55d3314916e801b9505cf34ed8e"
+   },
+   {
+    "file": "textures/rosewood_veneer1/nor_gl.jpg",
+    "bytes": 1569067,
+    "sha256": "9ae97e960494ffc5cd948ad89225f694a4624a228418f107bd7145d020dd728d"
+   },
+   {
+    "file": "textures/rosewood_veneer1/Rough.jpg",
+    "bytes": 947107,
+    "sha256": "33e775b991b2f2b4abe0ce61fed193599f336f7dc887847ca58068f92592c7e4"
+   }
+  ]
+ },
+ "wood_floor": {
+  "title": "Wood Floor",
+  "author": "Dimitrios Savva",
+  "page": "https://polyhaven.com/a/wood_floor",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "textures/wood_floor/Diffuse.jpg",
+    "bytes": 2983667,
+    "sha256": "7c3ff1164c8dd0758ef2c048e9a266d28174120de01052ec40e6ca486177345c"
+   },
+   {
+    "file": "textures/wood_floor/nor_gl.jpg",
+    "bytes": 1863576,
+    "sha256": "eff2e4db46bab930dc05997faf5085157eec4fd652cdfc6cd01fa11edd56ef10"
+   },
+   {
+    "file": "textures/wood_floor/Rough.jpg",
+    "bytes": 2267559,
+    "sha256": "297eda0d75f2020cc541dbf242e1f5fd058053249567f49a4506fc2c5b1a172b"
+   }
+  ]
+ },
+ "painted_plaster_wall": {
+  "title": "Painted Plaster Wall",
+  "author": "Amal Kumar",
+  "page": "https://polyhaven.com/a/painted_plaster_wall",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "textures/painted_plaster_wall/Diffuse.jpg",
+    "bytes": 686726,
+    "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c"
+   },
+   {
+    "file": "textures/painted_plaster_wall/nor_gl.jpg",
+    "bytes": 900461,
+    "sha256": "8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d"
+   },
+   {
+    "file": "textures/painted_plaster_wall/Rough.jpg",
+    "bytes": 354762,
+    "sha256": "e0564c297b22ab1cf4ef02a82157b84ce3b92eb4fd49d9c64b7256a8b300af82"
+   }
+  ]
+ },
+ "rock_face_03": {
+  "title": "Rock Face 03",
+  "author": "Dario Barresi, Rico Cilliers",
+  "page": "https://polyhaven.com/a/rock_face_03",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "textures/rock_face_03/Diffuse.jpg",
+    "bytes": 927082,
+    "sha256": "ea48e0e47ad42c8bd312476178b1248ec66f0eb19156a26a1c222f2a40caaf2d"
+   },
+   {
+    "file": "textures/rock_face_03/nor_gl.jpg",
+    "bytes": 1146788,
+    "sha256": "c6423169583f31715cf0636954bad524e806848a5f2861fcea6794275f726ff0"
+   },
+   {
+    "file": "textures/rock_face_03/Rough.jpg",
+    "bytes": 638904,
+    "sha256": "9e3d9a2fd75244892e7acb6bab2eaed1279299510a7970672c0ee27ff1c19fea"
+   }
+  ]
+ },
+ "aerial_grass_rock": {
+  "title": "Aerial Grass Rock",
+  "author": "Rob Tuytel",
+  "page": "https://polyhaven.com/a/aerial_grass_rock",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "textures/aerial_grass_rock/Diffuse.jpg",
+    "bytes": 666655,
+    "sha256": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d"
+   },
+   {
+    "file": "textures/aerial_grass_rock/nor_gl.jpg",
+    "bytes": 904956,
+    "sha256": "1aa3e23bff453f152e089b9f83aa36b4901651e019f7e2ca01d5331a9bbbda78"
+   },
+   {
+    "file": "textures/aerial_grass_rock/Rough.jpg",
+    "bytes": 362214,
+    "sha256": "b9f3f76aba74007f708333c0dbe73c52eb83ea0c4187a13e2e994f888a25114a"
+   }
+  ]
+ },
+ "modern_wooden_cabinet": {
+  "title": "Modern Wooden Cabinet",
+  "author": "Patrik Pangerl",
+  "page": "https://polyhaven.com/a/modern_wooden_cabinet",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/modern_wooden_cabinet/modern_wooden_cabinet.gltf",
+    "bytes": 10960,
+    "sha256": "9c0765063297018e854d11bc27da3cbab3c33904a3be2f5c15f46635df7e857f"
+   },
+   {
+    "file": "models/modern_wooden_cabinet/modern_wooden_cabinet.bin",
+    "bytes": 1170136,
+    "sha256": "04e664a95f52c48d0caa8c3148ab7e4ad4a0554b37a2a5c0e39dc6ed6c46cafe"
+   },
+   {
+    "file": "models/modern_wooden_cabinet/textures/modern_wooden_cabinet_nor_gl_1k.jpg",
+    "bytes": 430053,
+    "sha256": "f08b3d0619a60e2eac19c9d9c0d7dc0e3eb75af2692d84b32ddfd12d857c15ab"
+   },
+   {
+    "file": "models/modern_wooden_cabinet/textures/modern_wooden_cabinet_arm_1k.jpg",
+    "bytes": 574020,
+    "sha256": "fad6df227ec6d431387b10bd244a0d087e89e6dce0b1c732df5c87f0a1def3f5"
+   },
+   {
+    "file": "models/modern_wooden_cabinet/textures/modern_wooden_cabinet_diff_1k.jpg",
+    "bytes": 670353,
+    "sha256": "e494b67439da73775413d6aaea369ae05a8ebd7705be8df08dbcd2ee4fd545e4"
+   }
+  ]
+ },
+ "mid_century_lounge_chair": {
+  "title": "Mid Century Lounge Chair",
+  "author": "Kuutti Siitonen",
+  "page": "https://polyhaven.com/a/mid_century_lounge_chair",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/mid_century_lounge_chair/mid_century_lounge_chair.gltf",
+    "bytes": 2884,
+    "sha256": "47c5769ee4dfa350e2506a6a76d8ef58a1e1060344acda35c503ddff46645d26"
+   },
+   {
+    "file": "models/mid_century_lounge_chair/textures/mid_century_lounge_chair_nor_gl_1k.jpg",
+    "bytes": 648960,
+    "sha256": "4bb4b325e4478f5d9063e4e061cf34bc6ccc3067abda608c1548c4a367f50397"
+   },
+   {
+    "file": "models/mid_century_lounge_chair/textures/mid_century_lounge_chair_diff_1k.jpg",
+    "bytes": 627298,
+    "sha256": "ae1f80e964426b49f70b402403c444a655bdaa363d8d43fee5b57fcb3b492c54"
+   },
+   {
+    "file": "models/mid_century_lounge_chair/textures/mid_century_lounge_chair_arm_1k.jpg",
+    "bytes": 636493,
+    "sha256": "9fa5fa4af5306576a3a27886767feec5431f41d94df9119f2ccced8f0b024f1a"
+   },
+   {
+    "file": "models/mid_century_lounge_chair/mid_century_lounge_chair.bin",
+    "bytes": 171384,
+    "sha256": "26346cdc548ad74b1b6db5734c8c231c3c740656b012de2cc3bbc2b3b975200c"
+   }
+  ]
+ },
+ "vintage_radio_transceiver": {
+  "title": "Vintage Radio Transceiver",
+  "author": "Mateusz Sadek",
+  "page": "https://polyhaven.com/a/vintage_radio_transceiver",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/vintage_radio_transceiver/vintage_radio_transceiver.gltf",
+    "bytes": 25848,
+    "sha256": "556b668305968576b00d9f809070cb6b193b62d30c39e46b8c05cc34911757c3"
+   },
+   {
+    "file": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_nor_gl_1k.jpg",
+    "bytes": 575198,
+    "sha256": "2f8136500d3a82cdab92efb12f6871656b4f6f920aa85f639156ba22c97b2ce4"
+   },
+   {
+    "file": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_diff_1k.jpg",
+    "bytes": 754292,
+    "sha256": "a730d1fa041bdead966ed04d501638de839ebde0163a64becac2132d9268bfe6"
+   },
+   {
+    "file": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_arm_1k.jpg",
+    "bytes": 943816,
+    "sha256": "86e404440f9ccea0d6d554810bb5d98d4d7c6052271a97c82180238f1d0b6450"
+   },
+   {
+    "file": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+    "bytes": 591038,
+    "sha256": "0d64ee0718c78f49ad5ef9a13c4eddb92afa9a9dd0f52da1c5bd5778e1367d6b"
+   },
+   {
+    "file": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_diff_1k.jpg",
+    "bytes": 739039,
+    "sha256": "54b544c6fd2e478ae75e1e5ac0361d95c423b6be393819e6df8965e119d53c3a"
+   },
+   {
+    "file": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_arm_1k.jpg",
+    "bytes": 932225,
+    "sha256": "c3aa2b5f4bfe0fbc7409556b400b2159edb14d6b77cd14e501c6b875144db362"
+   },
+   {
+    "file": "models/vintage_radio_transceiver/vintage_radio_transceiver.bin",
+    "bytes": 1740024,
+    "sha256": "392976de8f78517141a42c8a4685463c8db508d3ce4ac04e7235d6a5374c0de1"
+   }
+  ]
+ },
+ "vintage_binocular": {
+  "title": "Vintage Binoculars",
+  "author": "Luke",
+  "page": "https://polyhaven.com/a/vintage_binocular",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/vintage_binocular/vintage_binocular.gltf",
+    "bytes": 13871,
+    "sha256": "0b217a7ce439268327ad69d7a6a938bec54e7094e75aa58d8add0df2b508c2bb"
+   },
+   {
+    "file": "models/vintage_binocular/textures/vintage_binocular_nor_gl_1k.jpg",
+    "bytes": 685814,
+    "sha256": "1943f1ce20fe0ded318ed98bc5bed8076ca9426fc714e3a33a53245b50f7361d"
+   },
+   {
+    "file": "models/vintage_binocular/textures/vintage_binocular_diff_1k.jpg",
+    "bytes": 640526,
+    "sha256": "2db6153cf87d3b948c7f612c97eea45038d31b19594d5084052800fccf5590f8"
+   },
+   {
+    "file": "models/vintage_binocular/textures/vintage_binocular_arm_1k.jpg",
+    "bytes": 749762,
+    "sha256": "5de7aeab3b8af450e1c1b60c12fa3378af85318be6ea117759f82701ed71a2ea"
+   },
+   {
+    "file": "models/vintage_binocular/vintage_binocular.bin",
+    "bytes": 659372,
+    "sha256": "d20f4ece8d4236a83ff88bd5892b6f78d9808ab60bf239a8eb87d7d6cea6f80a"
+   }
+  ]
+ },
+ "binder_notebook": {
+  "title": "Binder Notebook",
+  "author": "DaDrood",
+  "page": "https://polyhaven.com/a/binder_notebook",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/binder_notebook/binder_notebook.gltf",
+    "bytes": 4309,
+    "sha256": "714596552fad383ae3ca76d42038b03a20b6864d6ef5bc6d12620ac21fef1b1e"
+   },
+   {
+    "file": "models/binder_notebook/textures/binder_notebook_nor_gl_1k.jpg",
+    "bytes": 319694,
+    "sha256": "24b18d9792c3816337d7d09b30aed400a887747ea6beb04b23612b6e1210a29e"
+   },
+   {
+    "file": "models/binder_notebook/textures/binder_notebook_diff_1k.jpg",
+    "bytes": 533256,
+    "sha256": "8591cce815138bd737c252dc12a4d9bf41bceb499ace7dbfef0725e64dadda2d"
+   },
+   {
+    "file": "models/binder_notebook/textures/binder_notebook_arm_1k.jpg",
+    "bytes": 507028,
+    "sha256": "c0bc38cd13e5ada9552c3a9b60f88c36acf9e672011d97d066a6c0148f01898a"
+   },
+   {
+    "file": "models/binder_notebook/binder_notebook.bin",
+    "bytes": 525488,
+    "sha256": "68e28e6fac708a6e172230c42debd990e48819566fa07f222415467b1034b9c0"
+   }
+  ]
+ },
+ "tea_set_01": {
+  "title": "Tea Set 01",
+  "author": "James Ray Cock, Rico Cilliers, Jurita Burger",
+  "page": "https://polyhaven.com/a/tea_set_01",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/tea_set_01/tea_set_01.gltf",
+    "bytes": 15836,
+    "sha256": "479b93c5e5f121994a5582b329132c70c2076b2990673f9169721541e5c389a2"
+   },
+   {
+    "file": "models/tea_set_01/tea_set_01.bin",
+    "bytes": 941776,
+    "sha256": "5ddd90f031a71832842f9030c2f7f0aa07b2c96f3d3cc4aa5cfaa5dbb14aa7b0"
+   },
+   {
+    "file": "models/tea_set_01/textures/tea_set_01_nor_gl_1k.jpg",
+    "bytes": 255598,
+    "sha256": "0b3d5998d1d60a46a9807ccdbc8245464de4ba479bbca3eda6257575dc25b342"
+   },
+   {
+    "file": "models/tea_set_01/textures/tea_set_01_diff_1k.jpg",
+    "bytes": 509631,
+    "sha256": "110eb0aa11b6f532792e8b161cbe8e7a9a2b94694f217b4d9745fe32f3945ed8"
+   },
+   {
+    "file": "models/tea_set_01/textures/tea_set_01_arm_1k.jpg",
+    "bytes": 559750,
+    "sha256": "160661eccada2ab02a78d4957ca804921d31633489433517f20f34f0db7ef502"
+   }
+  ]
+ },
+ "vintage_electric_kettle": {
+  "title": "Vintage Electric Kettle",
+  "author": "SV Garip",
+  "page": "https://polyhaven.com/a/vintage_electric_kettle",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/vintage_electric_kettle/vintage_electric_kettle.gltf",
+    "bytes": 4801,
+    "sha256": "c03d2ef0e9f46eb06a1ccef6ff78d7baf83e76808e31d7016505e3ee0a416859"
+   },
+   {
+    "file": "models/vintage_electric_kettle/textures/vintage_electric_kettle_nor_gl_1k.jpg",
+    "bytes": 624432,
+    "sha256": "7723e22b77b73c6cc20d2593849d56cc64ee5c8e54bacf3bf8b2f4dd4f2ffaf0"
+   },
+   {
+    "file": "models/vintage_electric_kettle/textures/vintage_electric_kettle_diff_1k.jpg",
+    "bytes": 584337,
+    "sha256": "eee3052a610f24055f7b25749cfaf64016a5621afcff931fe513ab62c0a829f3"
+   },
+   {
+    "file": "models/vintage_electric_kettle/textures/vintage_electric_kettle_arm_1k.jpg",
+    "bytes": 756927,
+    "sha256": "ff683e24348d6319edf7bd5a14659a846d3008ae614bf966d4db23fc156b5e0c"
+   },
+   {
+    "file": "models/vintage_electric_kettle/vintage_electric_kettle.bin",
+    "bytes": 416612,
+    "sha256": "6be39ebc1893feaef3aa05bec6d2bf069af65fec0c1500422aaedf14357dab59"
+   }
+  ]
+ },
+ "potted_plant_02": {
+  "title": "Potted Plant 02",
+  "author": "Rico Cilliers",
+  "page": "https://polyhaven.com/a/potted_plant_02",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/potted_plant_02/potted_plant_02.gltf",
+    "bytes": 6653,
+    "sha256": "c533dcce0d1aa4379eb7db04601a04983f8df2422b28578de922655a416e64a9"
+   },
+   {
+    "file": "models/potted_plant_02/textures/potted_plant_02_leaves_diff_1k.jpg",
+    "bytes": 167700,
+    "sha256": "3643dce6e6c0a9f40129bd837ec1a11802e8f43ea43cb29e58219d82e0ac632b"
+   },
+   {
+    "file": "models/potted_plant_02/potted_plant_02.bin",
+    "bytes": 1852244,
+    "sha256": "9c9812482c78a59789ed32fa842b4cbd9365e09c900c31ebb998e5efe627fe97"
+   },
+   {
+    "file": "models/potted_plant_02/textures/potted_plant_02_pot_rough_1k.jpg",
+    "bytes": 114886,
+    "sha256": "4e92ad8ee0f098050785d9a025e2c5a7d55bc7a7f7e1916cc7627fc7824a938f"
+   },
+   {
+    "file": "models/potted_plant_02/textures/potted_plant_02_leaves_rough_1k.jpg",
+    "bytes": 102396,
+    "sha256": "ac8959f70c0e91e77f3cd6fd3f73578b8aed64ac6c33fc34ac027a4e88276960"
+   },
+   {
+    "file": "models/potted_plant_02/textures/potted_plant_02_pot_diff_1k.jpg",
+    "bytes": 155244,
+    "sha256": "684949bf24821d7e951d46915366b5a388d2e4ccaaa9d5284e718c83604705e9"
+   },
+   {
+    "file": "models/potted_plant_02/textures/potted_plant_02_leaves_nor_gl_1k.jpg",
+    "bytes": 127232,
+    "sha256": "e0fe090ff7a511729c9bbe59df7288b400430fdab178529443dec75e0f06007d"
+   },
+   {
+    "file": "models/potted_plant_02/textures/potted_plant_02_pot_nor_gl_1k.jpg",
+    "bytes": 108343,
+    "sha256": "981a68721c8b7b9ac26b96d0210334599d5e8f529362f505082c071a0a58e86c"
+   }
+  ]
+ },
+ "potted_plant_04": {
+  "title": "Potted Plant 04",
+  "author": "James Ray Cock",
+  "page": "https://polyhaven.com/a/potted_plant_04",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/potted_plant_04/potted_plant_04.gltf",
+    "bytes": 7081,
+    "sha256": "b3a3bc3e97da75844999c4da07b7104b6c023f729a7c045979929b9504184339"
+   },
+   {
+    "file": "models/potted_plant_04/potted_plant_04.bin",
+    "bytes": 241800,
+    "sha256": "158c1d27503d4845eb3573f00c01ae3f4f77f1d6ca8754c67bf1762745946f7f"
+   },
+   {
+    "file": "models/potted_plant_04/textures/potted_plant_04_nor_gl_1k.jpg",
+    "bytes": 817786,
+    "sha256": "66e4627f6691a2d8104a6c53a39b41daddbd5bad8103e73f372c39166a3dcb07"
+   },
+   {
+    "file": "models/potted_plant_04/textures/potted_plant_04_arm_1k.jpg",
+    "bytes": 478413,
+    "sha256": "7f3288345570ef700c851ea382ed267490ffc8c901ccc31f2ec5507e4d098e48"
+   },
+   {
+    "file": "models/potted_plant_04/textures/potted_plant_04_diff_1k.jpg",
+    "bytes": 577545,
+    "sha256": "8693a971557fbafb12a24a2e23c1a04ab6b04ecdc4d26808c5ad3516a4971f24"
+   }
+  ]
+ },
+ "desk_lamp_arm_01": {
+  "title": "Desk Lamp Arm 01",
+  "author": "Yann Kervran, Kuutti Siitonen",
+  "page": "https://polyhaven.com/a/desk_lamp_arm_01",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/desk_lamp_arm_01/desk_lamp_arm_01.gltf",
+    "bytes": 4453,
+    "sha256": "2ac8389afc1519449a9cfdf7efd9fa36780a2177bb47ab58f7a7dda7d247dc8c"
+   },
+   {
+    "file": "models/desk_lamp_arm_01/textures/desk_lamp_arm_01_nor_gl_1k.jpg",
+    "bytes": 651826,
+    "sha256": "feefedc3835ecef3634e97a24977451671f8f57747a023f48cd14c84bc73513a"
+   },
+   {
+    "file": "models/desk_lamp_arm_01/textures/desk_lamp_arm_01_arm_1k.jpg",
+    "bytes": 780379,
+    "sha256": "206404c79fb7dcf8e2c4558c13544342f87d2190526231a1750c3c9adc256fbc"
+   },
+   {
+    "file": "models/desk_lamp_arm_01/textures/desk_lamp_arm_01_diff_1k.jpg",
+    "bytes": 702522,
+    "sha256": "159eb178aba3271bd555cbe07ca36431d8af9a006f0b8e9d8c67030cbdc9e4d3"
+   },
+   {
+    "file": "models/desk_lamp_arm_01/desk_lamp_arm_01.bin",
+    "bytes": 736804,
+    "sha256": "07f34e32abecbaa63d28b9d12d6a0eb82b775a0f50c92327655909d72ff8489b"
+   }
+  ]
+ },
+ "telescope": {
+  "title": "Vintage Brass Spyglass Telescope",
+  "author": "Renend Studio",
+  "page": "https://sketchfab.com/3d-models/vintage-brass-spyglass-telescope-203d3b41fad94f008d29b4e0d9857c58",
+  "licence": "CC BY 4.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/telescope/license.txt",
+    "bytes": 766,
+    "sha256": "86d7e6b168bd9800f667f99a2102246654426a2a7d7e5247b180f43039b7f2c4"
+   },
+   {
+    "file": "models/telescope/scene.bin",
+    "bytes": 1963344,
+    "sha256": "159527e58b74e8ca3174703c03ff89653c333247ab8a098c69b3f12732ca8c5e"
+   },
+   {
+    "file": "models/telescope/scene.gltf",
+    "bytes": 5629,
+    "sha256": "f5c35f366bd38b04e452c069824f8852c0ac169f478768a239ae36eaa28d1a78"
+   },
+   {
+    "file": "models/telescope/textures/Mat_SpyglassBaked_baseColor.png",
+    "bytes": 3695965,
+    "sha256": "a393066b12ae49b8def421e58528542b3f35999ec4d1cd3de9885fcd9b00231b"
+   },
+   {
+    "file": "models/telescope/textures/Mat_SpyglassBaked_metallicRoughness.png",
+    "bytes": 1870551,
+    "sha256": "a89374e05c4a7d03c21e0cd8beeec9f2382efebe364d7c679358fe163caf7436"
+   },
+   {
+    "file": "models/telescope/textures/Mat_SpyglassBaked_normal.png",
+    "bytes": 2384055,
+    "sha256": "00ab7e11c5fcb14b6905342b4469017f36db7a9f72ac128589f831e4f9bbb615"
+   }
+  ]
+ },
+ "armillary": {
+  "title": "Armillary sphere (astrolabe)",
+  "author": "Stellarator",
+  "page": "https://sketchfab.com/3d-models/armillary-sphere-astrolabe-d9c7e19aeef940fcac65efc964534a9c",
+  "licence": "CC BY 4.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/armillary/license.txt",
+    "bytes": 740,
+    "sha256": "54881445672f95a8992eb55b58f04ce1fac2597e51696280067bf10d6cb8ee93"
+   },
+   {
+    "file": "models/armillary/scene.bin",
+    "bytes": 4651360,
+    "sha256": "4263b1719b08e35367aeb34d32a99fa3df15d50c5ca09b70c02d60a0ce262fd3"
+   },
+   {
+    "file": "models/armillary/scene.gltf",
+    "bytes": 27017,
+    "sha256": "f2a32b51a53a5b3d78e583c92efe5b68eafe05f0da3225a5ab6cfa1e260a36bd"
+   },
+   {
+    "file": "models/armillary/textures/base_wood_baseColor.png",
+    "bytes": 925995,
+    "sha256": "c5cf6271d41e9b7263409f75cb100c85f1ba51278d65d9a74d5fa3c0f6f0baf0"
+   },
+   {
+    "file": "models/armillary/textures/base_wood_metallicRoughness.png",
+    "bytes": 863051,
+    "sha256": "1dda08a3a51311bf436a8f09c3b7709a83950b6c5ccaa3dfcd6c0012f8239c1c"
+   },
+   {
+    "file": "models/armillary/textures/base_wood_normal.png",
+    "bytes": 1230335,
+    "sha256": "f846a22e087fe3c3b58e030f71d4a62bfe73484a33cd59215dc5caeebc898a91"
+   },
+   {
+    "file": "models/armillary/textures/brass_baseColor.png",
+    "bytes": 4507571,
+    "sha256": "d8ecfefb08815b3a420105a47f6ab94ff1f2c117a55c1e48a1825ec4972e1622"
+   },
+   {
+    "file": "models/armillary/textures/brass_metallicRoughness.png",
+    "bytes": 3741642,
+    "sha256": "2340f0e70961f8ccf1da6e8379f4bddff056a9977a78ae1cdf4237414400a10b"
+   },
+   {
+    "file": "models/armillary/textures/brass_normal.png",
+    "bytes": 3559740,
+    "sha256": "7ac4922a0fac6c19af990ef2856c7ec0c451bf0f42fb58f7e6130a8c7777311c"
+   },
+   {
+    "file": "models/armillary/textures/earth_baseColor.png",
+    "bytes": 1786180,
+    "sha256": "9c2419329dca13e1f13000ea761405fedc9706b904fa83860f2fc48eb054e079"
+   },
+   {
+    "file": "models/armillary/textures/earth_metallicRoughness.png",
+    "bytes": 222,
+    "sha256": "2aa4a652daebe8f61384fccc05659fe21df66b8fed6fd36fd25b45acd266170f"
+   },
+   {
+    "file": "models/armillary/textures/earth_normal.png",
+    "bytes": 937949,
+    "sha256": "07f148969d70abf2c776a09b24f366846662986d3e4e5a4e90db8268c0ce6f53"
+   },
+   {
+    "file": "models/armillary/textures/material_baseColor.png",
+    "bytes": 1665317,
+    "sha256": "ae0c3fb92e0ea722821ae152d91b00f497212c0d4ba90efb2684c66a03039d24"
+   },
+   {
+    "file": "models/armillary/textures/material_metallicRoughness.png",
+    "bytes": 559765,
+    "sha256": "acc921412f23f8e7f31979922616c7d8b125cd20dc2d2cd05b90d2c09781a336"
+   },
+   {
+    "file": "models/armillary/textures/material_normal.png",
+    "bytes": 371627,
+    "sha256": "e9d99e7c7e6ee92edcafd5de1b1e369aa465659c8f542a9f41aa175968f6ff2d"
+   },
+   {
+    "file": "models/armillary/textures/moon_baseColor.png",
+    "bytes": 1804948,
+    "sha256": "95a9e4c585e67635024b30875bf4e4c7563ca0b81ce6689c98b95f015fb1ec3d"
+   },
+   {
+    "file": "models/armillary/textures/moon_metallicRoughness.png",
+    "bytes": 604145,
+    "sha256": "99198e587e7cd2f09568507638450c80a406afadb74c2ab6646065ead8ac5735"
+   },
+   {
+    "file": "models/armillary/textures/moon_normal.png",
+    "bytes": 1992753,
+    "sha256": "ac14cf9af16ff46a2dec479e8075fafe36ff2bc36acb39638d522260a0999869"
+   }
+  ]
+ },
+ "day-world.jpg": {
+  "title": "Blue Marble Next Generation, August 2004, with topography and bathymetry",
+  "author": "NASA Earth Observatory",
+  "page": "https://visibleearth.nasa.gov/images/73776/august-blue-marble-next-generation-w-topography-and-bathymetry",
+  "licence": "Public domain",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/day-world.jpg",
+    "bytes": 2308163,
+    "sha256": "f76d7b94445e8975a755c849ddaa93ed07b7e01118fb0b7e6bc5546a68c18d5c"
+   }
+  ]
+ },
+ "night-world.jpg": {
+  "title": "Black Marble 2016",
+  "author": "NASA Earth Observatory",
+  "page": "https://earthobservatory.nasa.gov/images/144898/earth-at-night-black-marble-2016-color-maps",
+  "licence": "Public domain",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/night-world.jpg",
+    "bytes": 8106233,
+    "sha256": "230aac448ae68c358be433dd518888cccb3a85ccf66f7b44326441c324ad6725"
+   }
+  ]
+ }
+}

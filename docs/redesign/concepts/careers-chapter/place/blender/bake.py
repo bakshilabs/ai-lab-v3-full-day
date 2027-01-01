@@ -12,7 +12,8 @@
 #   env.npy         the place all round, for what shines; back.npy the view outside, from the place's first camera
 #   state.pkl       the key light, the lamps that also shine on live things, and the brightness of the picture
 #
-# only= bakes some sets again and keeps the rest of the last run.
+# only= bakes some sets again and keeps the rest of the last run. to=<full path of a folder> writes a trial bake there, and export.py
+# does not see it.
 import math
 import os
 import sys
@@ -416,7 +417,7 @@ def bake(place, w):
     table = place.table
     state = w.get('state', place.states[0])
     samples = int(w.get('samples', 512))
-    out = os.path.join(place.out, 'light-' + state)
+    out = w.get('to') or os.path.join(place.out, 'light-' + state)
     os.makedirs(out, exist_ok=True)
     only = w['only'].split(',') if 'only' in w else None
     done = place.load('pieces.pkl')
@@ -530,7 +531,7 @@ def bake(place, w):
         if lamp.data.type == 'AREA':
             row.update(kind='spot', toward=turn(lamp.matrix_world.to_3x3() @ Vector((0, 0, -1))), angle=1.35, soft=1, power=float(lamp.data.energy / math.pi))
         info['lamps'].append(row)
-    place.save(f'light-{state}/state.pkl', info)
+    place.save(os.path.join(out, 'state.pkl'), info)
     say(f'READY: {state}')
 
 

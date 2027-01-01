@@ -1,0 +1,6 @@
+{
+  "polyhaven": {
+    "textures": { "plywood": "1k", "smooth_concrete_floor": "1k", "factory_brick": "1k" },
+    "models": { "potted_plant_04": "1k", "metal_stool_02": "1k" }
+  }
+}

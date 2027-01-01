@@ -1,6 +1,7 @@
 // compare.mjs: sets a browser picture beside the Cycles still from the same camera and measures them, square by square (section 4.4 of the brief).
 //   node <this file> still=<picture> page=<picture> [out=<sheet.jpg>] [square=32]
-// The brief's limits: no square of 32 dots differs by more than 15 parts in 100 of full brightness, and the mean difference is under 6.
+// The limits: the mean difference is under 6, and no square of 32 dots differs by more than 15 parts in 100 of full brightness. Where the mean is
+// under 4, up to 12 such squares pass (the main session's decision, 1 January 2027).
 import { readFile } from 'node:fs/promises';
 import { browser } from '../shell/serve.mjs';
 import { words } from './open.mjs';
@@ -83,8 +84,11 @@ if (told.wrong) {
   console.log(`STOPPED: ${told.wrong}`);
   process.exitCode = 1;
 } else {
+  const most = told.mean < 4 ? 12 : 0;
+  const good = told.mean < 6 && told.bad <= most;
   console.log(`mean difference ${told.mean.toFixed(2)} parts in 100 (limit 6)`);
-  console.log(`squares over 15 parts in 100: ${told.bad} of ${told.squares} (limit 0); the largest is ${told.largest.toFixed(1)}`);
+  console.log(`squares over 15 parts in 100: ${told.bad} of ${told.squares} (limit ${most} at this mean); the largest is ${told.largest.toFixed(1)}`);
+  console.log(good ? 'good: the page passes' : 'FAULT: the page does not pass');
   console.log(`fine detail of the page against the still: ${told.sharp.toFixed(2)} (1 is the same)`);
   for (const s of told.worst) {
     console.log(`  square at ${s.x * (words.square || 32)}, ${s.y * (words.square || 32)}: ${s.v.toFixed(1)}`);

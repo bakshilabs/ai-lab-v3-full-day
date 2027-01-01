@@ -17,6 +17,8 @@ python3 -I KIT/blender/run.py KIT/blender/export.py place=<place>/blender/build.
 
 `bake.py` is run once for each light state. `prepare.py` is run again after every change of the shapes, and then every state is baked again. `bake.py … only=floor,grid` bakes some parts again and keeps the rest. A bake can take longer than ten minutes, so start it in the background.
 
+Start every Blender job through `run.py`: a bake or a picture on the graphics card waits by itself until a slot is free, the job that has waited longest goes first, and `prepare.py`, `export.py`, `check.py` and `sheet.py` need no slot. There is one slot now (`COUNT` in `run.py`), because more than one bake at a time has not been shown to be safe.
+
 To look at a place and to check it:
 
 ```
@@ -92,7 +94,7 @@ nextPlace('./town/quay/web/');                    // the next level's place is f
 
 The proof scene has been built, baked in two light states, loaded, measured and pictured. Speed, loading, file sizes, triangles, dots, the change from morning to night and a person walking through light and shade work. The mean difference from Cycles is between 2.5 and 3.5 parts in 100 (limit 6).
 
-Two measures still fail. Between 3 and 11 squares of 3,600 differ from Cycles by more than 15 parts in 100 (largest 19.9), and a few small baked shapes that no camera sees well are black. `proof/lantern/NOTES.md` gives every measure and the cause of each fault.
+Two limits were set by the main session on 1 January 2027. `compare.mjs` passes a picture with up to 12 squares that differ by more than 15 parts in 100, if the mean difference is under 4; above that mean no such square passes. `check.py` counts a black baked shape as a fault only if a camera sees more than 15 parts in 100 of it. `proof/lantern/NOTES.md` gives every measure and the cause of each fault.
 
 - Reflections come from one all-round picture, drawn from `env_at`. A thing that stands close to a shiny surface is therefore reflected in slightly the wrong place, or not at all.
 - Coloured glass made by `kit.pane()` is drawn twice, so each coloured sheet costs one more piece.

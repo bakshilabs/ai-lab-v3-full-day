@@ -1,6 +1,6 @@
 // The materials and shapes of Lookout Ridge. Everything in the room is made of blocks with softened edges, so that every edge catches a line of light,
 // and every material answers light in its own way: wool scatters it, copper and steel throw it back, timber shows its grain, glass reflects.
-//   mat(hex, o)     o: tex (a picture below), rep (repeats for each metre), rough, metal, bump, wool (0 to 1), coat (a varnish), em and emk (light of its own), op, side
+//   mat(hex, o)     o: tex (a picture below), rep (repeats for each metre), rough, metal, bump, wool (0 to 1), coat (a varnish), em and emk (light of its own), op, side, table (how much of the table's ripples it takes: 1, and less for people, whose skin and hair must keep their own colours)
 //   glow(hex, k)    brighter than white, so that it glows;   sun(o)  the yellow of what can be pressed, never dim and never glowing
 //   rbox, cyl, ball, ring, lathe   the shapes;   canvasTex(w, h, draw)   a picture that can be drawn again with .redraw()
 // Every lit material also takes the moving ripples of light that the Orbit Table throws (RIP).
@@ -20,9 +20,9 @@ const RIPPLE_ADD = `
 { vec3 orD = orAt - vOW; float orL = length(orD); vec3 orN = normalize((viewMatrix * vec4(orD, 0.0)).xyz); vec3 orU = -orD / max(orL, 0.001);
   float orUp = smoothstep(-0.12, 0.22, orU.y); float orW = orWater(orU.xz / (abs(orU.y) + 0.45) * 0.62, orT * 0.42);
   totalEmissiveRadiance += diffuseColor.rgb * orC * (0.35 + 1.5 * orW) * max(dot(normal, orN), 0.0) * orUp * orK / (0.7 + orL * orL); }`;
-function ripples(m) { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, RIP);
+function ripples(m, part = 1) { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, RIP);
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOW;').replace('#include <project_vertex>', '#include <project_vertex>\nvOW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${RIPPLE}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${RIPPLE_ADD}`); }; m.customProgramCacheKey = () => 'lookout-ripples'; return m; }
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${RIPPLE}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${RIPPLE_ADD.replace('* orK /', `* orK * ${part.toFixed(2)} /`)}`); }; m.customProgramCacheKey = () => `lookout-ripples-${part}`; return m; }
 
 // ---- small pictures, drawn in greys, that a material's own colour tints ------------------------------------------------------------------------
 const PICS = {
@@ -52,7 +52,7 @@ export function tex(name, rep = 1, data = false) { const k = `${name}|${rep}|${d
 export function mat(hex, o = {}) { const k = JSON.stringify([hex, o]); if (cache.has(k)) return cache.get(k); const P = o.wool || o.coat, m = new THREE[P ? 'MeshPhysicalMaterial' : 'MeshStandardMaterial']({ color: hex, roughness: o.rough ?? (o.wool ? 0.95 : 0.7), metalness: o.metal ?? 0 });
   if (o.tex) { m.map = tex(o.tex, o.rep ?? 1); if (o.bump) { m.bumpMap = tex(o.tex, o.rep ?? 1, true); m.bumpScale = o.bump; } } if (o.wool) { m.sheen = o.wool; m.sheenRoughness = 0.55; m.sheenColor = new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), 0.45); } if (o.coat) { m.clearcoat = o.coat; m.clearcoatRoughness = 0.22; }
   if (o.em) { m.emissive = new THREE.Color(o.em); m.emissiveIntensity = o.emk ?? 1; } if (o.op !== undefined) { m.transparent = true; m.opacity = o.op; m.depthWrite = false; } if (o.side) m.side = o.side === 'double' ? THREE.DoubleSide : THREE.BackSide;
-  ripples(m); cache.set(k, m); return m; }
+  ripples(m, o.table ?? 1); cache.set(k, m); return m; }
 export function glow(hex, k = 1, op) { const key = `g${hex}${k}${op}`; if (cache.has(key)) return cache.get(key); const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), fog: false }); if (op !== undefined) { m.transparent = true; m.opacity = op; m.depthWrite = false; } cache.set(key, m); return m; }
 // The yellow of a thing that can be pressed. Most of its light is its own, so that it is the same yellow in a dark room and at noon; it never glows
 export const sun = (o = {}) => new THREE.MeshStandardMaterial({ color: '#7a5a10', roughness: 0.42, emissive: new THREE.Color('#ffc52e'), emissiveIntensity: o.k ?? 0.72 });

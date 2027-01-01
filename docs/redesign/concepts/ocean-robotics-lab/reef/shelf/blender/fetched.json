@@ -1,0 +1,447 @@
+{
+ "damp_beach_sand": {
+  "title": "Damp Beach Sand",
+  "author": "Dimitrios Savva",
+  "page": "https://polyhaven.com/a/damp_beach_sand",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "textures/damp_beach_sand/Diffuse.jpg",
+    "bytes": 3249410,
+    "sha256": "d87190deb69254dea4722cb5a017b98f3e022185a9d67ddb53d1576e5416ddf8"
+   },
+   {
+    "file": "textures/damp_beach_sand/nor_gl.jpg",
+    "bytes": 3345218,
+    "sha256": "ca664b7737f4c75093300407df6f2b0f476f577ac3bce2c7f013760e50269efa"
+   },
+   {
+    "file": "textures/damp_beach_sand/Rough.jpg",
+    "bytes": 2643271,
+    "sha256": "9b96ef8971f7899dcaaa371b058eb6a855d2018ce4c73c03d309d2e457564d69"
+   }
+  ]
+ },
+ "namaqualand_boulder_02": {
+  "title": "Namaqualand Boulder 02",
+  "author": "Greg Zaal, Rico Cilliers",
+  "page": "https://polyhaven.com/a/namaqualand_boulder_02",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/namaqualand_boulder_02/namaqualand_boulder_02.gltf",
+    "bytes": 2818,
+    "sha256": "3c41b5946cd5b208673ec481a3969047665688b2fab1de99b57a7b4eedde099b"
+   },
+   {
+    "file": "models/namaqualand_boulder_02/namaqualand_boulder_02.bin",
+    "bytes": 2297768,
+    "sha256": "0f6daa7ec9b1a92207c0b09b737ff1eec904aebc1c1eada778afa6e5eacd55c0"
+   },
+   {
+    "file": "models/namaqualand_boulder_02/textures/namaqualand_boulder_02_nor_gl_1k.jpg",
+    "bytes": 1031460,
+    "sha256": "2407a9915ea0cf42b164d42f548618145da892b948327fff67bef6123790a5d7"
+   },
+   {
+    "file": "models/namaqualand_boulder_02/textures/namaqualand_boulder_02_arm_1k.jpg",
+    "bytes": 796910,
+    "sha256": "e67643f5de3e2bfdd07fae1137eff0b9d86745a8c60ccac7e64b62e85ae9cee0"
+   },
+   {
+    "file": "models/namaqualand_boulder_02/textures/namaqualand_boulder_02_diff_1k.jpg",
+    "bytes": 1010348,
+    "sha256": "e567620fa04906e023e3d3b49860dd32db39b368d72ecfc10ad005945fd4034d"
+   }
+  ]
+ },
+ "namaqualand_boulder_03": {
+  "title": "Namaqualand Boulder 03",
+  "author": "Jenelle van Heerden, Dario Barresi",
+  "page": "https://polyhaven.com/a/namaqualand_boulder_03",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/namaqualand_boulder_03/namaqualand_boulder_03.gltf",
+    "bytes": 2823,
+    "sha256": "14560936aaad68da0c0fc549b54c67bba4cd573dfe5b07f92835b9ca044a0092"
+   },
+   {
+    "file": "models/namaqualand_boulder_03/textures/namaqualand_boulder_03_diff_1k.jpg",
+    "bytes": 867015,
+    "sha256": "cd1a44c22932eb18a5989474f60bdccd622a1fdb0854fd69899a32ab8efe3bd4"
+   },
+   {
+    "file": "models/namaqualand_boulder_03/textures/namaqualand_boulder_03_nor_gl_1k.jpg",
+    "bytes": 851531,
+    "sha256": "c4c1d34d5fe79fdda70ddf1dc52046f3bb6002576d75c9a4643403c0ecdc55f4"
+   },
+   {
+    "file": "models/namaqualand_boulder_03/namaqualand_boulder_03.bin",
+    "bytes": 1450268,
+    "sha256": "d24151021ed310fe3207f1b5964bff22b583e77d2617427a88b5dcbc0447a475"
+   },
+   {
+    "file": "models/namaqualand_boulder_03/textures/namaqualand_boulder_03_arm_1k.jpg",
+    "bytes": 607318,
+    "sha256": "604806ac2a67d6ae97d7bdeea2a0c859eac2cc42a08af480abdec70fd0385cf5"
+   }
+  ]
+ },
+ "namaqualand_boulder_05": {
+  "title": "Namaqualand Boulder 05",
+  "author": "Jenelle van Heerden, Dario Barresi",
+  "page": "https://polyhaven.com/a/namaqualand_boulder_05",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/namaqualand_boulder_05/namaqualand_boulder_05.gltf",
+    "bytes": 2872,
+    "sha256": "f8e5fd8fd981e889d621ba4e53170a52c47cd3053b8748ee7025ed1083f36a5f"
+   },
+   {
+    "file": "models/namaqualand_boulder_05/textures/namaqualand_boulder_05_arm_1k.jpg",
+    "bytes": 713844,
+    "sha256": "1466c8467188f54c2fb655b05f9e1d0a9a93a366f3cd45878bcf6905487c5f3e"
+   },
+   {
+    "file": "models/namaqualand_boulder_05/textures/namaqualand_boulder_05_nor_gl_1k.jpg",
+    "bytes": 1099873,
+    "sha256": "027359a8a79febee925cc29af3106cc12bdeed5bc91cb26f1d88f589c77f448d"
+   },
+   {
+    "file": "models/namaqualand_boulder_05/namaqualand_boulder_05.bin",
+    "bytes": 2015628,
+    "sha256": "a60ade71de8612c873f9112159ed5d93dcba58979007a0915bc10d551a9ed03c"
+   },
+   {
+    "file": "models/namaqualand_boulder_05/textures/namaqualand_boulder_05_diff_1k.jpg",
+    "bytes": 867775,
+    "sha256": "58d1fba55e16a56fe2d6e016ac75bcddfbc3bb2273ca8c9127f1de497c54db2a"
+   }
+  ]
+ },
+ "boulder_01": {
+  "title": "Boulder 01",
+  "author": "Rico Cilliers",
+  "page": "https://polyhaven.com/a/boulder_01",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/boulder_01/boulder_01.gltf",
+    "bytes": 2773,
+    "sha256": "51487934db898b4c24072780a451e34eca5c02e3ada24a62bbc600bbc4019e92"
+   },
+   {
+    "file": "models/boulder_01/textures/boulder_01_arm_1k.jpg",
+    "bytes": 659386,
+    "sha256": "c57187c5746b6be913fa53846cb44ff78743e7ca5000f131c9627b99563c2b87"
+   },
+   {
+    "file": "models/boulder_01/textures/boulder_01_diff_1k.jpg",
+    "bytes": 987467,
+    "sha256": "c38f0e918f6dc16b8d386ba3cdd89805c78320c119a1ceec85856f82b09a65b8"
+   },
+   {
+    "file": "models/boulder_01/boulder_01.bin",
+    "bytes": 2938808,
+    "sha256": "7f5b06503d62bd95bfe9c6b8a354a5cc8ff04a4d271a8cf87a3e3125db4232d7"
+   },
+   {
+    "file": "models/boulder_01/textures/boulder_01_nor_gl_1k.jpg",
+    "bytes": 1183552,
+    "sha256": "0810cf6e89d89bb6eb065b4d2e2855288f5dcbd2c15c6e40ab90d462021b50aa"
+   }
+  ]
+ },
+ "namaqualand_cliff_01": {
+  "title": "Namaqualand Cliff 01",
+  "author": "Jenelle van Heerden, Rico Cilliers",
+  "page": "https://polyhaven.com/a/namaqualand_cliff_01",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/namaqualand_cliff_01/namaqualand_cliff_01.gltf",
+    "bytes": 2848,
+    "sha256": "cd225f3d1e088bd358fe5c426963d335eda9d8b78f084c555abf809b32b8cc85"
+   },
+   {
+    "file": "models/namaqualand_cliff_01/textures/namaqualand_cliff_01_nor_gl_1k.jpg",
+    "bytes": 975864,
+    "sha256": "0a7f41c277c963a4300a83fe63adf2f7b74642e6285ea7c7db159b8e9a184a4d"
+   },
+   {
+    "file": "models/namaqualand_cliff_01/namaqualand_cliff_01.bin",
+    "bytes": 2179752,
+    "sha256": "401ecb3bcd3cdb655fa971a3db3a460055911fb35a3b18eaaeae0d860358ddda"
+   },
+   {
+    "file": "models/namaqualand_cliff_01/textures/namaqualand_cliff_01_diff_1k.jpg",
+    "bytes": 702723,
+    "sha256": "188303dfc45530c2ed4d73be4b3c4fb3257c5fdbae9bc32a60af3688bf58162d"
+   },
+   {
+    "file": "models/namaqualand_cliff_01/textures/namaqualand_cliff_01_arm_1k.jpg",
+    "bytes": 683173,
+    "sha256": "42accffb1ad7d9a4faa8caada34427220ed3d90bf65eafcdd1bbed420d8dae2a"
+   }
+  ]
+ },
+ "namaqualand_stones_01": {
+  "title": "Namaqualand Stones 01",
+  "author": "Greg Zaal, Jenelle van Heerden",
+  "page": "https://polyhaven.com/a/namaqualand_stones_01",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/namaqualand_stones_01/namaqualand_stones_01.gltf",
+    "bytes": 8681,
+    "sha256": "680f5de5895379682d5c08b4e768c91b8225ffc88ddbb979c052df4b452889cd"
+   },
+   {
+    "file": "models/namaqualand_stones_01/textures/namaqualand_stones_01_arm_1k.jpg",
+    "bytes": 694449,
+    "sha256": "03fe5cc74dd04f81ba52dc0b0be236bd825d9f811b20c0622ec71296e33ffca7"
+   },
+   {
+    "file": "models/namaqualand_stones_01/textures/namaqualand_stones_01_nor_gl_1k.jpg",
+    "bytes": 1091306,
+    "sha256": "94dd39818d510b6db680866eec82ffb1afafb4058c521b2722e906042576f842"
+   },
+   {
+    "file": "models/namaqualand_stones_01/namaqualand_stones_01.bin",
+    "bytes": 1599304,
+    "sha256": "435e06e2dbe6f9d1a7eceffb2f95abd24f330714bcc9cc7502519ac592881e77"
+   },
+   {
+    "file": "models/namaqualand_stones_01/textures/namaqualand_stones_01_diff_1k.jpg",
+    "bytes": 761118,
+    "sha256": "d7e5de69810c991fd71df0edd0d2c40408b906ab72a7263ca02ea8118d75ce74"
+   }
+  ]
+ },
+ "hyacinthus.glb": {
+  "title": "Madrepora hyacinthus",
+  "author": "The Smithsonian Institution",
+  "page": "https://3d-api.si.edu/voyager/3d_package:1a0a3b2d-5ef6-4bc0-af39-0a35d95f1f01",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/hyacinthus.glb",
+    "bytes": 3328856,
+    "sha256": "7db2b76f0facf87c0255c31cbd10d539a7d84dd130b2cdcc9d99b400a744741a"
+   }
+  ]
+ },
+ "cytherea.glb": {
+  "title": "Madrepora cytherea",
+  "author": "The Smithsonian Institution",
+  "page": "https://3d-api.si.edu/voyager/3d_package:ad22ed7a-d030-4162-8880-e9cd65232514",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/cytherea.glb",
+    "bytes": 4244612,
+    "sha256": "20563502ece6c714c6a8853fa7add4d8dc4e3897d77f27aff1c93fda3c78a114"
+   }
+  ]
+ },
+ "surculosa.glb": {
+  "title": "Madrepora surculosa",
+  "author": "The Smithsonian Institution",
+  "page": "https://3d-api.si.edu/voyager/3d_package:fb975479-5faf-4ab7-aaae-6fad92f7fd55",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/surculosa.glb",
+    "bytes": 3573556,
+    "sha256": "f1f3c3c4d016bae494c96461ffc5addb01a0e436f43825d638a9c6a2f02c85d7"
+   }
+  ]
+ },
+ "formosa.glb": {
+  "title": "Madrepora formosa",
+  "author": "The Smithsonian Institution",
+  "page": "https://3d-api.si.edu/voyager/3d_package:03d6b38a-bf7d-4334-90c9-1f7b4c3041a9",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/formosa.glb",
+    "bytes": 3572736,
+    "sha256": "ee4daf7fbd9b305299d528325b36ab9761331cc2895b585438ef45fe71688ff9"
+   }
+  ]
+ },
+ "cervicornis.glb": {
+  "title": "Acropora cervicornis",
+  "author": "The Smithsonian Institution",
+  "page": "https://3d-api.si.edu/voyager/3d_package:31d1de41-2c76-46bd-8484-afb32e969431",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/cervicornis.glb",
+    "bytes": 3434576,
+    "sha256": "32edc038a4275380359f2880587890c1172a69bdc72f0f202d8c49332919b16f"
+   }
+  ]
+ },
+ "palmata.glb": {
+  "title": "Acropora palmata",
+  "author": "The Smithsonian Institution",
+  "page": "https://sketchfab.com/3d-models/8cb986313c824ac38c373c0fabd0805f",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/palmata.glb",
+    "bytes": 1187468,
+    "sha256": "b026166759e19e21062bd18add617a11ede840c11ad605ee9fbe5a0ab8a102bc"
+   }
+  ]
+ },
+ "diploria.glb": {
+  "title": "Diploria labyrinthiformis",
+  "author": "The Smithsonian Institution",
+  "page": "https://sketchfab.com/3d-models/cbbf64f211f84a7cb62887fec11f54fe",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/diploria.glb",
+    "bytes": 3661904,
+    "sha256": "e53912bf6bf2071293ec4b09117d6504c8bc4d76f3f66fcb09d82de7ea30d7de"
+   }
+  ]
+ },
+ "meandrina.glb": {
+  "title": "Pocillopora meandrina",
+  "author": "The Smithsonian Institution",
+  "page": "https://sketchfab.com/3d-models/990b08fd8cc94184b555283379642cc9",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/meandrina.glb",
+    "bytes": 3472592,
+    "sha256": "bfd1a32df4ae5a35921165b062bb5185b250991748a06d6f2d8619ccf9815ad1"
+   }
+  ]
+ },
+ "damicornis.glb": {
+  "title": "Pocillopora damicornis",
+  "author": "The Smithsonian Institution",
+  "page": "https://sketchfab.com/3d-models/c01291ce938e48b69b231ee16d690142",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/damicornis.glb",
+    "bytes": 3502108,
+    "sha256": "51760a8787c4dc7962707f7b9e981f2a78dd1f9367f8d062f895be7475279d48"
+   }
+  ]
+ },
+ "brassica.glb": {
+  "title": "Gemmipora brassica",
+  "author": "The Smithsonian Institution",
+  "page": "https://sketchfab.com/3d-models/8d7bbce5f0864f9c88f827dd3fe40430",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/brassica.glb",
+    "bytes": 1320136,
+    "sha256": "3f605f8c7ff119a61f96df5530e83a30d79713f27ad401e5f72d961ca3dd8e79"
+   }
+  ]
+ },
+ "violacea.glb": {
+  "title": "Distichopora violacea",
+  "author": "The Smithsonian Institution",
+  "page": "https://sketchfab.com/3d-models/01b8332d06eb4306b78bc85e66c108b2",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/violacea.glb",
+    "bytes": 2873696,
+    "sha256": "d8f8ba1bd61721085333647aae812195e86b92e3e2ab0694c7c94f3530fd6c99"
+   }
+  ]
+ },
+ "grandis.glb": {
+  "title": "Pocillopora grandis",
+  "author": "The Smithsonian Institution",
+  "page": "https://sketchfab.com/3d-models/ec6c9d4d94ba4d4ea68e34bc99ce5131",
+  "licence": "CC0 1.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/grandis.glb",
+    "bytes": 3695416,
+    "sha256": "b5941f1d4abd13ff2a0423f02062fa2fb8eac64b7e24840ffba2066dd0ed10e6"
+   }
+  ]
+ },
+ "fans.glb": {
+  "title": "Fan Coral Med",
+  "author": "Valery.Li",
+  "page": "https://sketchfab.com/3d-models/fan-coral-med-f438cf7717284f9ea70b8fbff89dc836",
+  "licence": "CC BY 4.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/fans.glb",
+    "bytes": 8161656,
+    "sha256": "f6ed6611b6d0f25553fa222ffb2fe49f0012c6f41ad26ec7601fe59bac70f44a"
+   }
+  ]
+ },
+ "tang-blue.glb": {
+  "title": "blue powder tang",
+  "author": "Major",
+  "page": "https://sketchfab.com/3d-models/blue-powder-tang-e5ce0c518ecf4631931d824b24b75e89",
+  "licence": "CC BY 4.0",
+  "changed": true,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "files/tang-blue.glb",
+    "bytes": 1732120,
+    "sha256": "448599b13a1d8524b94d16703df60a6bbd5005f8aefdd4bbf6c926a559378b8c"
+   }
+  ]
+ }
+}
