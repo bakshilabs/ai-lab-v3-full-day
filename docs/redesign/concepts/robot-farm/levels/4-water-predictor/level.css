@@ -218,3 +218,5 @@ html, body { background: #f1d9a8; }
 
 /* (PART-2-PLAN.md section 10) the bed's name keeps clear of the speaker button on a result card's corner */
 .bedpanel.ro { position: relative; } .bedpanel:has(> .spk-corner > .spk-btn) .ph { padding-left: 44px; }
+/* (the engagement round, RF-7) the turning outline round the soil probe while the child can push it in */
+#hud .probering { border-radius: 26px; pointer-events: auto; cursor: pointer; background: transparent; touch-action: none; z-index: 5; }

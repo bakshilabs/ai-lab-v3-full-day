@@ -17,6 +17,7 @@ import { mission } from '../../../explorer/record.js';
 import { speakable } from '../../../explorer/speak.js';
 import { REWARDS } from '../../game/rewards-data.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
+import { heldBreath, mark } from '../../farm/engage.js';   // the engagement round (MU-d)
 import { TRIM } from '../../farm/robots.js';
 import { buildSupper, CAMS, TABLE, pxSize, headAt, onPage } from './scene.js';
 import { pages, firstLast, tradeoff } from './book.js';
@@ -220,6 +221,7 @@ async function stepQuiz(n = 0) { clearBook(); S.book.visible = true; bookOff(); 
 async function stepReveal(instant = false) { farm.step = 'reveal'; says([]); setTray([]); clearBook(); bookOff(); S.book.visible = true; talkOn = false; hush(0.25); lookCam();
   if (instant) { s.eye = [...CAMS.wide.eye]; s.at = [...CAMS.wide.at]; s.fov = CAMS.wide.fov; } else { lock(); await glide(CAMS.wide, 2); unlock(); }
   lookCam();
+  heldBreath(0.5); mark('reveal');
   reveal({ ...REWARDS, stamped: mission('robot').stamped(), onDone: () => { clap(); night('clap'); if (R.pip.hop) R.pip.hop(); tell('revealed'); stepQuestion(); } }); }
 // Grandad Joe's dealing hand: his right arm reaches over the table and back
 function dealArm() { const J = P.joe.joints, sh = J.armR.sh, e = J.armR.el, r0 = sh.rotation.clone(), e0 = e.rotation.x; return tw(0.42, (k) => { const on = Math.sin(k * Math.PI); sh.rotation.x = r0.x - on * 0.75; sh.rotation.z = r0.z - on * 0.25; e.rotation.x = e0 + on * 0.6; }); }

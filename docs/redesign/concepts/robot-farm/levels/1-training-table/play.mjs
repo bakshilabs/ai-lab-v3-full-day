@@ -4,17 +4,18 @@
 // the counts, the record and the screen places of the targets, and then moves, presses and releases the mouse at pixel positions.
 // It saves a numbered picture of every step in pictures/play/ (or pictures/play-<size>/), prints every page error, the record and the four
 // counts, and at every result checks that each number in Florence's sentence equals the signs on the crates. --at <name> saves one picture.
+import { fast, picsOr } from '../../farm/fast.mjs';
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i < 0 ? d : process.argv[i + 1] || true; };
-const AGAIN = process.argv.includes('--again'), SIZE = arg('--size', '1280x720'), AT = arg('--at'), [W, H] = SIZE.split('x').map(Number), PORT = 8842;
+const AGAIN = process.argv.includes('--again'), SIZE = arg('--size', '1280x720'), AT = arg('--at'), [W, H] = SIZE.split('x').map(Number), PORT = +process.env.PORT || 8842;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu'] });
-const p = await b.newPage({ viewport: { width: W, height: H } }); const errors = [];
+const p = await fast(await b.newPage({ viewport: { width: W, height: H } })); const errors = [];
 p.on('pageerror', (e) => { errors.push(e.message); console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors.push(m.text()); console.log('CONSOLE', m.text()); } });
-const folder = path.relative(root, here).split(path.sep).join('/'), outDir = path.join(here, 'pictures', SIZE === '1280x720' ? (AGAIN ? 'play-again' : 'play') : `play-${SIZE}`);
+const folder = path.relative(root, here).split(path.sep).join('/'), outDir = picsOr(path.join(here, 'pictures', SIZE === '1280x720' ? (AGAIN ? 'play-again' : 'play') : `play-${SIZE}`));
 fs.mkdirSync(outDir, { recursive: true }); for (const f of fs.readdirSync(outDir)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(outDir, f));
 let n = 0, fails = 0; const shot = async (name) => { n++; const f = path.join(outDir, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 }); console.log('  picture', path.basename(f)); };
 const T = () => p.evaluate(() => window.farm.targets()), step = () => p.evaluate(() => window.farm.step);

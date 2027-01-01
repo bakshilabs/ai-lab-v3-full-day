@@ -23,6 +23,7 @@ import { PHOTO, LABELS, bookOf, runOf, short, boards as boardsOf, sentence, truc
 import { play } from './sounds.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES, INSTRUCT_WORDS } from '../../farm/discoveries.js';
+import { heldBreath, bright, mark } from '../../farm/engage.js';   // the engagement round (MU-b and MU-c)
 import { pages as instructPages } from '../../../instruct/instruct.js';
 // (backlog plan 8) a point in the 3D picture, in page pixels, for the note of a discovery
 const pagePt = (obj, dy = 0.5) => { obj.updateMatrixWorld(); const r = view.getBoundingClientRect(), p = new THREE.Vector3(0, dy, 0).applyMatrix4(obj.matrixWorld).project(cam); return [Math.round(r.left + (p.x + 1) / 2 * r.width), Math.round(r.top + (1 - p.y) / 2 * r.height)]; };
@@ -259,7 +260,7 @@ async function pickApple(a, d, me, o) { const grip = () => pip.parts.arm.grip.ge
   const spot = new THREE.Vector3(...O.heapSpot(o.onHeap.n++)); a.mesh.position.copy(spot).add(new THREE.Vector3(0, 2.2, 0)); await tw(o.fast ? 0.3 : 0.45, (k) => { a.mesh.position.set(spot.x, spot.y + 2.2 * (1 - k * k), spot.z); }); if (me !== flow) return;
   a.mesh.position.copy(spot); sound('bonk', { gain: 0.35 }); if (a.thing.truth === 'Ripe') { clover.chew(); sound('bleat', { gain: 0.5 }); } }
 // a run: Pip travels the row in about sec seconds and decides every apple; reactions are the first run's only
-async function runRow(how, sec, o = {}) { const me = ++flow; busy = true; mode = 'run'; live(false); closePopover(); card.hide(); cardOpen = false; clearResult(); hideIdeas(); hideBubbles(); setTray([]); hideRunBtn(); showTries(false);
+async function runRow(how, sec, o = {}) { const me = ++flow; busy = true; mode = 'run'; live(false); closePopover(); card.hide(); cardOpen = false; clearResult(); hideIdeas(); hideBubbles(); setTray([]); hideRunBtn(); showTries(false); heldBreath(); mark('run');
   // (backlog plan 7.2) on a repeat the screen dips to dark for a quarter of a second while Pip, the trolley and the apples are put back and the
   // camera cuts to the row, so that nothing is seen to jump
   const again = runsBegun++ > 0; if (again) { dipEl.style.opacity = '1'; await wait(0.12); if (me !== flow) return null; }
@@ -447,7 +448,7 @@ async function runHarvest() { if (busy || !photos.length) return; hideRunBtn(); 
   const t = { how, r, name: 'camera' }; tries.push(t); saveRecord(t);
   // Kit and Mina carry the filled crates to the truck; everyone gathers to see
   standAt(kit, [45.2, 12.9]); standAt(mina, [44.1, 13.3]); kit.pose('hold'); mina.pose('hold'); for (const p of [kit, mina]) for (const c of p.joints.armL.hand.children) c.visible = false; standAt(joe, [42.6, 13.6]); joe.pose('hold');
-  await showResult(t, me, { say: shownSay(t) }); if (me !== flow) return; found(DISCOVERIES, 'harvest.test', { at: pagePt(pip, 1.0) }); discoverUpdate(t); if (r.right === 12) { for (const p of [kit, mina, joe]) { p.pose('cheer'); p.face('grin'); } pip.hop(); sound('pip'); } else { kit.face('flat'); }
+  await showResult(t, me, { say: shownSay(t) }); if (me !== flow) return; found(DISCOVERIES, 'harvest.test', { at: pagePt(pip, 1.0) }); discoverUpdate(t); if (r.right === 12) { for (const p of [kit, mina, joe]) { p.pose('cheer'); p.face('grin'); } pip.hop(); sound('pip'); bright(); } else { kit.face('flat'); }
   showTries(true); resultTray(); }
 function resultTray() { const col = document.createElement('div'); col.className = 'col'; const a = btn(W.change, 'sun', () => { decided('change'); photoStep(); }); a.dataset.role = 'change'; const b = btn(W.another, 'sun', anotherIdea); b.dataset.role = 'another'; col.append(a, b);
   const sd = btn(W.send, 'sun sendbtn', sendTruck); sd.dataset.role = 'send'; setTray([col, sd]); }

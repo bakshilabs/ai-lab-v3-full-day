@@ -44,6 +44,7 @@
   .bub[data-side]::before { content: ''; position: absolute; top: 50%; margin-top: -10px; border: 10px solid transparent; }
   .bub[data-side=left]::before { left: -23px; border-right: 13px solid var(--ui-ink); }
   .bub.mina[data-side=right]::before { right: -23px; border-left: 13px solid #8a3d2c; }
+  .bub.kit[data-side=right]::before { right: -23px; border-left: 13px solid var(--ui-ink); }
   @keyframes bubIn { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
   /* the wooden stakes that give the counts, and the two marks that come last */
   .stake { display: flex; flex-direction: column; align-items: center; animation: stakeIn .45s cubic-bezier(.3, 1.5, .5, 1) both; pointer-events: auto; cursor: default; }
@@ -81,6 +82,7 @@
   #hud .lookline { left: 50%; top: 14px; transform: translateX(-50%); color: #fff; font: 800 21px/1.2 var(--ui-display); text-shadow: 0 0 2px #141c30, 0 0 2px #141c30, 0 2px 0 #141c30; white-space: nowrap; }
   /* the first plant that needs a second look carries the turning outline (a round frame, pressable, over the plant) */
   #hud .firstring { border-radius: 50%; pointer-events: auto; cursor: pointer; background: transparent; }
+  #hud .firstring.giant { border-radius: 28px; touch-action: none; }   /* (the engagement round, RF-5) the turning outline round the giant weed */
   .cmpline { max-width: 330px; font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink); }
   /* (repair, 14 Dec 2026) the second result: the tries and the line that compares them in one row, the buttons under them; the tray takes more of the band */
   .cmprow { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex: 1 0 100%; }

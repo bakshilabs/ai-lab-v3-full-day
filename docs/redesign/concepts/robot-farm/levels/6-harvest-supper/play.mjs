@@ -5,24 +5,25 @@
 // --ending plays it as the game page does at the end of the mission (?seg=ending, PART-2-PLAN.md section 6.2): the four messages in their order, with the
 // reveal in the middle, once with the stamp and once without, and each address that starts at a later piece.
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node play.mjs [--record ready|same|big|all] [--size 1280x720] [--again] [--at <name>] [--ending] [--run <folder>]
+import { fast, picsOr } from '../../farm/fast.mjs';
 import fs from 'fs'; import path from 'path';
 import { serve, launch, url, arg, useRecord, click, waitTarget, checkPage, checkFirstLast, sayText, answerThree, here } from './drive.mjs';
 import { makeSheet } from './sheet.mjs';
 
 const size = String(arg('size', '1280x720')), [W, H] = size.split('x').map(Number), AT = arg('at'), AGAIN = !!arg('again');
 const recs = (() => { const r = String(arg('record', 'all')); return r === 'all' ? ['ready', 'same', 'big'] : [r]; })();
-const OUT = path.join(here, 'pictures', String(arg('run', 'play'))); fs.mkdirSync(OUT, { recursive: true });
+const OUT = picsOr(path.join(here, 'pictures', String(arg('run', 'play')))); fs.mkdirSync(OUT, { recursive: true });
 const srv = await serve(), b = await launch(); let fails = 0; const saved = [];
 const fail = (m) => { fails++; console.log('FAIL', m); };
 
 if (AT) { // single pictures of named steps, for checking
-  const p = await b.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', (e) => fail(`page error ${e.message}`));
+  const p = await fast(await b.newPage({ viewport: { width: W, height: H } })); p.on('pageerror', (e) => fail(`page error ${e.message}`));
   for (const at of String(AT).split(',')) { await p.goto(url(`at=${at}`), { timeout: 180000 }); await p.waitForFunction(() => window.farm && window.farm.ready, null, { timeout: 180000 }); await p.waitForTimeout(1500);
     const f = path.join(OUT, `at-${at}-${size}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 }); console.log('saved', path.basename(f)); }
   await b.close(); srv.close(); process.exit(fails ? 1 : 0); }
 
 if (arg('ending')) { // the end of the mission, in pieces. The attempt and the ledger are put on the device by hand, as the game page leaves them after the harvest
-  const REW = { once: true, attempt: 1 }, start = async (at, stamp) => { const ctx = await b.newContext({ viewport: { width: W, height: H } }), p = await ctx.newPage(); p.on('pageerror', (e) => fail(`page error ${e.message}`));
+  const REW = { once: true, attempt: 1 }, start = async (at, stamp) => { const ctx = await b.newContext({ viewport: { width: W, height: H } }), p = await fast(await ctx.newPage()); p.on('pageerror', (e) => fail(`page error ${e.message}`));
     await p.addInitScript((r) => { if (sessionStorage.getItem('rf-att')) return; sessionStorage.setItem('rf-att', '1'); localStorage.setItem('robotfarm.attempt.v1', JSON.stringify({ n: 1, complete: true, briefed: true })); localStorage.setItem('robotfarm.rewards.v1', JSON.stringify(r)); }, { ...REW, stamp });
     await useRecord(p, recs[0]); await p.goto(url(`seg=ending&next=Back+to+the+farm+map${at ? `&at=${at}` : ''}`), { timeout: 180000 }); await p.waitForFunction(() => window.farm && window.farm.ready, null, { timeout: 180000 }); await p.waitForTimeout(1200);
     let n = 0; const shot = async (name) => { const f = path.join(OUT, `ending-${stamp ? 'stamp' : 'plain'}${at ? `-${at}` : ''}-${size}-${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 240000 }); saved.push(f); };
@@ -42,7 +43,7 @@ if (arg('ending')) { // the end of the mission, in pieces. The attempt and the l
   const f = path.join(OUT, `sheet-ending-${size}.jpg`); await makeSheet(b, saved, f, 4); console.log('sheet', f, saved.length, 'pictures'); await b.close(); srv.close(); console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0); }
 
 for (const recName of recs) {
-  const ctx = await b.newContext({ viewport: { width: W, height: H } }); const p = await ctx.newPage(); await useRecord(p, recName);
+  const ctx = await b.newContext({ viewport: { width: W, height: H } }); const p = await fast(await ctx.newPage()); await useRecord(p, recName);
   const errors = []; p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   let n = 0; const tag = `${recName}${size === '1280x720' ? '' : `-${size}`}${AGAIN ? '-again' : ''}`;
   const shot = async (name) => { n++; const f = path.join(OUT, `${tag}-${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 84 }); saved.push(f); };

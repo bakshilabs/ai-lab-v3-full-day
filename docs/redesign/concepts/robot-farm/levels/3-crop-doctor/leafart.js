@@ -5,6 +5,7 @@
 //
 //   const art = leafArt()                 one leaf picture, 2048 pixels square (art.hi), and a 1024 copy for the 3D leaf (art.tex, a CanvasTexture)
 //   art.paint(state, under, { wiped })    state: 'blight' | 'healthy' | 'mud' | 'old' | 'dotted' | 'curled'; wiped (0 to 1) wipes the mud off from left to right
+//   art.clean(u, v, du, dv)              wipes one round patch of the mud off
 //   wearLeaf(leafGroup, front, back)      puts two leafArt pictures on a leaf made by produce.js leaf()
 //   magnifier(view)                       the round glass, 150 pixels across: glass.show(x, y, art, u, v, pxPerU, angle, mirror) and glass.hide(); mirror for the underside
 import { THREE, hash } from '../../farm/mats.js';
@@ -19,9 +20,13 @@ function edge(x) { x.beginPath(); const pts = []; for (let i = 0; i <= 120; i++)
 export function leafArt() {
   const hi = document.createElement('canvas'); hi.width = hi.height = 2048; const X = hi.getContext('2d');
   const lo = document.createElement('canvas'); lo.width = lo.height = 1024; const L = lo.getContext('2d');
-  const tex = new THREE.CanvasTexture(lo); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  let bare = null; const tex = new THREE.CanvasTexture(lo); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const art = { hi, lo, tex, state: null, under: false,
-    paint(state = 'healthy', under = false, o = {}) { art.state = state; art.under = under; drawLeaf(X, state, under, o); L.clearRect(0, 0, 1024, 1024); L.drawImage(hi, 0, 0, 1024, 1024); tex.needsUpdate = true; return art; } };
+    paint(state = 'healthy', under = false, o = {}) { art.state = state; art.under = under; drawLeaf(X, state, under, o); L.clearRect(0, 0, 1024, 1024); L.drawImage(hi, 0, 0, 1024, 1024); tex.needsUpdate = true; return art; },
+    // (the engagement round, RF-6) takes the mud away round one place only, for the child's own rubbing: u and v are the middle, du and dv half the size, in shares of the picture from its
+    // top left corner. What shows there is the same leaf without mud. The edge of the cleaned patch is round, so that no splash is cut in a straight line
+    clean(u, v, du, dv) { if (!bare) { bare = document.createElement('canvas'); bare.width = bare.height = 2048; drawLeaf(bare.getContext('2d'), 'healthy', false, {}); }
+      for (const [c, n, from] of [[X, 2048, bare], [L, 1024, hi]]) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.ellipse(u * n, v * n, du * n * 1.5, dv * n * 1.5, 0, 0, 7); c.clip(); c.clearRect(0, 0, n, n); c.drawImage(from, 0, 0, n, n); c.restore(); } tex.needsUpdate = true; return art; } };
   return art; }
 
 function drawLeaf(x, state, under, o = {}) {

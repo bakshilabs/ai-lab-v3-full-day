@@ -6,21 +6,23 @@
 // twelve of the second result; run again; finish. It saves a numbered picture of every step in pictures/play/ (or play-<size>/ or play-again/),
 // prints every page error, the record and the four counts, and at each result checks that Florence's numbers equal the stakes.
 // --again starts with the ready-made record already stored (a child coming back). --at <name> opens ?at=<name> and saves one picture.
+import { fast, picsOr } from '../../farm/fast.mjs';
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i < 0 ? d : process.argv[i + 1] || true; };
-const AGAIN = process.argv.includes('--again'), SIZE = arg('--size', '1280x720'), AT = arg('--at'), [W, H] = SIZE.split('x').map(Number), PORT = 8813;
+const AGAIN = process.argv.includes('--again'), SIZE = arg('--size', '1280x720'), AT = arg('--at'), [W, H] = SIZE.split('x').map(Number), PORT = +process.env.PORT || 8813;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu'] });
-const p = await b.newPage({ viewport: { width: W, height: H } }); const errors = [];
+const p = await fast(await b.newPage({ viewport: { width: W, height: H } })); const errors = [];
 p.on('pageerror', (e) => { errors.push(e.message); console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors.push(m.text()); console.log('CONSOLE', m.text()); } });
-const outDir = path.join(here, 'pictures', SIZE === '1280x720' ? (AGAIN ? 'play-again' : 'play') : `play-${SIZE}`);
+const outDir = picsOr(path.join(here, 'pictures', SIZE === '1280x720' ? (AGAIN ? 'play-again' : 'play') : `play-${SIZE}`));
 fs.mkdirSync(outDir, { recursive: true }); for (const f of fs.readdirSync(outDir)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(outDir, f));
 let n = 0, fails = 0; const shot = async (name) => { n++; const f = path.join(outDir, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 }); console.log('  picture', path.basename(f));
   // no words may be cut off: Florence's band, the buttons, the bubbles and the labels must show all of their words
-  const cut = await p.evaluate(() => [...document.querySelectorAll('.say, .btn, .bub, .stake b, .markrow, .count, .rf-card p')].filter((e) => e.offsetParent && (e.scrollHeight > e.clientHeight + 2 || (!e.classList.contains('bub') && e.scrollWidth > e.clientWidth + 2))).map((e) => `${e.className}: ${e.innerText.slice(0, 40)}`)
+  const cut = await p.evaluate(() => [...document.querySelectorAll('.say, .btn, .bub, .stake b, .markrow, .count, .rf-card p')].filter((e) => { if (!e.offsetParent) return false; if (!e.classList.contains('btn')) return true; const q = document.createRange(); q.selectNodeContents(e); const w = q.getBoundingClientRect(), r = e.getBoundingClientRect(); return w.right > r.right + 1 || w.left < r.left - 1 || w.bottom > r.bottom + 1 || w.top < r.top - 1; })   /* a button by its words, because the turning outline is larger than its button */
+    .filter((e) => (e.scrollHeight > e.clientHeight + 2 || (!e.classList.contains('bub') && e.scrollWidth > e.clientWidth + 2))).map((e) => `${e.className}: ${e.innerText.slice(0, 40)}`)
     .concat([...document.querySelectorAll('button, .say, .count')].filter((e) => e.offsetParent).filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.top < -1 || r.left < -1; }).map((e) => `off the screen: ${e.innerText.slice(0, 30)}`)));
   // nothing that can be clicked may sit over the corner label
   const over = await p.evaluate(() => { const n = document.getElementById('chipN'), c = n && (n.closest('.chip') || n.parentElement); if (!c) return []; const a = c.getBoundingClientRect(); return [...document.querySelectorAll('button')].filter((b) => b.offsetParent).filter((b) => { const r = b.getBoundingClientRect(); return r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; }).map((b) => b.innerText.slice(0, 30)); });
@@ -48,19 +50,19 @@ await shot('opens');
 
 // tag one plant: hover (Kit speaks), click, then press Keep or Pull in the chooser
 async function tag(key, label, picture) {
-  let t = await T(); const at = xy(t[`plant:${key}`]); if (!at) { console.log(`FAIL plant ${key} is not clickable`); fails++; return; }
+  let t = await T(); const at = xy(t[`plant:${key}`]); if (at && /^2:/.test(key)) at[1] -= 24;   /* the leaves, because the foot of a plant in row 2 is behind row 1 (as in game/play.mjs) */ if (!at) { console.log(`FAIL plant ${key} is not clickable`); fails++; return; }
   await moveTo(at); await pause(700); if (picture) await shot(`${picture}-hover`);
-  await click(at, key); await pause(250); t = await T();
+  await click(at, key); await until(() => { const q = window.farm.targets(); return !!(q.keep || q.changeTag); }, `the choices of ${key}`, 30); await pause(250); t = await T();   // it waits for the choices themselves, because a slow machine shows them late
   const role = t.keep ? (label === 'Keep' ? 'keep' : 'pull') : 'changeTag'; if (picture) await shot(`${picture}-chooser`);
-  await click(xy(t[role]), `${label} for ${key}`); await pause(500);
+  await click(xy(t[role]), `${label} for ${key}`); await until(() => { const q = window.farm.targets(); return !(q.keep || q.changeTag); }, `the choices of ${key} to close`, 30); await pause(500);
 }
 // checks that every number in Florence's sentence equals the stakes
 async function checkNumbers(name) {
   const say = await p.evaluate(() => window.farm.say()), st = await p.evaluate(() => window.farm.stakes()), shown = await p.evaluate(() => window.farm.shown());
-  const num = (re) => { const m = say.match(re); return !m ? 0 : m[1] === 'no' ? 0 : +m[1]; };
+  const num = (re) => { const m = say.match(re); return !m ? null : m[1] === 'no' ? 0 : +m[1]; };
   const said = [num(/pulled (\d+|no) crops? by mistake/), num(/left (\d+|no) weeds? behind/), num(/asked Kit about (\d+|no) plants?/)];
   const right = num(/got (\d+) of 18/);
-  const ok = said.every((v, i) => v === st[i]) && right === shown.right;
+  /* since the backlog round Florence gives only the number right, so the other numbers are checked only when she says them */ const ok = said.every((v, i) => v === null || v === st[i]) && (right === null || right === shown.right);
   console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}: Florence "${say}" | stakes ${st.join(', ')} | shown ${JSON.stringify(shown)} | marks ${(await p.evaluate(() => window.farm.marks())).join(', ')}`); if (!ok) fails++;
 }
 async function run(label) {
@@ -89,8 +91,11 @@ await run('try2');
 // the earlier try can be shown again
 t = await T(); if (t.try0) { await click(xy(t.try0), 'try 1'); await pause(1200); await shot('try1-again'); t = await T(); await click(xy(t.try1), 'try 2'); await pause(1200); } else { console.log('FAIL no button for the earlier try'); fails++; }
 // finish
-t = await T(); await click(xy(t.finish), 'finish'); await pause(2200); await shot('end');
-await until(() => window.farm.step === 'end' && !window.farm.busy(), 'the end', 15); await pause(1500); await shot('end-settled');
+t = await T(); await click(xy(t.finish), 'finish');
+// (the engagement round, RF-5) the giant weed is pulled out by hand before the end picture
+if (await until(() => !!window.farm.targets().giant, 'the giant weed', 40)) { await pause(900); const g = (await T()).giant; /* no picture first: Digby pulls after 8 seconds of waiting */ if (g) { await moveTo([g[0], g[1]]); await p.mouse.down(); await pause(80); await moveTo([g[0], g[1] - 160]); await pause(80); await p.mouse.up(); } await pause(500); await shot('the-giant-weed-is-out'); }
+await pause(2200); await shot('end');
+await until(() => window.farm.step === 'end' && !window.farm.busy(), 'the end', 60); await pause(1500); await shot('end-settled');
 console.log(`  careful play took ${secs()} s`);
 console.log('RECORD', await p.evaluate(() => window.farm.record()));
 console.log('COUNTS', JSON.stringify(await p.evaluate(() => window.farm.counts)));

@@ -21,6 +21,12 @@ import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES, INSTRUCT_WORDS } from '../../farm/discoveries.js';
 import { speakable } from '../../../explorer/speak.js';
+// the engagement round (docs/redesign/engagement/BUILD-PLAN.md, RF-7)
+import { unitFor } from '../../../engage/base.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { pull as handPull } from '../../../engage/hand.js';
+import { sfx as eSfx } from '../../../engage/sound.js';
+import { heldBreath, bright, mark } from '../../farm/engage.js';
 
 const PART = '4-water-predictor', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 4, town: 'Robot Farm', level: 'Water Predictor', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
@@ -326,7 +332,7 @@ const choose = el('choose hide'); const chW = btn(W.water, 'sun pch', () => choo
 const signs = el('signs hide'); const card = el('mcard hide'); card.addEventListener('click', (e) => e.stopPropagation());
 const hangCol = document.createElement('div'); hangCol.className = 'hangcol'; const hangs = {};
 for (const k of ['weather', 'probe', 'colour']) { const h = el('hang hide', `${SVG[{ weather: 'vane', probe: 'probe', colour: 'pot' }[k]]}<span>${esc(W.items[k])}</span>`, 'button'); h.type = 'button'; h.onclick = (e) => { e.stopPropagation(); hangPress(k); }; hangs[k] = h; hangCol.append(h); }
-document.addEventListener('pointerdown', (e) => { if (st.close && st.busy) { SKIP = true; return; } if (!card.classList.contains('hide') && !card.contains(e.target) && !e.target.closest('.flagtag')) closeCard(); if (!choose.classList.contains('hide') && !choose.contains(e.target)) closeChoose(); }, true);
+document.addEventListener('pointerdown', (e) => { if (st.close && st.busy) { if (probeHand && probeHand.ring.contains(e.target)) return;   /* the child takes hold of the probe */ SKIP = true; if (probeHand) probeHand.P.auto(); return; } if (!card.classList.contains('hide') && !card.contains(e.target) && !e.target.closest('.flagtag')) closeCard(); if (!choose.classList.contains('hide') && !choose.contains(e.target)) closeChoose(); }, true);
 
 // ---- the state of the level ----------------------------------------------------------------------------------------------------------
 const st = { step: 'saturday', day: 'sat', plan: [], pred: [], probed: new Set(), uses: { weather: true, probe: false, colour: false }, rain: false, armed: false, moved: false, warned: false, rainWarned: false,
@@ -447,6 +453,20 @@ async function bedClick(i) { acted(); if (st.busy || st.holding) return;
   if (!PLAN_STEPS.includes(st.step)) return;
   if (!st.probed.has(i)) { await probe(i); if (!PLAN_STEPS.includes(st.step)) return; }
   openPanel(i); }
+// (RF-7) Nell holds the probe over the soil, and the child pushes it in: dragging it down, or a plain click on it. After 3 seconds without a press, or after a click anywhere else, Nell
+// pushes it in as she always did. Dry soil crumbles all the way and throws up a little earth; damp soil squelches once. The reading is the bed's own and is the same in every way
+let probeHand = null; const bursts = makeBursts(THREE, s.scene);
+async function pushProbe(i, r, me) { const o = bed[i], dry = r <= 2, ring = document.createElement('div'); ring.className = 'probering'; ring.dataset.pressOwn = ''; ring.dataset.press = 'next'; ring.setAttribute('role', 'button'); hud.append(ring);
+  const at = (y) => { const w = o.probe.localToWorld(new THREE.Vector3(0, y, 0)), q = canvas.getBoundingClientRect(), [x, yy] = scr(w.x, w.y, w.z); return [q.left + x, q.top + yy]; };
+  const place = () => { const v = view.getBoundingClientRect(), y = o.stick.position.y, a = at(y + 1.36), b = at(y + 0.45), w = Math.max(56, (b[1] - a[1]) * 0.55); Object.assign(ring.style, { left: `${Math.round(a[0] - v.left - w / 2)}px`, top: `${Math.round(a[1] - v.top)}px`, width: `${Math.round(w)}px`, height: `${Math.round(b[1] - a[1])}px` }); };
+  busy(false); st.busy = true;   // the time the child takes is not a wait
+  let tick = 0, byChild = false; mark('probe-ready', { bed: i + 1, dry });
+  await new Promise((done) => { let P = null; const over = () => { clearInterval(watch); done(); }, watch = setInterval(() => { if (me !== stage.run) { P.stop(); over(); } }, 100);
+    const show = (k, sh = [0, 0]) => { o.stick.position.y = 0.35 - 0.9 * k; o.stick.position.x = sh[0] * 0.006; place(); };
+    P = handPull({ view: ring, hit: () => true, from: () => at(1.2), to: () => { const a = at(1.2); return [a[0], a[1] + 110]; }, autoSec: 0.22, idle: 3, sound: false, onHint: (h) => show(h),
+      onProgress: (k, { held, shake }) => { if (held) byChild = true; const n = Math.floor(k * 10 + 1e-6); if (n > tick) { tick = n; if (dry) eSfx('crumble', { gain: 0.45, pitch: 0.9 + 0.03 * n }); } show(k, shake); }, onDone: over }); probeHand = { P, ring }; place(); });
+  probeHand = null; ring.remove(); o.stick.position.x = 0; if (me !== stage.run) return; busy(true); o.stick.position.y = -0.55; mark('probe-in', { bed: i + 1, dry, byChild });
+  if (dry) { const w = o.probe.localToWorld(new THREE.Vector3(0, 0.03, 0.12)), p = w; bursts.burst('soil', p, { size: 's', unit: unitFor(cam, p, view) }); } else eSfx('squelch'); if (!byChild) sfx.shuck(); }
 // The close view of a probe: the camera glides in to the bed, Nell walks in with her soil probe and pushes the bed's probe in, the reading
 // shows, Nell says her words, and she walks out again before the camera glides back. A click at any moment skips to the end.
 async function probe(i) { const o = bed[i], r = READ()[i], me = stage.run; busy(true); bubble(null); SKIP = false; st.close = 'probe'; st.closeBed = i;
@@ -454,7 +474,7 @@ async function probe(i) { const o = bed[i], r = READ()[i], me = stage.run; busy(
   await sglide(shot(sp, 1.0, pt, { dist: 5.6, side: -1, mixK: 0.45 }), 1.1); if (me !== stage.run) return;
   nell.position.set(...off); await walkTo(nell, sp, 0.6); if (me !== stage.run) return;
   faceTo(nell, pt); nell.lookAt3(...pt); nell.pose('reach', 1);
-  await stw(0.22, (k) => { o.stick.position.y = 0.35 * ease(k); }); sfx.shuck(); await stw(0.22, (k) => { o.stick.position.y = 0.35 - 0.9 * ease(k); });
+  await stw(0.22, (k) => { o.stick.position.y = 0.35 * ease(k); }); if (SKIP) { sfx.shuck(); o.stick.position.y = -0.55; } else { await pushProbe(i, r, me); if (me !== stage.run) return; }
   o.band.visible = true; o.band.scale.y = Math.max(0.001, r * 0.2); o.band.position.y = -0.05;
   await stw(0.3, (k) => { o.stick.position.y = -0.55 + 0.55 * ease(k); }); (r <= 2 ? sfx.dry : sfx.damp)();
   st.probed.add(i); st.byHand.add(i); o.justProbed = true; readingNow(i);
@@ -657,7 +677,7 @@ async function showResult(r, { instant = false } = {}) { const me = stage.run; s
   // (backlog plan 10, F3) and a teal dashed ring that says it deserves another look; the red ring round its board is no longer shown
   st.resultOpened = new Set(); st.open = -1; point(r.beds.filter((b) => b.o !== 'well').map((b) => () => { const [x, y] = bedAt(b.n - 1), B = BEDS[b.n - 1], [x1] = scr(B.x + B.w / 2, B.y + 0.45, B.z), [x0] = scr(B.x - B.w / 2, B.y + 0.45, B.z); return { x, y, w: Math.max(120, (x1 - x0) * 1.05), h: 90 }; }));
   for (const b of r.beds) if (b.o !== 'well') { const o = bed[b.n - 1]; o.ring.visible = false; o.redx.innerHTML = `${SVG[b.o === 'thirsty' ? 'thirstyIcon' : 'floodIcon']}<span>${esc(W.made[b.o === 'thirsty' ? 'badgeThirsty' : 'badgeFlooded'])}</span>`; o.redx.classList.remove('hide'); }
-  (r.thirsty === 0 && r.flooded === 0 ? chime : () => sound('bonk', { gain: 0.5 }))();
+  (r.thirsty === 0 && r.flooded === 0 ? chime : () => sound('bonk', { gain: 0.5 }))(); if (r.thirsty === 0 && r.flooded === 0 && !instant) bright();
   // the first result of the level is written once, at the end of the first run, and never replaced
   if (!st.firstDone && !instant) { st.firstDone = true; REC.first('water', brief(r)); }
   // the discovery for changing the plan when the weather changed: both beds under the cloud came out well (plan 8, item 12; also for a first try)
@@ -702,7 +722,7 @@ async function sundayBegin(plan = null) { const me = stage.run; C.moveOn++; kitB
   ui({ step: W.made.stepSun, say: st.baseSay, tray: [] }); trayNow(); }
 async function goPress() { acted(); if (st.busy || st.holding || !PLAN_STEPS.includes(st.step)) return; if (st.day === 'sun' && !st.rain) return; closeCard(); closePanel();
   if (st.probed.size < 6 && !st.warned) { st.warned = true; says(W.unchecked); beep(440); return; }
-  beep(620); const list = st.tries[st.day], repeat = list.length > 0; const res = await night(repeat); if (!res) return; res.uses = { ...st.uses }; list.push(res); st.shown[st.day] = list.length - 1; showResult(res); }
+  beep(620); heldBreath(); mark('run'); const list = st.tries[st.day], repeat = list.length > 0; const res = await night(repeat); if (!res) return; res.uses = { ...st.uses }; list.push(res); st.shown[st.day] = list.length - 1; showResult(res); }
 function changeFlags() { const r = st.tries[st.result.day][st.shown[st.result.day]]; if (r.day === 'sat') saturday({ plan: r.plan }); else { sundayAgain(r.plan); } }
 function sundayAgain(plan) { st.day = 'sun'; st.warned = false; st.clock = { day: 'Sunday', h: 16, m: 30 }; applyLook(LOOK.day); signNow(); freshBeds(); hangsNow(); stepTo('rain'); sundayBegin(plan); }
 // "Change what Drip learns from": back to the three things on Drip, with "Next"; the forecast already says rain
@@ -807,7 +827,7 @@ function nextNow() { const res = st.step === 'result1' || st.step === 'result2',
     b.classList.toggle('wp-nonext', no); } }
 const SIGNS_TOP = () => 64;
 // the flags ripple, a new flag rises, the vane on Drip turns
-s.tick = (t, dt) => { farm.tick(t, dt); toys.tick(t); for (const o of [drip, nell, kit, biscuit]) o.tick && o.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); rainTick(t); showerTick(t); STARS.position.copy(cam.position);
+s.tick = (t, dt) => { farm.tick(t, dt); bursts.tick(dt); toys.tick(t); for (const o of [drip, nell, kit, biscuit]) o.tick && o.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); rainTick(t); showerTick(t); STARS.position.copy(cam.position);
   if (shimmer.p.visible) { shimmer.N.offset.set(t * 0.035, t * 0.09); }
   for (const o of bed) { if (!o.flag.visible) continue; const P = o.cloth.geometry.attributes.position, b = o.clothBase; for (let i = 0; i < P.count; i++) { const x = b[i * 3] + 0.575; P.setZ(i, Math.sin(t * 4 + x * 5 + o.B.n) * 0.06 * x); } P.needsUpdate = true;
     if (o.rise > 0) { o.rise = Math.max(0, o.rise - dt * 2.5); o.flag.scale.setScalar(o.flagK * (1 - 0.5 * Math.sin(o.rise * Math.PI) * o.rise)); } }
@@ -827,7 +847,7 @@ window.farm = { step: 'saturday', counts: C, decisions: decisionLog, record: () 
   targets: () => { const r = canvas.getBoundingClientRect(), out = {}; bed.forEach((o, i) => { const [x, y] = scr(o.B.x, o.B.y + 0.45, o.B.z); out[`bed${i + 1}`] = [r.left + x, r.top + y]; });
     const box2 = (e) => { if (!e || e.classList.contains('hide') || !e.offsetWidth) return null; const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, b.width, b.height]; };
     bed.forEach((o, i) => { out[`flag${i + 1}`] = box2(o.tag); out[`reading${i + 1}`] = box2(o.read); out[`board${i + 1}`] = (() => { const [x, y] = scr(o.B.x - o.B.w / 2 + 1.4, o.B.y + 1.0, o.B.z + o.B.d / 2 + 0.2); return [r.left + x, r.top + y]; })(); });
-    out.go = box2(goBtn); out.water = box2(chW); out.dont = box2(chN); for (const k of Object.keys(hangs)) out[`hang-${k}`] = box2(hangs[k]); out.tank = box2(tankEl); out.diary = box2(diaryEl); out.forecast = box2(fc);
+    out.probe = probeHand ? box2(probeHand.ring) : null; out.go = box2(goBtn); out.water = box2(chW); out.dont = box2(chN); for (const k of Object.keys(hangs)) out[`hang-${k}`] = box2(hangs[k]); out.tank = box2(tankEl); out.diary = box2(diaryEl); out.forecast = box2(fc);
     const [dx, dy] = scr(drip.position.x, drip.position.y + 0.7, drip.position.z); out.drip = [r.left + dx, r.top + dy]; const [nx, ny] = scr(nell.position.x, nell.position.y + 1.2, nell.position.z); out.nell = [r.left + nx, r.top + ny];
     const [kx, ky] = scr(kit.position.x, kit.position.y + 0.6, kit.position.z); out.kit = [r.left + kx, r.top + ky]; const [bx, by] = scr(biscuit.position.x, biscuit.position.y + 0.3, biscuit.position.z); out.biscuit = [r.left + bx, r.top + by];
     const T = farm.places.tower; const [tx, ty] = scr(T.x - 1.1, T.y + 2.6, T.z + 1.1); out.pump = [r.left + tx, r.top + ty];

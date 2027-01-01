@@ -24,6 +24,12 @@ import { get, put, first as writeFirst } from '../../farm/record.js';
 import { pages, point } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES, INSTRUCT_WORDS } from '../../farm/discoveries.js';
+// the engagement round (docs/redesign/engagement/BUILD-PLAN.md, RF-4 and RF-5)
+import { reduced, unitFor } from '../../../engage/base.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { pull } from '../../../engage/hand.js';
+import { sfx as eSfx } from '../../../engage/sound.js';
+import { heldBreath, bright, mood, mark } from '../../farm/engage.js';
 
 const PART = '2-weed-hunt', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 4, town: 'Robot Farm', level: 'Weed Hunt', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
@@ -51,6 +57,7 @@ const W = {
   marks: ['Crops kept safe', 'Weeds cleared'],
   endGood: 'Long Field is clear. Digby can work in mud and shade because your tags came from mud and shade.',
   endClear: 'Long Field is clear.',
+  giant: 'Look, one giant weed is left! Can you pull it out?',   // the words of request W-RF-1 (docs/redesign/engagement/WORDS-WRITTEN.md), said by Kit
   endSome: 'Digby has finished. Some plants still fooled it. You can come back and change the tags at any time.',
   tryName: (i) => `Try ${i + 1}`,
   // (proud plan H2) the three place labels shown while the pointer rests on a plant; empty until the writer's words arrive (game/NEW-WORDS.md),
@@ -361,13 +368,13 @@ function tagTray() { counter.textContent = stageN === 1 ? W.B.count(sunTagged())
 // ---- things over the picture: bubbles, buttons, stakes ---------------------------------------------------------------------------------------------
 const hudEl = (cls, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; hud.append(e); return e; };
 let bubble = null, bubbleFor = null;
-function showBubble(who, text) { hideBubble(); const p = who === 'mina' ? mina : kit, l = LAY || layout(); const v = projectTo(p.headTop ? p.headTop() : p.position);
+function showBubble(who, text, side = who === 'mina' ? 'right' : 'left') {   /* side: where the tail is */ hideBubble(); const p = who === 'mina' ? mina : kit, l = LAY || layout(); const v = projectTo(p.headTop ? p.headTop() : p.position);
   bubble = hudEl(`bub ${who}`); bubble.textContent = text; bubbleFor = text; const bw = Math.min(440, l.w * 0.4);
   // the bubble sits beside the speaker's face, level with it, with its tail pointing at the face
   const fv = projectTo(p.headTop().clone().add(new THREE.Vector3(0, -0.12, 0))); bubble.style.maxWidth = `${bw}px`;
   const bwReal = Math.min(bw, bubble.offsetWidth || bw), bh = bubble.offsetHeight || 40;
-  const left = who === 'mina' ? Math.max(8, fv[0] - 40 - bwReal) : Math.min(l.w - bwReal - 8, fv[0] + 40);
-  bubble.style.left = `${Math.round(left)}px`; bubble.style.top = `${Math.round(Math.max(8, Math.min(l.h - bh - 6, fv[1] - bh / 2)))}px`; bubble.dataset.side = who === 'mina' ? 'right' : 'left'; }
+  const left = side === 'right' ? Math.max(8, fv[0] - 40 - bwReal) : Math.min(l.w - bwReal - 8, fv[0] + 40);
+  bubble.style.left = `${Math.round(left)}px`; bubble.style.top = `${Math.round(Math.max(8, Math.min(l.h - bh - 6, fv[1] - bh / 2)))}px`; bubble.dataset.side = side; }
 function hideBubble() { if (bubble) bubble.remove(); bubble = null; bubbleFor = null; }
 const v3 = new THREE.Vector3();
 function projectTo(p) { v3.copy(p).project(cam); return [(v3.x + 1) / 2 * view.clientWidth, (1 - v3.y) / 2 * view.clientHeight]; }
@@ -449,7 +456,7 @@ function placeSend() { const w = view.clientWidth + view.clientHeight * 10000; i
 let cur = null;   // the run under way: { tags, o (outcome), fast }
 async function sendDigby(row) {
   if (row === 3) { if (mode !== 'tag' || busy || tags.size < 1) return; closeChooser(); hideBubble(); card.hide(); if (sendBtn) { sendBtn.remove(); sendBtn = null; }
-    const me = ++flow; mode = 'run'; busy = true; live(false); farmStep('row3'); counter.style.display = 'none'; point(null); for (const pl of placeEls) pl.style.display = 'none'; fast = runs > 0; cur = { tags: new Map(tags), o: outcome(tags), fast }; resetField();
+    const me = ++flow; mode = 'run'; busy = true; live(false); farmStep('row3'); counter.style.display = 'none'; point(null); for (const pl of placeEls) pl.style.display = 'none'; fast = runs > 0; mood(null); heldBreath(); mark('run'); cur = { tags: new Map(tags), o: outcome(tags), fast }; resetField();
     sayNow([W.watch, ...(fast ? ['This time Digby goes twice as fast.'] : [])]); setTray([]); eye.el.style.display = ''; eyeCorner('top'); eye.clear();
     // the camera drops to the row view in two seconds while Digby moves to the start of the third row and Kit and Mina come to walk beside it
     for (const c of TAGGABLE) c.plate.visible = false;
@@ -479,15 +486,21 @@ async function workRow(row, me) {
     const d = cur.o.out.get(c.key), x = c.x - 0.32; await digbyTo(x, ROWZ[row], (c.kind === 'pumpkin' ? 0.4 : 0.2) * K()); if (me !== flow) return;
     dig.parts.scanner(true); eye.unsure(false); eye.show(c.thing, condOf(c), { now: true }); dig.lamp(d.sure ? 'sure' : 'unsure'); dig.face(d.sure ? 'happy' : 'wonder');
     await tw(0.13 * K(), () => {}); if (me !== flow) return;
-    if (d.act === 'pull') { if (c.kind === 'pumpkin') { await pullPumpkin(c, d, me); } else { sound('splash', { gain: 0.35 }); sound('pop'); if (c.thing.crop) { sound('bonk'); kidsReact(false); dig.face('oops'); } else kidsReact(true); await pullOut(c, 0.26 * K()); } }
+    if (d.act === 'pull') { if (c.kind === 'pumpkin') { await pullPumpkin(c, d, me); } else { sound('splash', { gain: 0.35 }); if (c.thing.crop) { sound('bonk'); kidsReact(false); dig.face('oops'); } else kidsReact(true); await pullOut(c, 0.26 * K()); } }
     else if (d.act === 'ask') { eye.unsure(true); sound('hm'); c.flag = makeFlag(c); const f = c.flag; await tw(0.22 * K(), (k) => f.scale.setScalar(Math.max(0.01, ease(k)))); }
     else { sound('digby', { gain: 0.35 }); await tw(0.08 * K(), () => {}); }
     dig.parts.scanner(false); }
   dig.lamp('sure'); dig.face('happy'); }
-// lifts a plant out, roots and all, and lays it on its side beside its hole
-function pullOut(c, sec) { c.pulled = true; c.hole.visible = true; c.roots.visible = true; const r = c.root, gy = c.gy;
+// lifts a plant out, roots and all, and lays it on its side beside its hole.
+// (RF-4) a weed fights: its stalk stretches to 115 per cent with a creak, and it comes free with a pop and a small burst of soil from the hole. A crop comes out with half of
+// that movement, and with no creak and no soil. The first run gives the stretch 0.2 seconds of its own; the second run is as quick as it was, so there the stretch is part of sec
+const bursts = makeBursts(THREE, s.scene), soilAt = (x, y, z, size) => { const at = new THREE.Vector3(x, y, z); mark('soil', { size }); bursts.burst('soil', at, { size, unit: unitFor(cam, at, view, { person: 1.2 }) }); };
+function pullOut(c, sec) { c.pulled = true; const r = c.root, gy = c.gy, weed = !c.thing.crop, quick = !!(cur && cur.fast), tug = weed ? (quick ? sec * 0.35 : 0.2) : quick ? sec * 0.2 : 0.1, all = quick ? sec : sec + tug, most = weed ? 0.15 : 0.075; let free = false;
+  if (weed) { mark('tug'); eSfx('creak', { gain: 0.8 }); }
   // the plant is laid down on its side towards the east, along its row, so that it never lies across the row beyond or over the corner label
-  return tw(sec, (k) => { const up = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2), lay = Math.max(0, (k - 0.45) / 0.55); r.position.set(c.x + LAYX * ease(lay), gy + up * 0.42 * (1 - lay) + 0.05 * lay, c.z); r.rotation.set(0, 0, -1.45 * ease(lay)); }); }
+  return tw(all, (q) => { const at = q * all; if (at < tug && q < 1) { r.scale.y = reduced() ? 1 : 1 + most * ease(at / tug); return; }
+    if (!free) { free = true; c.hole.visible = true; c.roots.visible = true; if (weed) { eSfx('pop'); soilAt(c.x, gy + 0.06, c.z, 's'); } else if (c.kind !== 'pumpkin') sound('pop'); }
+    const k = Math.min(1, (at - tug) / (all - tug)), up = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2), lay = Math.max(0, (k - 0.45) / 0.55); r.scale.y = 1 + (r.scale.y - 1) * (k >= 1 ? 0 : 0.6); r.position.set(c.x + LAYX * ease(lay), gy + up * 0.42 * (1 - lay) + 0.05 * lay, c.z); r.rotation.set(0, 0, -1.45 * ease(lay)); }); }
 const LAYX = 0.3;
 const layDown = (c) => { c.root.position.set(c.x + LAYX, c.gy + 0.05, c.z); c.root.rotation.set(0, 0, -1.45); };
 async function pullPumpkin(c, d, me) {
@@ -505,7 +518,7 @@ let minaHolds = null;
 let stakesEl = null, marksEl = null, triesEl = null;
 function clearMarks() { for (const c of cells) { if (c.ring) { s.g.remove(c.ring); c.ring = null; } if (c.flag) { s.g.remove(c.flag); c.flag = null; } if (c.why) { c.why.mesh.parent.remove(c.why.mesh); s.picks.splice(s.picks.indexOf(c.why), 1); c.why = null; } if (c.whyPlate) { s.g.remove(c.whyPlate); c.whyPlate = null; } }
   if (stakesEl) stakesEl.remove(); if (marksEl) marksEl.remove(); stakesEl = marksEl = null; point(null); if (lookLine) lookLine.style.display = 'none'; if (firstRing) firstRing.style.display = 'none'; }
-function resetField() { clearMarks(); for (const c of cells) { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } minaHolds = null; }
+function resetField() { clearMarks(); for (const c of cells) { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); c.root.scale.y = 1; } minaHolds = null; }
 // shows a run's outcome on the field at once (for an earlier try, ?at=, and after the rise)
 function lay(o) { for (const c of [...TEST, pump]) { const d = o.out.get(c.key); if (!d) continue; if (d.act === 'pull') { c.pulled = true; c.hole.visible = true; c.roots.visible = true; layDown(c); } else { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } if (d.act === 'ask' && !c.flag) c.flag = makeFlag(c); } }
 function showTags(map) { for (const c of TAGGABLE) { if (c.tagObj) { s.g.remove(c.tagObj); c.tagObj = null; } const l = map.get(c.key); if (l) c.tagObj = makeTag(c, l); } }
@@ -543,7 +556,7 @@ async function showResult(me, fresh) {
   eye.clear(); eye.el.style.display = 'none'; sayNow([resultWords(res)]); ringsNow();
   if (fresh) { await tw(0.9 * K(), () => {}); if (me !== flow) return; }
   marksEl = hudEl('marks'); [[W.marks[0], markOf(res.cropsPulled)], [W.marks[1], markOf(res.weedsLeft)]].forEach(([t, m], i) => { const e = document.createElement('div'); e.className = 'markrow'; e.style.animationDelay = `${i * 0.2 / SPEED}s`; e.innerHTML = `<span>${t}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i>`; marksEl.append(e); toys.label(e); });
-  placeStakes(); if (res.cropsPulled === 0 && res.weedsLeft === 0) chime(); else beep(520, 0.1);
+  placeStakes(); if (res.cropsPulled === 0 && res.weedsLeft === 0) { chime(); if (fresh) bright(); } else beep(520, 0.1);
   sayNow([resultWords(res)]); resultTray(); discoverAfterRun(res, fresh); }
 // Florence's words for a result (WORDS-BACKLOG items 21, 29, 30 and 31)
 function firstWords(r) { return r.right === 18 ? W.B.all1 : W.B.open1(r.right); }
@@ -630,6 +643,34 @@ function firstOf() { const t = tries[0]; if (!t) return {}; const firstTags = [.
   return { firstTags, firstWrong }; }
 function save() { const t = tries[shown]; if (!t) return; const r = t.o.res; put('weeds', { ...firstOf(), tags: [...t.tags].map(([k, label]) => { const [row, col] = k.split(':').map(Number); return { row, col, label }; }), pumpkin: r.pumpkin, first: firstRes, last: { right: r.right, cropsPulled: r.cropsPulled, weedsLeft: r.weedsLeft, asked: r.asked }, tries: tries.length }); }
 let endCounted = false;
+// the game is told that the level has ended before the giant weed stands there, so that a child who leaves for the map during it loses nothing
+function tellEnd() { if (!endCounted) { endCounted = true; try { if (FRAMED) window.parent.postMessage({ robotFarm: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } } }
+// ---- (RF-5) the last weed is the child's own ---------------------------------------------------------------------------------------------------------------
+// After "Finish", one weed three times the usual size stands at the east edge of the field, and it is the next press. Dragging it upwards stretches it until it comes out; a plain
+// click does the same; after 8 seconds without a press Digby rolls up and pulls it. It is no plant of the field: it is not counted, and the record was written before it stood there
+const GIANT_AT = [-24.55, 20.75], giantG = group(s.g, GIANT_AT[0], GY(...GIANT_AT), GIANT_AT[1]); giantG.visible = false; let giant = null;
+function giantBuild() { const k = SCALE * 3, root = group(giantG, 0, 0, 0); plant(root, 'thistle', { at: [0, 0.02, 0], scale: k, seed: 4 }); const roots = ball(root, 0, -0.06, 0, 0.26, mat('#5a3a22', { tex: 'earth', rough: 1, bump: 2 }), { sy: 0.7 }); roots.visible = false;
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.42, 26), mat('#24170c', { rough: 1 })); hole.rotation.x = -Math.PI / 2; hole.position.y = 0.045; hole.visible = false; giantG.add(hole); return { root, roots, hole, tall: 0.37 * k }; }
+function giantPose() { const gy = GY(...GIANT_AT); return { eye: [-23.0, gy + 1.5, 26.3], at: [-24.75, gy + 0.95, 20.4], fov: 42 }; }
+// the weed's place on the page, in pixels: its foot and its top as it stands
+const giantXY = (up) => { const r = canvas.getBoundingClientRect(), [x, y] = projectTo(new THREE.Vector3(GIANT_AT[0], giantG.position.y + up, GIANT_AT[1])); return [r.left + x, r.top + y]; };
+async function giantWeed(me) { const G = giant || (giant = giantBuild()); giantG.visible = true; kit.pose('stand'); kit.rotation.y = 0.45;
+  const kx = kit.position.x; tw(1, (q) => { kit.position.x = kx - 0.55 * ease(q); });   // a step to the side, so that the weed's leaves do not hide Kit
+  await camTo(giantPose, 1.4); if (me !== flow) return; kit.pose('point'); kit.face('open'); kit.lookAt3(GIANT_AT[0], giantG.position.y + 1, GIANT_AT[1]); showBubble('kit', W.giant, 'right');   /* on the far side from the weed, so that it covers neither the weed nor the turning outline */ sound('hm', { gain: 0.5 });
+  // the turning outline lies round the weed, and a press anywhere inside it takes hold of the weed
+  const ring = hudEl('firstring giant'); ring.dataset.pressOwn = ''; ring.dataset.press = 'next'; ring.setAttribute('role', 'button'); ring.setAttribute('aria-label', W.giant); giant.ring = ring; let k = 0, creaked = false, last = performance.now(), digs = false;
+  const place = () => { const r = canvas.getBoundingClientRect(), a = giantXY(0), b = giantXY(G.tall * (1 + 0.3 * k)), w = (a[1] - giantXY(G.tall)[1]) * 0.78; Object.assign(ring.style, { left: `${Math.round(a[0] - r.left - w / 2)}px`, top: `${Math.round(b[1] - r.top - 10)}px`, width: `${Math.round(w)}px`, height: `${Math.round(a[1] - b[1] + 24)}px` }); }; place();
+  const draw = (q, sh = [0, 0]) => { const calm = reduced(); G.root.scale.y = 1 + (calm ? 0.1 : 0.3) * q; G.root.scale.x = G.root.scale.z = 1 - 0.1 * q; G.root.position.x = sh[0] * 0.006; G.root.rotation.z = sh[1] * 0.01; place(); };
+  await new Promise((done) => { const P = pull({ view, hit: (e) => { const b = ring.getBoundingClientRect(); return e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; }, from: () => giantXY(0.5), to: () => { const q = giantXY(0.5); return [q[0], q[1] - 150]; }, autoSec: 0.5, sound: false,
+      onHint: (h) => draw(h * 3), onProgress: (q, { held, shake }) => { k = q; if (held) last = performance.now(); if (q > 0.12 && !creaked) { creaked = true; eSfx('creak'); } draw(q, shake); if (held) kit.face('o'); }, onDone: () => { clearInterval(watch); done(); } }); giant.pull = P;
+    const watch = setInterval(async () => { if (me !== flow) { clearInterval(watch); P.stop(); done(); return; } if (digs || performance.now() - last < 8000 / SPEED) return; digs = true; mark('digby-pulls');
+      const x0 = dig.position.x, z0 = dig.position.z, x1 = GIANT_AT[0] - 0.85, z1 = GIANT_AT[1] - 0.15; sound('digby'); await tw(0.9, (q) => { const e = ease(q), x = x0 + (x1 - x0) * e, z = z0 + (z1 - z0) * e; dig.position.set(x, GY(x, z), z); }); dig.parts.scanner(true); P.auto(); }, 100);
+    ring.addEventListener('pointerdown', () => { last = performance.now(); }); });
+  ring.remove(); giant.ring = null; if (me !== flow) return; hideBubble(); mark('giant-out'); eSfx('pop'); G.hole.visible = G.roots.visible = true; soilAt(GIANT_AT[0], giantG.position.y + 0.12, GIANT_AT[1] + 0.3, 'm'); dig.parts.scanner(false);
+  // it comes free and falls on its side; Kit sits down backwards with the surprise of it, and gets up again
+  const z0 = kit.position.z, x0 = kit.position.x, y0 = kit.position.y; kit.face('o'); const falls = (async () => { await tw(0.25, (q) => { kit.position.set(x0 - 0.22 * ease(q), y0, z0); if (q > 0.5) kit.pose('sit'); }); sound('knock', { gain: 0.5 }); kit.face('grin'); await tw(0.9, () => {}); kit.pose('cheer'); await tw(0.5, (q) => kit.position.set(x0 - 0.22 + (kx - x0 + 0.22) * ease(q), y0, z0)); })();
+  await tw(0.7, (q) => { const up = Math.sin(Math.min(1, q * 2) * Math.PI / 2), lay = Math.max(0, (q - 0.4) / 0.6); G.root.scale.set(1, 1 + 0.2 * (1 - Math.min(1, q * 4)), 1); G.root.position.set(0.5 * ease(lay), up * 0.5 * (1 - lay) + 0.25 * lay, 0); G.root.rotation.z = -1.4 * ease(lay); }); await falls;
+  await tw(0.3, () => {}); kit.look && kit.look(null); mark('giant-over'); }
 async function finish() { if (mode !== 'result' || busy) return; C.moveOn++; card.hide(); const me = ++flow; busy = true; mode = 'end'; farmStep('end'); save(); setTray([]); if (triesEl) { triesEl.remove(); triesEl = null; } clearMarks(); live(false);
   const t = tries[shown], r = t.o.res;
   // the row view at the east end: Digby rolls out of the field with its cart of weeds, Kit pats its lid, Mina kneels by her pumpkin
@@ -641,12 +682,14 @@ async function finish() { if (mode !== 'result' || busy) return; C.moveOn++; car
   kit.position.set(-25.75, GY(-25.75, ENDZ + 0.7), ENDZ + 0.7); kit.rotation.y = 1.15; kit.pose('reach'); kit.face('grin');
   mina.position.set(PUMPX + 0.6, GY(PUMPX + 0.6, ROWZ[3] + 0.05) - 0.3, ROWZ[3] + 0.05); mina.rotation.y = -0.75; mina.pose('reach'); mina.face(r.pumpkin === 'kept' ? 'grin' : 'smile');
   bis.position.set(-22.4, GY(-22.4, 18.35), 18.35); bis.rotation.y = -0.5;
-  await camTo(endPose, 1.6); if (me !== flow) return;
+  tellEnd(); if (AT !== 'end') { await giantWeed(me); if (me !== flow) return; }
+  kit.pose('reach'); kit.face('grin');
+  await camTo(endPose, 1.6); if (me !== flow) return; giantG.visible = false;
   const good = r.cropsPulled === 0 && r.weedsLeft === 0, mudTag = t.o.book.some((x) => x.plant.zone === 'mud'), shadeTag = t.o.book.some((x) => x.plant.zone === 'shade');
   sayNow([good ? (mudTag && shadeTag ? W.endGood : W.endClear) : W.endSome]);
   const tray = []; if (FRAMED && NEXT) { const n = btn(NEXT, 'sun', () => { C.moveOn++; try { window.parent.postMessage({ robotFarm: 'next', part: PART }, '*'); } catch (e) { /* fine */ } }); n.dataset.role = 'next'; tray.push(n); }
   else { const pa = btn(W.playAgain, 'sun', () => { C.moveOn++; location.reload(); }); pa.dataset.role = 'again'; tray.push(pa); }
-  setTray(tray); jingle(); live(true); busy = false; if (!endCounted) { endCounted = true; try { if (FRAMED) window.parent.postMessage({ robotFarm: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } }
+  setTray(tray); jingle(); live(true); busy = false;
   // Digby rolls on out of the field, Kit pats its lid on the way
   dig.wave(); sound('digby'); await tw(3.2, (k) => { const x = ENDX0 + 0.6 * ease(k); dig.position.set(x, GY(x, ENDZ), ENDZ); }); }
 
@@ -655,7 +698,7 @@ let lastHover = null, placeEl = null;
 // (backlog plan 4.3) the names of the three places, over the ground between the tagging rows and the test rows, in white words with a dark edge
 const placeEls = ['shade', 'mud', 'sun'].map((z, i) => { const e = hudEl('placename'); e.dataset.told = 'picture'; e.textContent = W.B.places[z]; e.dataset.col = String(1 + 3 * i); return e; });
 function placeNames() { const on = mode === 'tag' && !busy; for (const e of placeEls) { e.style.display = on ? '' : 'none'; if (!on) continue; const x = COLX(+e.dataset.col), z = (ROWZ[2] + ROWZ[3]) / 2, [px, py] = projectTo(new THREE.Vector3(x, GY(x, z), z)); e.style.left = `${Math.round(px)}px`; e.style.top = `${Math.round(py)}px`; } }
-s.tick = (t, dt) => { farm.tick(t, dt); if (SHADE.m) SHADE.m.position.x = SHADE.x0 + 0.15 * Math.sin(t * Math.PI * 2 / 6); if (s.sky) s.sky.tick(t, cam.position); dig.tick(t, dt); kit.tick(t, dt); mina.tick(t, dt); bis.tick(t, dt); toys.tick(t);
+s.tick = (t, dt) => { farm.tick(t, dt); if (SHADE.m) SHADE.m.position.x = SHADE.x0 + 0.15 * Math.sin(t * Math.PI * 2 / 6); if (s.sky) s.sky.tick(t, cam.position); dig.tick(t, dt); bursts.tick(dt); kit.tick(t, dt); mina.tick(t, dt); bis.tick(t, dt); toys.tick(t);
   for (const c of cells) if (c.twist) { if (c.pulled || minaHolds === c) { c.twist = 0; continue; } c.twist *= 0.94; c.root.rotation.y = Math.sin(t * 13) * 0.32 * c.twist; if (c.twist < 0.01) { c.twist = 0; c.root.rotation.y = 0; } }
   // at the near edge, Kit and Mina look up at us, so that their faces show from the tilted view
   if ((mode === 'tag' || mode === 'result') && !busy) for (const p of [kit, mina]) p.lookAt3(cam.position.x, cam.position.y, cam.position.z);
@@ -718,6 +761,7 @@ const farm_ = window.farm = {
   targets: () => { const r = canvas.getBoundingClientRect(), out = {}; const at = (x, y, z) => { v3.set(x, y, z).project(cam); return [Math.round(r.left + (v3.x + 1) / 2 * r.width), Math.round(r.top + (1 - v3.y) / 2 * r.height)]; };
     for (const c of cells) { if (c.hit && c.hit.can()) out[`plant:${c.key}`] = at(c.x, c.gy + 0.05, c.z); if (c.why && c.why.can()) out[`why:${c.key}`] = at(c.x + 0.12, c.gy + 0.05, c.z); }
     for (const b of document.querySelectorAll('button[data-role]')) if (b.offsetParent || b.getClientRects().length) out[b.dataset.role] = rectOf(b);
+    if (giant && giant.ring) { out.giant = rectOf(giant.ring); }
     for (const p of [['kit', kit], ['mina', mina]]) out[`head:${p[0]}`] = at(...p[1].headTop().toArray());
     // things that are only alive (they answer the pointer but are not targets): Digby, Bis, the barrow, the pumpkin's sign, the test rows' plants
     const ctr = (o) => { const bx = new THREE.Box3().setFromObject(o), c = bx.getCenter(new THREE.Vector3()); return at(c.x, c.y, c.z); };
@@ -743,7 +787,7 @@ else if (AT === 'row4' || AT === 'result') { readyTags(SUNNY); cur = { tags: new
   if (AT === 'result') { const me = ++flow; showResult(me, true); }
   else { lay({ out: new Map([...cur.o.out].filter(([k]) => k.startsWith('3:'))) }); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[4]), ROWZ[4]); eyeCorner('top'); camFn = rowPose; camK = 1; walkers = true; kit.position.copy(kidAt('kit')); mina.position.copy(kidAt('mina')); mode = 'mid';
     sayNow([W.watch]); setTray([]); send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; send4Spot = null; hud.append(send4Btn); farmStep('row4'); live(true); } }
-else if (AT === 'end') { const rd = get('weeds'); readyTags(rd.tags.map((t) => [`${t.row}:${t.col}`, t.label])); cur = { tags: new Map(tags), o: outcome(tags), fast: false }; for (const c of TAGGABLE) c.plate.visible = false; tries.push({ tags: new Map(tags), o: cur.o }); shown = 0; firstRes = rd.first; mode = 'result'; finish(); }
+else if (AT === 'end' || AT === 'giant') { const rd = get('weeds'); readyTags(rd.tags.map((t) => [`${t.row}:${t.col}`, t.label])); cur = { tags: new Map(tags), o: outcome(tags), fast: false }; for (const c of TAGGABLE) c.plate.visible = false; tries.push({ tags: new Map(tags), o: cur.o }); shown = 0; firstRes = rd.first; mode = 'result'; finish(); }
 else { stageLook(); tagTray(); farmStep('tag');
   (async () => { if (!QS.has('notold')) await introPages(); sayNow([W.B.lamp, W.B.start1]); live(true); })(); }
 // (backlog plan 4.2) the instruction run of three pages before the field: what Digby does (Digby leaves one plant and pulls up another, in a loop),
@@ -753,7 +797,7 @@ async function introPages() { const demo = { on: false };
   const tidy = () => { for (const c of [carrot, thistle]) { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } home(); dig.lamp('sure'); dig.parts.scanner(false); dig.userData.busy = false; };
   const loop = async () => { if (demo.on) return; demo.on = true; dig.userData.busy = true;
     while (demo.on) { await digbyTo(carrot.x - 0.32, ROWZ[3], 1.0); if (!demo.on) break; dig.parts.scanner(true); dig.lookAt3(carrot.x, carrot.gy + 0.2, carrot.z); sound('digby', { gain: 0.4 }); await tw(0.9, () => {}); if (!demo.on) break; dig.parts.scanner(false);
-      await digbyTo(thistle.x - 0.32, ROWZ[4], 0.7); if (!demo.on) break; dig.parts.scanner(true); await tw(0.4, () => {}); if (!demo.on) break; sound('pop'); await pullOut(thistle, 0.5); dig.parts.scanner(false); if (!demo.on) break;
+      await digbyTo(thistle.x - 0.32, ROWZ[4], 0.7); if (!demo.on) break; dig.parts.scanner(true); await tw(0.4, () => {}); if (!demo.on) break; await pullOut(thistle, 0.5); dig.parts.scanner(false); if (!demo.on) break;
       await tw(1.4, () => {}); if (!demo.on) break; await digbyTo(XW - 0.9, ROWZ[3], 1.0); if (!demo.on) break; tidy(); dig.userData.busy = true; await tw(0.6, () => {}); }
     tidy(); };
   const stop = () => { demo.on = false; tidy(); };

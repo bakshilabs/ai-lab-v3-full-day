@@ -22,7 +22,8 @@ import { DATA } from '../farm/brain.js';
 import { WEED_PATCH } from '../farm/layout.js';
 import { pages } from '../levels/6-harvest-supper/book.js';
 import { example } from '../levels/6-harvest-supper/paint.js';
-import { playPiece, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { playPiece, isOn as musicOn, setOn as setMusic, hush, playing as musicNow, stage as musicStage, loudness, state as musicState } from '../../game/music.js';
+import { bed } from '../../engage/sound.js';
 // what can be pressed has the waiting effects, what only tells is plain words, and the small controls fold into one round corner button
 // (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026; the shared effects are ../../pressable/, Robot Farm's use of them ../farm/click.js)
 import { cornerButton, showTitle } from '../../pressable/pressable.js';
@@ -103,7 +104,7 @@ const nOf = (k, one, many) => `${k} ${k === 1 ? one : many}`;
 const readRecord = () => { try { const r = JSON.parse(localStorage.getItem(RECORD) || '{}'); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch (e) { return {}; } };
 const writeRecord = (r) => { try { if (r) localStorage.setItem(RECORD, JSON.stringify(r)); else localStorage.removeItem(RECORD); } catch (e) { /* the levels still play */ } };
 const readGame = () => { try { const v = JSON.parse(localStorage.getItem(GAME)); return Array.isArray(v) ? v.filter((i) => Number.isInteger(i) && i >= 0 && i < N) : null; } catch (e) { return null; } };
-let played = readGame() || [];
+let played = readGame() || [], begun = false;   // begun: the child has pressed something in the opening, so the music is no longer far off
 const saveGame = () => { try { localStorage.setItem(GAME, JSON.stringify(played)); } catch (e) { /* the game goes on without it */ } };
 const has = (i, list = played) => list.includes(i);
 let allOpen = false;   // (PART-2-PLAN.md section 8.3) on a finished farm whose new attempt has not begun, every sign is open
@@ -588,16 +589,16 @@ function newGame() { allOpen = false; document.body.classList.remove('rf-sheet')
 // first, whole in the frame and with the round map button over it. The supper then plays every part in one frame, with no round map button over it -----------------------------
 const SUPPER = LEVELS.length - 1; let ending = false, waiting = null, toEnd = false;
 const until = (what) => new Promise((res) => { waiting = { what, res }; });
-async function runEnding() { if (ending) return; ending = true; toEnd = false; window.game.ending = true;
+async function runEnding() { if (ending) return; ending = true; toEnd = false; window.game.ending = true; fullness();
   const part = (what, at) => () => { const p = until(what); if (playing !== SUPPER) open(SUPPER, `seg=ending${at ? `&at=${at}` : ''}`, true); return p; };
   await closing({ id: 'robot', D: DISCOVERIES, steps: { creative: () => openMine(), debrief: part('debriefed'), questions: part('asked', 'q1'), reveal: part('revealed', 'reveal'), farewell: part('next', 'question') } });
-  ending = false; window.game.ending = false; playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; choices(); }
+  ending = false; window.game.ending = false; playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; fullness(); choices(); }
 
 // ---- My Robot Farm, and the three choices on a finished farm (sections 8.2 and 8.3) -------------------------------------------------------------
 // openMine() gives back a promise that is kept when the child leaves, by the page's own button or by the round map button. Nothing of it touches the list
 let mineLeft = null;
 function openMine() { showFrame(MINE, '../my-farm/index.html', REWARDS_MINE); return new Promise((res) => { mineLeft = res; }); }
-function leaveMine() { const f = mineLeft; mineLeft = null; if (!f) return; if (!ending) { playing = -1; frame = null; } f(); }
+function leaveMine() { const f = mineLeft; mineLeft = null; if (!f) return; if (!ending) { playing = -1; frame = null; fullness(); } f(); }
 async function clickMine() { if (playing >= 0 || leaving || busy || performance.now() < guardUntil) return; counts.decisions++; beep(660, 0.08); await openMine(); showMap(); music(); }
 function choices() { showMap(); music(); quiet(true); finishedChoices({ id: 'robot', D: DISCOVERIES, keys: KEYS, rewards: REWARDS, names: LEVEL_NAMES, onCreate: async () => { await openMine(); choices(); }, onReplay: newGame,
   onMap: () => { allOpen = !played.length; for (const sg of map.signs) sg.key = ''; quiet(false); styleSigns(map); showSigns(true); unclutter(); } }); }
@@ -641,7 +642,7 @@ function open(i, extra = '', whole = false) { playing = i; playingLast = i; ende
 function showFrame(i, src, title, whole = true) { playing = i; if (amb) { try { amb.stop(); } catch (e) { /* none */ } amb = null; }
   frame = document.createElement('iframe'); frame.title = title; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
   frame.src = i === MINE && QS.has('speed') ? `${src}?speed=${QS.get('speed')}` : src; $('hold').replaceChildren(frame);
-  $('play').classList.toggle('whole', whole); $('play').classList.toggle('mine', i === MINE); bar(); $('play').hidden = false; app.classList.add('asleep'); $('bookcard').hidden = true; setScene(empty); music(); }
+  $('play').classList.toggle('whole', whole); $('play').classList.toggle('mine', i === MINE); bar(); $('play').hidden = false; app.classList.add('asleep'); $('bookcard').hidden = true; setScene(empty); if (i === 0) begun = false; fullness(); music(); }
 // a level's last screen must not offer "Play again" inside the game: any button with exactly those words is put out of sight (the levels are not changed)
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
   tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide();
@@ -654,7 +655,7 @@ function levelEnded() { if (playing < 0) return; if (ended !== playing) { ended 
 // back to the farm map: the frame is taken away, and the map shows what the level added
 // (PART-2-PLAN.md section 6.1) the mission is complete when the child leaves New Season Harvest for the first time in this attempt, after its end; what was
 // found up to now counts for the stamp. The map then shows the truck being loaded, and the ending begins one second after it
-function leave() { if (playing === MINE) { leaveMine(); return; } if (playing < 0 || ending) return; if (playing === 5 && has(5) && !m.isComplete()) { m.complete(DISCOVERIES); toEnd = true; } playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
+function leave() { if (playing === MINE) { leaveMine(); return; } if (playing < 0 || ending) return; if (playing === 5 && has(5) && !m.isComplete()) { m.complete(DISCOVERIES); toEnd = true; } playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; fullness(); showMap(snap, snapList); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
   const what = e.data.robotFarm; if (what === 'end' || what === 'next') levelEnded();
   if (what === 'left') { if (playing === MINE) leaveMine(); return; }
@@ -664,14 +665,20 @@ addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWin
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
 
 // ---- music and the farm's own air -------------------------------------------------------------------------------------------------------------
-let heard = false, amb = null;
+let heard = false, amb = null, yard = null;
+// Music through the hour (docs/redesign/engagement/BUILD-PLAN.md, 2.19, MU-a and MU-d): it begins as if from a little way off, opens out at the child's first press in the opening, and is fuller
+// from two and from four finished levels on; the ending is always at its fullest. This is called when a level opens and when it closes, and never while one is played (it would clear the level's own mood)
+function fullness() { const n = played.filter((i) => i > 0 && i < SUPPER).length; musicStage(ending || n >= 4 || (n === 0 && playing !== 0 && m.everComplete()) ? 3 : !begun && !n && (playing === 0 || !played.length) ? 0 : n >= 2 ? 2 : 1); }
+const begins = () => { if (playing !== 0 || begun) return; begun = true; fullness(); };
 const tune = () => (playing === MINE ? MUSIC.mine : playing >= 0 ? MUSIC.levels[playing] : timeOf(played) >= 19 ? MUSIC.mapNight : MUSIC.map);
 function music() { if (!heard) return; const m = tune(); playPiece(m.piece, m.vol); air(); }
 // the ambience of the map's time of day, a little louder than the music (DIRECTION.md section 9); a level has its own, so the map's stops while a level plays
-function air() { if (!heard) return; try { if (playing >= 0 || !map) { if (amb) { amb.stop(); amb = null; } } else amb = ambience(lookNow) || amb; } catch (e) { /* no sound */ } }
+function air() { if (!heard) return; try { if (playing >= 0 || !map) { if (amb) { amb.stop(); amb = null; } } else amb = ambience(lookNow) || amb;
+  // birds in the yard by day, under the map's own air (2.19, Robot Farm); they stop when a level opens and in the evening
+  const day = playing < 0 && !!map && lookNow < 17; if (day && !yard) yard = bed('birds'); else if (!day && yard) { yard.stop(); yard = null; } } catch (e) { /* no sound */ } }
 const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
 addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
-function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); f.contentWindow.addEventListener('keydown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', begins, true); f.contentWindow.addEventListener('keydown', begins, true); f.contentWindow.addEventListener('pointerdown', first, true); f.contentWindow.addEventListener('keydown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
 document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
@@ -691,11 +698,12 @@ window.game = { LEVELS, READY, counts, mapScene: () => (map ? map.s : null), map
       t.alive = { nell: P(map.people.nell), joe: P(map.people.joe), kit: P(map.people.kit), mina: P(map.people.mina), biscuit: P(map.people.biscuit), pip: P(map.robots.pip), digby: P(map.robots.digby), drip: P(map.robots.drip) }; }
     return t; },
   look: () => (map ? { pots: map.marks.pots(), bench: map.marks.bench.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(1)), rainbow: [map.marks.rainbow.visible, +map.marks.rainbow.material.opacity.toFixed(2)], t: +(performance.now() / 1000).toFixed(1) } : null),
-  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }),
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune(), loudness: loudness(), state: musicState(), birds: !!yard }),
   walkers: () => (map && playing < 0 ? map.marks.walkers() : []) };   // (proud plan M4) where the farm's walkers are on the screen, for the play script
+fullness();
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
 if (jump >= 0 && jump < N) { played = Array.from({ length: jump }, (_, k) => k); saveGame(); writeRecord(readyBefore(jump)); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
-else if (mapAt >= 0 && mapAt < N) { played = Array.from({ length: mapAt + 1 }, (_, k) => k); saveGame(); if (!QS.has('keep')) writeRecord(readyBefore(mapAt + 1)); showMap();
+else if (mapAt >= 0 && mapAt < N) { played = Array.from({ length: mapAt + 1 }, (_, k) => k); saveGame(); if (!QS.has('keep')) writeRecord(readyBefore(mapAt + 1)); fullness(); showMap();
   // ?look=i: for checking the marks only, the camera stands close to level i's place and stays still
   const li = QS.has('look') ? Math.floor(+QS.get('look')) : NaN; if (li >= 1 && li < N) { const g = map.marks.groups[li], pl = (g && g.userData.place) || LEVELS[li].at;
     swayOn = false; Object.assign(map.s, closeLook(li, pl)); showSigns(false); fit(); } }

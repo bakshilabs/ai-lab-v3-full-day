@@ -3,12 +3,13 @@
 // and fails if a number in Florence's sentence differs from the tag that shows the same thing. Run from this folder:
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node play.mjs [--size 1024x768] [--at]
 // --at saves one picture of each ?at= step instead. The sample path already takes the try-again path ("Change what you did").
+import { fast, picsOr } from '../../farm/fast.mjs';
 import fs from 'fs'; import path from 'path';
 import { chromium, here, serve, URL0, sleep, hand, sheet } from './tools/common.mjs';
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; }, size = opt('--size', '1280x720'), [W, H] = size.split('x').map(Number);
-const dir = path.join(here, 'pictures', size === '1280x720' ? 'play' : `play-${size}`); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+const dir = picsOr(path.join(here, 'pictures', size === '1280x720' ? 'play' : `play-${size}`)); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
 const srv = await serve(), browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu'] }), errors = [], fails = [];
-const ctx = await browser.newContext({ viewport: { width: W, height: H } }), page = await ctx.newPage(), M = hand(page, dir, errors);
+const ctx = await browser.newContext({ viewport: { width: W, height: H } }), page = await fast(await ctx.newPage()), M = hand(page, dir, errors);
 const check = (ok, what) => { if (!ok) { fails.push(what); console.log('FAIL', what); } };
 // the numbers in Florence's sentence must equal the two tags
 async function agree(label) { const r = await M.farm(() => ({ shown: window.farm.shown(), tags: window.farm.tags(), say: window.farm.say(), marks: window.farm.marks() }));

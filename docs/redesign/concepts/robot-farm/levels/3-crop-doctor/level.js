@@ -13,6 +13,8 @@ import { leaf as makeLeaf } from '../../farm/produce.js';
 import { robotEye, matchCard } from '../../farm/eye.js';
 import { alive } from '../../farm/alive.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
+import { rub } from '../../../engage/hand.js';   // the engagement round (docs/redesign/engagement/BUILD-PLAN.md, RF-6)
+import { heldBreath, bright, mark } from '../../farm/engage.js';
 import { get, put, first as writeFirst } from '../../farm/record.js';
 import { buildPlace, VIEWS, LEAF_AT, LEAF_TILT, BENCH, potX, ROW2, dayOneLooks, wobble } from './place.js';
 import { leafArt, magnifier } from './leafart.js';
@@ -153,7 +155,7 @@ function leafTray() { const nx = btn(W.next, 'sun', () => { beep(); const i = LE
 
 async function showPlant(L, first = false) {
   if (mode !== 'leaf') return; curL = L; under = false; match.hide(); pcard.hidden = true;
-  const lf = P.showLeaf(L, { wiped: seen.wiped[L] }); lf.rotation.y = 0;
+  const lf = P.showLeaf(L, { wiped: seen.wiped[L] }); lf.rotation.y = 0; rubOn();
   P.shelf.forEach((it) => { it.g.position.y = 0.98 + (it.L === L ? 0.045 : 0); });
   const f = fernSays(L); fern.lamp(f.sure ? 'sure' : 'unsure'); fern.face(f.sure ? 'happy' : 'wonder'); eye.unsure(!f.sure); eye.show(PLANTS[L], {}, { now: first }); if (!first) sound('fern', { gain: 0.6 });
   if (!f.sure) sound('hm', { gain: 0.5 });
@@ -182,10 +184,24 @@ async function turnLeaf() { if (busy || mode !== 'leaf') return; busy = true; sf
   // (backlog plan 8, doctor.look) turning a leaf over and finding something on its underside
   if (under && PLANTS[curL].under) found(DISCOVERIES, 'doctor.look', { at: leafXY() });
   joe.nod(); if (under && curL === 'E') { fern.face('wonder'); joe.face('o'); setTimeout(() => joe.face('smile'), 1400); } }
+// what follows when the mud is off, by the button or by the child's own rubbing
+function wiped(L) { rubOff(); mark('wiped'); seen.wiped[L] = true; P.showLeaf(L, { wiped: 1 });
+  sayNow([W.cWiped]); fern.face('oops'); sound('bonk', { gain: 0.35 }); joe.face('o'); setTimeout(() => joe.face('smile'), 1500); showFern(ANSWER(fernSays(L)), true, true); }
+// (RF-6) the muddy leaf can also be rubbed clean: holding the mouse button and moving over the leaf takes the mud off patch by patch, and when enough has gone the rest goes by itself.
+// The patches cover only the part of the leaf's picture that has mud on it (MUD: left, right, top, bottom, in shares of the picture)
+let rubbing = null, rubHeld = false; const MUD = [0.14, 0.86, 0.1, 0.9], RUB = [6, 4];
+const rubPlace = (e) => { if (busy && !rubHeld) return null; if (mode !== 'leaf' || !PLANTS[curL].mud || seen.wiped[curL] || under || document.body.dataset.instruct === 'on') return null; const h = leafHit(e); if (!h || h.back) return null; const u = (h.uv.x - MUD[0]) / (MUD[1] - MUD[0]), v = (1 - h.uv.y - MUD[2]) / (MUD[3] - MUD[2]); return { u: Math.min(1, Math.max(0, u)), v: Math.min(1, Math.max(0, v)) }; };
+function rubOff() { if (rubbing) { rubbing.stop(); rubbing = null; } rubHeld = false; }
+function rubOn() { rubOff(); if (!PLANTS[curL].mud || seen.wiped[curL]) return; const L = curL; let press = null;
+  // only a press on the muddy leaf reaches the piece, so that a press on a pot or on anything else is never taken for rubbing
+  const door = { addEventListener(_, f) { press = (e) => { if (!rubPlace(e)) return; rubHeld = true; glass.hide(); view.classList.remove('glassy'); f(e); }; canvas.addEventListener('pointerdown', press); }, removeEventListener() { canvas.removeEventListener('pointerdown', press); } };
+  rubbing = rub({ view: door, hit: rubPlace, cells: RUB, enough: 0.7, onCell: (i, j) => { const w = (MUD[1] - MUD[0]) / RUB[0], h = (MUD[3] - MUD[2]) / RUB[1]; P.art.front.clean(MUD[0] + (i + 0.5) * w, MUD[2] + (j + 0.5) * h, w / 2, h / 2); mark('cell', { i, j }); },
+    onDone: () => { if (curL !== L || mode !== 'leaf' || seen.wiped[L]) return; found(DISCOVERIES, 'doctor.look', { at: leafXY() }); wiped(L); busy = false; } }); }
+addEventListener('pointerup', () => { rubHeld = false; });
 async function wipeLeaf() { if (busy || mode !== 'leaf') return; busy = true; sfx('squeak'); const L = curL, mud = PLANTS[L].mud; if (mud) found(DISCOVERIES, 'doctor.look', { at: leafXY() });   // (backlog plan 8) wiping plant C's leaf
   if (under) { const lf = P.leafObj; await tw(0.4, (k) => { lf.rotation.y = Math.PI * (1 - ease(k)); }); under = false; }
-  if (mud && !seen.wiped[L]) { const art = P.art.front; for (let i = 1; i <= 3; i++) { art.paint('mud', false, { wiped: i / 3 }); await wait(0.15); } seen.wiped[L] = true; P.showLeaf(L, { wiped: 1 });
-    sayNow([W.cWiped]); fern.face('oops'); sound('bonk', { gain: 0.35 }); joe.face('o'); setTimeout(() => joe.face('smile'), 1500); showFern(ANSWER(fernSays(L)), true, true); }
+  if (mud && !seen.wiped[L]) { if (rubbing && rubbing.k() > 0) { await rubbing.auto(); return; }   /* partly rubbed by hand already: the button takes the rest off, and wiped() goes on */
+    const art = P.art.front; for (let i = 1; i <= 3; i++) { art.paint('mud', false, { wiped: i / 3 }); await wait(0.15); } wiped(L); }
   else { wobble(P.holder, 0.8); await wait(0.5); }
   busy = false; }
 fernBub.addEventListener('click', () => { if (!fernBub.classList.contains('click')) return; beep(); const f = fernSays('C'); match.show({ seen: PLANTS.C, closest: f.closest, words: W.match }); fern.face('oops'); });
@@ -197,7 +213,7 @@ function leafHit(e) { if (!P.leafObj || !P.holder.visible) return null; const r 
 function pxPerUnit() { const lf = P.leafObj, sz = 0.34; lf.updateMatrixWorld(); const a = new THREE.Vector3(0, 0, 0).applyMatrix4(lf.matrixWorld).project(cam), b = new THREE.Vector3(sz, 0, 0).applyMatrix4(lf.matrixWorld).project(cam);
   return Math.hypot((a.x - b.x) / 2 * view.clientWidth, (a.y - b.y) / 2 * view.clientHeight) / 1; }
 let lastPtr = null;
-function moveGlass(e) { if (mode !== 'leaf' || busy) { glass.hide(); view.classList.remove('glassy'); return; } const h = leafHit(e); if (!h) { glass.hide(); view.classList.remove('glassy'); return; }
+function moveGlass(e) { if (mode !== 'leaf' || busy || rubHeld) { glass.hide(); view.classList.remove('glassy'); return; } const h = leafHit(e); if (!h) { glass.hide(); view.classList.remove('glassy'); return; }
   if (!glassSeen) { glassSeen = true; leafRingOff(); if (mode === 'leaf' && !document.body.dataset.instruct) leafTray(); }
   view.classList.add('glassy'); if (tinged !== curL + under) { tinged = curL + under; sfx('ting'); }
   // the glass is centred on the pointer, but never comes down over the stand's two buttons
@@ -248,7 +264,7 @@ function applyEnd(r) { resetBench(); for (const L of LETTERS) { const p = P.pots
   setDoses(r.dosesLeft); flipDay(4); }
 
 async function letDaysPass() {
-  if (mode !== 'leaf' || !allSet()) return; mode = 'days'; busy = true; live(false); beep(); calButton(false); glass.hide(); view.classList.remove('glassy'); bubbles(); match.hide();
+  if (mode !== 'leaf' || !allSet()) return; mode = 'days'; busy = true; live(false); beep(); calButton(false); glass.hide(); view.classList.remove('glassy'); bubbles(); match.hide(); rubOff(); heldBreath(); mark('run');
   sayNow([fast ? W.fast : W.passing]); tray([], null);
   const r = runDays({ ...acts }), k = fast ? 0.5 : 1, st = { doses: DOSES - r.used, caught: new Set() };
   // the camera pulls back to the bench view, the trolley rolls away, and Fern and Grandad Joe go to the two ends of the bench
@@ -283,7 +299,7 @@ async function showResult(r, live_) {
   sayNow([sentence(r), W.clickPlant]); if (live_) sound('knock', { gain: 0.5 });
   if (live_) await wait(0.7);
   markOf(r).forEach((m, i) => { const row = el('div', 'markrow', `<span></span><i class="mark ${m.mark}">${MARK[m.mark]}</i>`); row.querySelector('span').textContent = m.name; tagEls[i].append(row); });
-  if (live_ && r.spread === 0 && r.wasted === 0) chime();
+  if (live_ && r.spread === 0 && r.wasted === 0) { chime(); bright(); }
   // (backlog plan 8, doctor.revise) a later result with less spread and waste than the first, or a first result with none at all
   if (live_ && firstRes && ((tries.length > 1 && r.spread <= firstRes.spread && r.wasted <= firstRes.wasted && r.spread + r.wasted < firstRes.spread + firstRes.wasted) || (tries.length === 1 && r.spread === 0 && r.wasted === 0))) {
     const vr = view.getBoundingClientRect(); P.pots[6].g.updateMatrixWorld(); const p = new THREE.Vector3(0, 0.3, 0).applyMatrix4(P.pots[6].g.matrixWorld).project(cam); found(DISCOVERIES, 'doctor.revise', { at: [Math.round(vr.left + (p.x + 1) / 2 * vr.width), Math.round(vr.top + (1 - p.y) / 2 * vr.height)] }); }

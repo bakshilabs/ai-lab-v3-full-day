@@ -17,7 +17,14 @@ import { alive } from '../../farm/alive.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
 import { get, put, first as firstRecord } from '../../farm/record.js';
 import { mat, group, box } from '../../farm/mats.js';
-import { buildPlace, makeTomato, TRAY_ORDER, LABELS, RIBBON, TABLE_Y, TOM_SCALE } from './scene.js';
+import { buildPlace, makeTomato, TRAY_ORDER, LABELS, RIBBON, TABLE_Y, TOM_SCALE, INK } from './scene.js';
+// the engagement round (docs/redesign/engagement/BUILD-PLAN.md, RF-1 to RF-3)
+import { reduced, unitFor } from '../../../engage/base.js';
+import { carry3d, land } from '../../../engage/carry.js';
+import { pulse as lightPulse, wave as lightWave } from '../../../engage/wave.js';
+import { breath, after } from '../../../engage/breath.js';
+import { sfx as eSfx } from '../../../engage/sound.js';
+import { mood, bright, heldBreath, mark } from '../../farm/engage.js';
 
 const PART = '1-training-table', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 4, town: 'Robot Farm', level: 'Training Table' });
@@ -138,11 +145,20 @@ function plateUnder(m, r) { const p = new THREE.Mesh(plateGeo, YEL); p.rotation.
 const ringGeo = new THREE.TorusGeometry(1, 0.14, 10, 40);
 function ringOn(m, r, colour) { const g = new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.8, roughness: 0.4 })); g.rotation.x = -Math.PI / 2; g.scale.setScalar(r * 1.32); g.position.y = r * 0.7; m.add(g); return g; }
 
+// (RF-1) everything that is drawn of a tomato goes into one group round its own middle, so that it can roll in the hand and squash as it lands while its plate lies still.
+// That group is the first child and stands at the height of the tomato's middle, as the drawn tomato itself did
+function innerOf(m) { const y = m.children[0].position.y, g = new THREE.Group(); g.position.y = y; for (const c of [...m.children]) { c.position.y -= y; g.add(c); } m.add(g); m.userData.inner = g; return m; }
+// a thin line in the ink of the book, drawn round a tomato on its page
+const inkMat = new THREE.MeshBasicMaterial({ color: INK, side: THREE.DoubleSide }), INK_N = 48;
+function inkUnder(m, r) { const geo = new THREE.RingGeometry(r * 1.15, r * 1.25, INK_N, 1, Math.PI * 0.75), q = new THREE.Mesh(geo, inkMat); q.rotation.x = -Math.PI / 2; q.position.y = 0.006; q.visible = false; q.raycast = () => {}; m.add(q); m.userData.ink = q; return q; }
+const inkOff = (m) => { m.userData.inkN = (m.userData.inkN || 0) + 1; if (m.userData.ink) m.userData.ink.visible = false; };
+function inkDraw(m) { const q = m.userData.ink; if (!q) return; inkOff(m); const me = m.userData.inkN; q.visible = true; const set = (k) => q.geometry.setDrawRange(0, Math.round(k * INK_N) * 6); if (reduced()) { set(1); return; } set(0); tw(0.3, (k) => { if (m.userData.inkN === me) set(k); }); }
+
 // ---- the tomatoes to choose from ------------------------------------------------------------------------------------------------------------
 // each is { thing, m (the drawn tomato), slot (its place in the crate), page (its page in the book, or null), pick (the kit's hit box) }
 const byId = Object.fromEntries([...DATA.table.crate, ...DATA.table.midnight].map((t) => [t.id, t]));
 const choose = []; let part = 1, phase = 'start', held = null, chosen = null;
-function addChoice(thing, slot) { const m = makeTomato(P.tray, thing, 'tray'); m.position.set(...P.traySlots[slot]); const r = radius(thing, 'tray'); plateUnder(m, r);
+function addChoice(thing, slot) { const m = innerOf(makeTomato(P.tray, thing, 'tray')); m.position.set(...P.traySlots[slot]); const r = radius(thing, 'tray'); plateUnder(m, r); inkUnder(m, r);
   const c = { thing, m, slot, page: null, r }; c.pick = hitBox(s, m, 0, -0.01, 0, r * 2.6, r * 2.4, r * 2.6, () => canTake(c), () => {}); c.pick.mesh.userData.choice = c; choose.push(c); return c; }
 const canTake = (c) => (c.thing.pepper ? phase === 'swap' && !!c.m.parent && (!!c.page || !!c.spareOk) : (phase === 'fill' || phase === 'pages') && !(c.page && c.page.locked) && !!c.m.parent);
 TRAY_ORDER.forEach((id, i) => addChoice(byId[id], i));
@@ -160,7 +176,7 @@ function layoutBook(animate = true) {
   if (part === 3) { layoutPeppers(animate); return; }
   const used = pagesNew().length;
   P.pockets.forEach((pk, i) => { pk.visible = part === 1 ? i < 8 && i >= used : i >= 8 && i - 8 >= used; });
-  LABELS.forEach((lab, col) => { const list = pages.filter((p) => p.label === lab); list.forEach((p, k) => { const to = P.pageAt(col, k, list.length); p.c.m.scale.setScalar(TOM_SCALE.page / TOM_SCALE.tray); place(p.c, P.book, to, animate ? 0.28 : 0); }); });
+  LABELS.forEach((lab, col) => { const list = pages.filter((p) => p.label === lab); list.forEach((p, k) => { const to = P.pageAt(col, k, list.length); p.c.m.scale.setScalar(TOM_SCALE.page / TOM_SCALE.tray); p.c.laid = place(p.c, P.book, to, animate ? 0.28 : 0); }); });
   showCount();
 }
 function showCount() { countEl.classList.toggle('plain', part === 3); if (part === 3) countEl.dataset.told = 'picture'; if (part === 3) { countEl.textContent = PW.changed(pages.filter((p) => p.c !== p.kit).length); countEl.hidden = phase !== 'swap'; return; } const n = pagesNew().length; countEl.textContent = part === 1 ? W.used(n) : W.usedNew(n); countEl.hidden = !(phase === 'fill' || phase === 'pages'); }
@@ -168,9 +184,11 @@ function showCount() { countEl.classList.toggle('plain', part === 3); if (part =
 function place(c, parent, to, sec = 0.28, arc = 0.08) {
   const m = c.m, me = (m.userData.moveN || 0) + 1; m.userData.moveN = me;
   const target = () => worldOf(parent, to);
-  if (!sec) { parent.add(m); m.position.set(...to); m.rotation.set(0, m.rotation.y, 0); return Promise.resolve(); }
+  const inner = m.userData.inner; if (parent === P.tray) inkOff(m);
+  if (!sec) { parent.add(m); m.position.set(...to); m.rotation.set(0, m.rotation.y, 0); if (inner) inner.quaternion.identity(); return Promise.resolve(); }
+  const roll = inner && inner.quaternion.clone(), flat = new THREE.Quaternion();
   R.attach(m); const a = m.position.clone(), q0 = m.quaternion.clone(), q1 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(parent.matrixWorld)).premultiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(R.matrixWorld)).invert());
-  return tw(sec, (k) => { if (m.userData.moveN !== me) return; const e = ease(k), b = inR(target()); m.position.lerpVectors(a, b, e); m.position.y += Math.sin(Math.PI * e) * arc; m.quaternion.slerpQuaternions(q0, q1, e);
+  return tw(sec, (k) => { if (m.userData.moveN !== me) return; const e = ease(k), b = inR(target()); m.position.lerpVectors(a, b, e); m.position.y += Math.sin(Math.PI * e) * arc; m.quaternion.slerpQuaternions(q0, q1, e); if (inner) inner.quaternion.slerpQuaternions(roll, flat, e);
     if (k >= 1) { parent.add(m); m.position.set(...to); m.quaternion.identity(); } });
 }
 function homeOf(c) { c.m.scale.setScalar(1); return P.traySlots[c.slot]; }
@@ -180,13 +198,16 @@ function putOnPage(c, labelIndex) {
   if (!old && pagesNew().length >= (part === 1 ? 8 : 4)) { place(c, P.tray, homeOf(c), 0.3); says([part === 1 ? W.full : W.pages]); pulse($('say')); sound('bonk', { gain: 0.4 }); return; }
   if (old) old.label = label; else { const p = { c, label, locked: false }; pages.push(p); c.page = p; }
   C.decisions++; c.m.userData.plate.visible = true;
-  layoutBook(); sound('pop'); beep(440 + pagesNew().length * 48, 0.1, 'triangle', 0.07);
+  inkOff(c.m); layoutBook(); landOnPage(c); sound('pop'); beep(440 + pagesNew().length * 48, 0.1, 'triangle', 0.07);
   // Pip leans in, sees it in its eye window and chirps
   pipSees(c.thing); setTimeout(() => sound('pip', { gain: 0.7 }), 160);
   // Grandad Joe raises an eyebrow if the child's heading is not what he would call it
   if (label !== c.thing.truth) { bubble(bJoe, W.joeHm, 4); P.joe.face('o'); setTimeout(() => P.joe.face('smile'), 1600); sound('hm', { gain: 0.6 }); } else P.joe.nod();
   afterPlace();
 }
+// (RF-1) the page takes the tomato: it lands softly, and the book's ink draws round it
+async function landOnPage(c, me = (c.landN = (c.landN || 0) + 1)) { const page = c.page, n = c.m.userData.moveN; await c.laid; if (c.landN !== me || c.page !== page || (held && held.c === c)) return; if (c.m.userData.moveN !== n) return landOnPage(c, me);   /* the pages were laid again meanwhile */
+  mark('landed', { id: c.thing.id }); eSfx('squelch', { gain: 0.5 }); land(THREE, c.m.userData.inner, { weight: 'light', material: 'none' }); inkDraw(c.m); }
 function takeOff(c) { if (!c.page) return; pages = pages.filter((p) => p !== c.page); c.page = null; place(c, P.tray, homeOf(c), 0.3); layoutBook(); sound('knock', { gain: 0.5 }); afterPlace(); }
 function afterPlace() {
   const n = pagesNew().length;
@@ -211,7 +232,17 @@ function first(list, e) { aim(e); const r = canvas.getBoundingClientRect(), px =
     if (d < bd) { bd = d; best = p; } } return best; }
 const choicePicks = () => choose.map((c) => c.pick);
 const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(TABLE_Y + 0.16)), hitP = new THREE.Vector3();
-function follow(e) { if (!held) return; aim(e); if (!ray.ray.intersectPlane(plane, hitP)) return; const m = held.c.m; if (m.parent !== R) R.attach(m); m.quaternion.identity(); m.position.copy(inR(hitP)); m.position.y -= held.c.r * 0.8; }
+function follow(e) { if (!held) return; aim(e); if (!ray.ray.intersectPlane(plane, hitP)) return; const c = held.c, m = c.m;
+  // (RF-1) the picture of the tomato comes a moment behind the hand and rolls by its travel. Where it is dropped is read from the pointer, never from the picture
+  if (!held.hand) { m.userData.moveN = (m.userData.moveN || 0) + 1; inkOff(m); if (m.parent !== R) R.attach(m); m.quaternion.identity(); held.was = m.position.clone();
+    held.hand = carry3d(THREE, m, { weight: 'light', pullWithin: 0.16, places: [...P.BOOK.cols.map((x) => inR(worldOf(P.book, [x, 0.05, -0.05]))), inR(worldOf(P.tray))] }); }
+  // the tomato in the hand is always in front of the crate, of the headings and of Pip: where one of them stands between the eye and the table, it is held just before that thing
+  // (before this round it went behind them and could not be seen for most of the way)
+  let near = ray.ray.origin.distanceTo(hitP); for (const h of ray.intersectObjects([P.tray, P.pip, ...P.headings.map((q) => q.board)], true)) { if (h.object.isMesh && h.object.visible && h.object.material && h.object.material.visible !== false && !(h.object.material.transparent && h.object.material.opacity < 0.05)) { near = Math.min(near, h.distance - c.r * 1.3); break; } }
+  hitP.copy(ray.ray.origin).addScaledVector(ray.ray.direction, near); const p = inR(hitP); p.y -= c.r * 0.8; held.hand.to(p); }
+const rollAxis = V(), rollBy = new THREE.Quaternion();
+function carryTick(dt) { if (!held || !held.hand) return; held.hand.tick(dt); const m = held.c.m, dx = m.position.x - held.was.x, dz = m.position.z - held.was.z, d = Math.hypot(dx, dz); held.was.copy(m.position);
+  if (d > 1e-6 && !reduced() && m.userData.inner) m.userData.inner.quaternion.premultiply(rollBy.setFromAxisAngle(rollAxis.set(dz / d, 0, -dx / d), d / held.c.r)); }
 // a page tomato let go anywhere over the crate on the screen goes back into it (the crate is tilted, so a box test alone can miss its far edge)
 function overTray(e) { if (first([trayZone], e)) return true; const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; const hw = P.TR.w / 2 + 0.03, hd = P.TR.d / 2 + 0.03;
@@ -233,6 +264,7 @@ window.addEventListener('pointermove', (e) => {
 });
 window.addEventListener('pointerup', (e) => {
   if (!held) return; const h = held;
+  if (h.hand) h.hand.stop();
   if (h.moved) { const z = first(zones, e) || (h.c.page && overTray(e) ? trayZone : null); held = null; holdNow = false; lastDrag = performance.now(); glowHeadings(false); dropOn(h.c, z, true); return; }
   held = null; holdNow = false;
   // a click on a tomato: it is chosen (lifted), or put back if it was already chosen
@@ -280,9 +312,10 @@ async function runBelt(kind, o = {}) {
   ui({ say: fast ? [W.twice, W.watch] : [W.watch], tray: [] }); bJoe.hidden = true;
   const t0 = performance.now(); fill.clear();
   if (!instant) {
+    mood(null); heldBreath(); mark('run');   // (MU-b) a breath before the run; the music, low while the child thinks at the book, rises for it
     eye.el.style.display = ''; beltOn = fast ? 2 : 1; P.pip.userData.busy = true; sound('servo', { gain: 0.5 });
     const k = fast ? 0.5 : 1, total = (kind === 'first' ? 11 : 8) * k, ride = 1.6 * k, flick = 0.5 * k, gap = (total - ride - flick) / (things.length - 1);
-    const rides = res.out.map((d, i) => (async () => { await sleep(i * gap); if (me !== flow) return; await rideOne(d, ride, flick, me); })());
+    const rides = res.out.map((d, i) => (async () => { await sleep(i * gap); if (me !== flow) return; await rideOne(d, ride, flick, me, i); })());
     await sleep(total + 0.15); await Promise.all(rides); if (me !== flow) return;   // repair, 8 Dec: on a slow computer the last tomatoes can still be in the air when the timer ends, so wait until every one has landed
     beltOn = 0; P.pip.userData.busy = false; P.pip.lamp('sure');
   } else res.out.forEach((d) => landIn(d, true));
@@ -295,10 +328,20 @@ function makeResult(kind, r, n) {
   return { kind, n, keys: pageKeys(), name: kind === 'pepper' ? pepperTryName() : bookTryName(kind, n), swapped: kind === 'pepper' ? pages.filter((p) => p.c !== p.kit).map((p) => p.c.thing.id) : null, out: r.out, book: book(), counts: { right: r.right, wrong: r.wrong, asked: r.asked, n: r.out.length }, per, mark: r.wrong === 0 ? 'g' : r.wrong <= 3 ? 'f' : 'p' };
 }
 // one tomato rides the belt to Pip, Pip looks, and its arm flicks it into a crate or sets it on the plank
-async function rideOne(d, ride, flick, me) {
+// (RF-2) Pip's thought: for the first four tomatoes of a run and for every one that goes into the wrong crate, one bead of light runs from the tomato to the
+// example in the book that its match card names as the closest. It runs in the last 0.4 seconds of the ride, before the arm moves, so a run takes no longer
+const THOUGHT = 0.4;
+async function thought(d, m) { const page = d.closest && pages.find((p) => p.c.thing.id === d.closest.id); if (!page) return; const pm = page.c.m, mid = pm.userData.inner ? pm.userData.inner.position.y : 0;
+  // it goes up over the edge of the book and comes down onto the page, so that it is never hidden behind another tomato
+  const from = worldOf(m, [0, m.children[0].position.y * 2, 0]), to = worldOf(pm, [0, mid * 2, 0]), top = from.clone().lerp(to, 0.55); top.y = Math.max(from.y, to.y) + 0.1;
+  const path = new THREE.QuadraticBezierCurve3(from, top, to).getPoints(10); mark('thought', { from: d.thing.id, to: page.c.thing.id, at: pageXY(pm), side: d.sure && d.answer === d.thing.truth ? 'right' : 'other' });
+  await lightPulse({ THREE, scene: s.scene, path, sec: THOUGHT, unit: unitFor(cam, top, view, { pulse: true }) }); mark('thought-there', { to: page.c.thing.id }); pageLifts(pm); }
+function pageLifts(m) { const g = m.userData.inner; if (!g || reduced()) return; const y = g.userData.y0 ??= g.position.y; tw(0.35, (k) => { const on = Math.sin(Math.PI * k); g.scale.setScalar(1 + 0.04 * on); g.position.y = y + on * y * 0.5; }); }
+async function rideOne(d, ride, flick, me, n = 99) {
   const m = makeTomato(R, d.thing, 'belt'); const a = V(...P.beltAt(0)), b = V(...P.beltAt(0.95)); m.position.copy(a);
-  await tw(ride, (k) => { m.position.lerpVectors(a, b, k); m.rotation.x = -k * 6; }); if (me !== flow) { R.remove(m); return; }
-  m.rotation.set(0, 0, 0); eye.show(d.thing); eye.unsure(!d.sure); P.pip.lamp(d.sure ? 'sure' : 'unsure'); P.pip.lookAt3(...worldOf(m).toArray());
+  const looks = () => { eye.show(d.thing); eye.unsure(!d.sure); P.pip.lamp(d.sure ? 'sure' : 'unsure'); P.pip.lookAt3(...worldOf(m).toArray()); }, thinks = n < 4 || (d.sure && d.answer !== d.thing.truth); let light = null;
+  await tw(ride, (k) => { m.position.lerpVectors(a, b, k); m.rotation.x = -k * 6; if (thinks && !light && me === flow && (1 - k) * ride <= THOUGHT) { m.rotation.x = 0; looks(); light = thought(d, m); } if (light) m.rotation.x = 0; }); if (light) await light; if (me !== flow) { R.remove(m); return; }
+  m.rotation.set(0, 0, 0); if (!thinks) looks();
   armFlick(flick); sound('pip', { gain: 0.35 });
   const dest = slotFor(d); const from = m.position.clone(), to = inR(worldOf(dest.parent, dest.at));
   await tw(flick, (k) => { const e = ease(k); m.position.lerpVectors(from, to, e); m.position.y += Math.sin(Math.PI * e) * 0.22; }); if (me !== flow) { R.remove(m); return; }
@@ -328,6 +371,7 @@ async function showResult(res, { instant = false, again = false } = {}) {
   if (res.kind === 'pepper' && !again) { if (res.counts.wrong && res.n === 0) { P.kit.face('o'); bubble(bKit, PW.kitSad, 4.5); setTimeout(() => P.kit.face('smile'), 3000); } else if (!res.counts.wrong) { P.kit.face('open'); P.kit.wave(1.4); bubble(bKit, PW.cheer, 4.5); setTimeout(() => P.kit.face('smile'), 3000); } }
   if (step9) { P.joe.face(res.counts.wrong ? 'o' : 'smile'); if (res.counts.wrong) { clutchCap(); P.nell.pose('hips'); P.nell.face('open'); setTimeout(() => { P.nell.pose('stand'); P.nell.face('smile'); }, 2600); } }
   if (!instant) await sleep(0.9); if (me !== flow) return;
+  const perfect = res.counts.wrong === 0 && res.counts.asked === 0 && !instant && !again; if (perfect) { await allRight(); if (me !== flow) return; }
   // 2. a sign for each crate and the plank, made from the same result
   signsEl.innerHTML = labelsNow().map((l) => `<p><i style="background:${ribbonOf(l)}"></i>${W.crateSign(l, res.per[l].right, res.per[l].wrong)}</p>`).join('') + `<p><i class="pl"></i>${(res.kind === 'pepper' ? PW : W).plankSign(res.counts.asked)}</p>` + '<div class="mk" hidden></div>';
   signsEl.hidden = false; sound('tick');
@@ -342,13 +386,14 @@ async function showResult(res, { instant = false, again = false } = {}) {
   says(lines);
   if (!instant) await sleep(0.6); if (me !== flow) return;
   // 4. the mark comes last
-  const mk = signsEl.querySelector('.mk'); mk.innerHTML = `<i class="mark ${res.mark}">${{ g: '✓', f: '–', p: '✕' }[res.mark]}</i>`; mk.hidden = false; if (res.mark === 'g' && !again) chime();
+  const mk = signsEl.querySelector('.mk'); mk.innerHTML = `<i class="mark ${res.mark}">${{ g: '✓', f: '–', p: '✕' }[res.mark]}</i>`; mk.hidden = false; if (res.mark === 'g' && !again) { if (!perfect) chime(); /* a perfect run has just ended in its own chord */ if (!instant) bright(); }
   // the record: the first result once, and always the newest
   if (!again) { writeRecord(res); discoverAfter(res); }
   // what can be clicked now: the tomatoes to look at, the try-again button and the button that moves on
   makeResultPicks(res); drawTries(res.kind); farmWin.shown = res;
   // (backlog plan 3.1) after a result with a tomato in the wrong crate, the next press is the change button and the button that moves on stays still
-  const hold = c.wrong ? ' tt-hold' : '';
+  const hold = c.wrong ? ' tt-hold' : perfect ? ' tt-hold tt-wait' : '';   // after the wave the turning outline waits three seconds; the button can be pressed all the time
+  if (perfect) after(3, () => { for (const b of document.querySelectorAll('.tt-wait')) b.classList.remove('tt-hold', 'tt-wait'); });
   if (res.kind === 'first') { setAct(W.change, () => changeExamples()); setTray([btn(W.goOn, 'sun tt-go' + hold, () => { C.moveOn++; goPurple(); })]); }
   // the purple tomatoes can be clicked to see why, and a plain button also moves on, so that a child who does not click one is never stuck
   else if (step9) { setAct(null); setTray(c.wrong ? [btn(W.toPages, 'sun tt-go', () => { if (phase === 'result' && farmWin.step === 'purple-result') { C.moveOn++; startPages(); } })] : []); if (!c.wrong) setTimeout(() => { if (me === flow && part === 2 && phase === 'result') startPages(); }, 2600 / SPEED); }
@@ -356,6 +401,13 @@ async function showResult(res, { instant = false, again = false } = {}) {
   // (backlog plan 3.2, WORDS-BACKLOG item 13) after the purple tomatoes the way on is Kit's peppers; Finish comes at the end of part three
   else { setAct(W.changeNew, () => startPages(true)); setTray([btn(PW.goOn, 'sun tt-go' + hold, () => { C.moveOn++; goPeppers(); })]); }
 }
+// (RF-3) every tomato is right: a held breath, and then a wave from Pip through the crates, the swallows on the beam and Grandad Joe, who raises his cap
+async function allRight() { mark('breath'); await breath({ sec: 0.5 }); mark('wave'); const at = (o) => worldOf(o).toArray();
+  await lightWave({ from: at(P.pip), sec: 1.1, size: 'm', things: [...P.crates.map((c) => ({ at: at(c.group), on: () => { mark('crate'); crateHop(c.group); } })), ...P.swallows.map((b) => ({ at: at(b), on: () => { mark('swallow'); swallowHop(b); } })), { at: at(P.joe), on: () => { mark('joe'); raiseCap(); } }] }); mark('wave-over'); }
+function crateHop(g) { const y = g.position.y, h = 0.2 * 0.05 * 3, k0 = g.scale.clone(); if (reduced()) return; tw(0.35, (k) => { const on = Math.sin(Math.PI * k); g.position.y = y + h * on; g.scale.copy(k0).multiplyScalar(1 + 0.05 * on); }); }
+function swallowHop(b) { if (reduced()) return; const y = b.position.y, r = b.rotation.y; tw(0.5, (k) => { b.position.y = y + Math.abs(Math.sin(Math.PI * 2 * k)) * 0.05; b.rotation.y = r + Math.sin(Math.PI * 2 * k) * 0.5; }); }
+function raiseCap() { P.joe.face('open'); P.joe.tip(1.3); const arm = P.joe.joints.armR, r0 = arm.sh.rotation.clone(), e0 = arm.el.rotation.clone(), set = (k) => { arm.sh.rotation.set(r0.x + (-2.5 - r0.x) * k, 0, r0.z + (-0.5 - r0.z) * k); arm.el.rotation.x = e0.x + (-1.3 - e0.x) * k; };
+  tw(0.35, set).then(() => sleep(0.6)).then(() => tw(0.4, (k) => set(1 - k))).then(() => { arm.sh.rotation.copy(r0); arm.el.rotation.copy(e0); P.joe.face('smile'); }); }
 function clutchCap() { const arm = P.joe.joints.armR; const r0 = arm.sh.rotation.clone(), e0 = arm.el.rotation.clone(); tw(0.4, (k) => { arm.sh.rotation.set(r0.x + (-2.5 - r0.x) * k, 0, r0.z + (-0.5 - r0.z) * k); arm.el.rotation.x = e0.x + (-1.3 - e0.x) * k; }).then(() => sleep(1.8)).then(() => tw(0.5, (k) => { arm.sh.rotation.set(-2.5 + (r0.x + 2.5) * k, 0, -0.5 + (r0.z + 0.5) * k); arm.el.rotation.x = -1.3 + (e0.x + 1.3) * k; })); P.joe.face('wince'); setTimeout(() => P.joe.face('smile'), 2600); }
 function makeResultPicks(res) { hidePicks();
   const any = res.counts.wrong === 0 && res.counts.asked === 0;
@@ -418,7 +470,7 @@ function writeRecord(res) {
 
 // ---- trying again --------------------------------------------------------------------------------------------------------------------------------------
 function changeExamples() {
-  ++flow; phase = 'fill'; farmWin.step = 'fill'; card.hide(); point(null); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); clearCrates(); tiltCrates(0, true);
+  ++flow; mood('low'); phase = 'fill'; farmWin.step = 'fill'; card.hide(); point(null); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); clearCrates(); tiltCrates(0, true);
   choose.forEach((c) => { if (part === 1 && !DATA.table.crate.includes(c.thing)) return; c.m.userData.plate.visible = true; });
   eye.el.style.display = ''; setTray([]); layoutBook(false); afterPlace(); sound('click');
 }
@@ -448,7 +500,7 @@ async function nellBrings(me) {
 }
 let nellWalking = false;
 function startPages(again = false, keepCard = false) {
-  ++flow; phase = 'pages'; farmWin.step = 'pages'; if (!keepCard) card.hide(); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setTray([]); clearCrates(); tiltCrates(0, true);
+  ++flow; mood('low'); phase = 'pages'; farmWin.step = 'pages'; if (!keepCard) card.hide(); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setTray([]); clearCrates(); tiltCrates(0, true);
   if (!P.ext.parent) { P.book.add(P.ext); P.ext.position.x = 0.9; sound('creak'); P.joe.pose('reach'); tw(0.9, (k) => { P.ext.position.x = 0.9 * (1 - ease(k)); }).then(() => P.joe.pose('stand')); }
   choose.forEach((c) => { if (DATA.table.midnight.includes(c.thing)) c.m.userData.plate.visible = true; });
   eye.el.style.display = ''; layoutBook(false); afterPlace(); if (again) sound('click');
@@ -486,7 +538,7 @@ async function goPeppers(instant = false) {
   // Kit's book opens: its six pages appear under the two headings
   pages = kitPages; kitPages.forEach((p, i) => { const m = p.c.m; m.visible = true; if (!instant) { m.scale.setScalar(0.01); setTimeout(() => tw(0.3, (k) => m.scale.setScalar(Math.max(0.01, ease(k)) * TOM_SCALE.page / TOM_SCALE.tray)), i * 120); } });
   layoutPeppers(false); if (!instant) sound('pop');
-  phase = 'ready3'; farmWin.step = 'peppers'; says([PW.i2]); setTray([]); setAct(W.start, () => runBelt('pepper'));
+  mood('low'); phase = 'ready3'; farmWin.step = 'peppers'; says([PW.i2]); setTray([]); setAct(W.start, () => runBelt('pepper'));
 }
 async function kitBrings(me) {
   const k = P.kit, from = V(...P.at(-3.4, 0, 4.9)), to = V(...P.at(-0.72, 0, 2.5)); k.position.copy(from); k.visible = true; const box1 = group(null); box(box1, 0, 0, 0, 0.36, 0.16, 0.26, mat('#b88a58', { tex: 'planks', rough: 0.85 })); k.hold(box1, 'R', [0.16, -0.18, 0.16]);
@@ -495,7 +547,7 @@ async function kitBrings(me) {
   k.pose('hold'); await tw(0.4, (q) => { box1.position.y = -0.18 - 0.22 * q; }); box1.parent && box1.parent.remove(box1); k.pose('stand'); k.face('smile'); k.look(false);
 }
 function startSwap() {
-  ++flow; phase = 'swap'; farmWin.step = 'swap'; card.hide(); point(null); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setTray([]); clearCrates(); tiltCrates(0, true); selPage = null;
+  ++flow; mood('low'); phase = 'swap'; farmWin.step = 'swap'; card.hide(); point(null); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setTray([]); clearCrates(); tiltCrates(0, true); selPage = null;
   for (const c of choose) c.m.userData.plate.visible = !c.page && c.spareOk;
   eye.el.style.display = ''; layoutPeppers(false); says([PW.swap]); restoreEl.textContent = PW.restore; restoreEl.hidden = false; setAct(W.start, () => runBelt('pepper')); showCount(); sound('click');
 }
@@ -518,7 +570,7 @@ restoreEl.onclick = () => { if (phase !== 'swap') return; for (const p of pages)
 
 // ---- the end ------------------------------------------------------------------------------------------------------------------------------------------------
 async function endStep(instant = false) {
-  const me = ++flow; phase = 'end'; farmWin.step = 'end'; card.hide(); point(null); spareEl.hidden = true; restoreEl.hidden = true; signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setAct(null); countEl.hidden = true; eye.el.style.display = 'none';
+  mood(null); const me = ++flow; phase = 'end'; farmWin.step = 'end'; card.hide(); point(null); spareEl.hidden = true; restoreEl.hidden = true; signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setAct(null); countEl.hidden = true; eye.el.style.display = 'none';
   // the end button only answers after a moment, so the second half of a double click on Finish does not press it
   const endAt = performance.now(), settled = () => performance.now() - endAt > 900;
   const tray = []; if (FRAMED && NEXT) tray.push(btn(NEXT, 'sun tt-go', () => { if (!settled()) return; C.moveOn++; try { window.parent.postMessage({ robotFarm: 'next', part: PART }, '*'); } catch (e) { /* fine */ } }));
@@ -542,6 +594,7 @@ async function endStep(instant = false) {
 const nellA = V(...P.at(-3.2, 0, 4.6)), nellB = V(...P.at(-2.45, 0, 3.7)); let nellT = 0;
 const pepA = V(...P.at(-3.9, 0, 3.0)), pepB = V(...P.at(-2.9, 0, 2.6));   // Pepper's walk is out of the picture; she is heard, not hovered
 s.tick = (t, dt) => {
+  carryTick(dt);
   P.farm.tick(t, dt); P.pip.tick(t, dt); P.joe.tick(t, dt); P.nell.tick(t, dt); if (P.kit.visible) P.kit.tick(t, dt); P.biscuit.tick && P.biscuit.tick(t, dt); P.mog.tick && P.mog.tick(t, dt); P.pepper.tick && P.pepper.tick(t, dt); P.swallows.forEach((b) => b.tick && b.tick(t, dt)); if (s.sky) s.sky.tick(t, cam.position); A.tick(t);
   if (beltOn) P.beltTex.offset.y -= dt * 1.2 * beltOn;
   // the toys of this level: a short shake when touched
@@ -609,7 +662,7 @@ async function opening() {
     instructPages([{ say: [OPEN.slice(0, 2).join(' '), W.lamp] }], { say: says, tray: setTray, button: btn, seen: 'robotfarm.table.told', words: INSTRUCT_WORDS }).then((r) => { if (r !== 'cancelled' && part === 1 && pages.length === 0) says([OPEN.slice(2).join(' ')]); }); }
   // Grandad Joe tips the crate towards the child, and the sixteen tomatoes settle, each on its yellow plate
   // the child can act at once, while the crate is still settling
-  phase = 'fill'; farmWin.step = 'fill'; C.firstAction = +((performance.now() - shownAt) / 1000).toFixed(1); eye.el.style.display = ''; eyeFirst(); layoutBook(false);
+  mood('low'); phase = 'fill'; farmWin.step = 'fill'; C.firstAction = +((performance.now() - shownAt) / 1000).toFixed(1); eye.el.style.display = ''; eyeFirst(); layoutBook(false);
   const a = P.TR.a; P.tray.rotation.x = 0.05; P.joe.pose('reach'); sound('creak', { gain: 0.6 });
   await tw(0.9, (k) => { P.tray.rotation.x = 0.05 + (a - 0.05) * ease(k); }); P.joe.pose('stand'); sound('knock', { gain: 0.5 });
   choose.forEach((c, i) => { if (c.page || held) return; const y0 = c.m.position.y; tw(0.35, (k) => { if (c.page || (held && held.c === c) || chosen === c) return; c.m.position.y = y0 + Math.sin(Math.PI * k) * 0.015 * (1 + (i % 3)); }); });
