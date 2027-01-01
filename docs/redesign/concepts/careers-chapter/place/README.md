@@ -1,0 +1,103 @@
+# The shared kit for places made with Blender (games 19 to 24)
+
+Read `../BLENDER-BUILD.md` first, beginning with its section "Owner's change, 1 Jan 2027: all light baked". This folder is what that brief calls the kit. It holds no place of any game. A game builder uses it and changes nothing in it.
+
+**In one paragraph.** A place is built in Blender by a script. Cycles works out all its light once for each light state, the sun and the lamps included, and the light is stored beside the colours. The browser multiplies the two, adds what shines, and draws the live things over it. Nothing makes a shadow while the game runs. A live thing takes its light from values that were measured in the same bake, and a soft dark patch lies under it.
+
+In the commands below, `KIT` stands for `/Users/arpan.bakshi/Documents/AI-Lab/games-19-24/docs/redesign/concepts/careers-chapter/place`. Write it out in full: the Mac refuses commands that it cannot read. A command that is refused is not reworded or tried again; it goes into the report.
+
+## To build a place
+
+```
+python3 -I KIT/blender/fetch.py <place>/blender/manifest.json
+python3 -I KIT/blender/run.py KIT/blender/prepare.py place=<place>/blender/build.py draws=no
+python3 -I KIT/blender/run.py KIT/blender/bake.py place=<place>/blender/build.py state=morning game=<game>
+python3 -I KIT/blender/run.py KIT/blender/export.py place=<place>/blender/build.py game=<game>
+```
+
+`bake.py` is run once for each light state. `prepare.py` is run again after every change of the shapes, and then every state is baked again. `bake.py … only=floor,grid` bakes some parts again and keeps the rest. A bake can take longer than ten minutes, so start it in the background.
+
+To look at a place and to check it:
+
+```
+python3 -I KIT/blender/run.py KIT/blender/shot.py place=<place>/blender/build.py state=morning camera=main wide=2560 out=<picture.png>
+python3 -I KIT/blender/run.py KIT/blender/shot.py place=<place>/blender/build.py state=morning out=still
+python3 -I KIT/blender/run.py KIT/blender/check.py place=<place>/blender/build.py draws=no stills=<picture.png>
+python3 -I KIT/blender/run.py KIT/blender/sheet.py out=<sheet.jpg> pictures=<picture>,<picture> draws=no
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node KIT/shoot.mjs place=<place> out=<picture.png> sharp=2 port=<own port>
+NODE_PATH=… node KIT/compare.mjs still=<still at 2560> page=<browser picture at 2560> out=<sheet.jpg>
+NODE_PATH=… node KIT/speed.mjs place=<place> port=<own port>
+NODE_PATH=… node KIT/strip.mjs place=<place> scene=<script> show=walk who=<person> way=0,1/2,1 out=<sheet.jpg>
+NODE_PATH=… node KIT/folk-export.mjs place=<place> scene=<script> out=<people.json>
+node KIT/layout-export.mjs from=<layout.js> out=<place>/blender/layout.json
+```
+
+`compare.mjs` is meant for a still and a page without live things (`shot.py … live=no`, and a scene script that hides them), because Cycles gives a live thing a true shadow and the game gives it a soft patch.
+
+## What a place's build.py holds
+
+`build(state)` makes the whole scene with `kit.py` and gives it back. `PLACE` says what is done with it:
+
+| In `PLACE` | What it says |
+|---|---|
+| `id`, `states`, `first` | The place's name, its light states (at most four, the first one first), and the camera of `still.jpg` |
+| `light` | The pictures of light. Each has a name, the `groups` of things that share it, and its `size`: 4096 for the floor and the main table tops, 2048 or less for the rest. `flat: True` is for one sheet seen from above. `small` is the size in dots below which a thing keeps its light at its corners. `later` is the size in every state after the first, which is half if it is left out |
+| `glass`, `outside`, `pictures` | The groups that are glass; that stand outside the windows and become one picture; that give their own light |
+| `back` | Where the view outside is drawn from, and how far it reaches to the sides, up and down |
+| `grid`, `grid_step` | The box in which live things can be, and the step at which the light in it is measured (half a metre) |
+| `env_at` | The point from which the reflections are drawn: the middle of the room at eye height |
+| `room` | The walls of the place, from the lowest to the highest corner, so that a shiny floor shows the window that stands beside it. Left out, the box of `grid` is used |
+| `live` | The live things that must be there, for `check.py` |
+
+- Every shape is given a group with `g=`. A thing whose group is in no picture of light keeps its light at its corners.
+- `kit.live(thing, 'lid')` makes a thing live. It is hidden in every bake, and the game finds it as `place.things.lid`, standing on the middle of its foot. `thing['pivot'] = (x, y, z)` gives another point to turn about, such as a hinge.
+- `kit.light('SUN', 'sun', at, to, colour, power, key=True)` is the key light of a state. Give `live_lamp=True` to at most four lamps near which live things stand. All lamps are in the bake.
+- A lamp that a child switches, and everything that glows and changes, is live and is made by the game.
+- `kit.camera('bench', eye, at, fov)` makes a camera. Every camera of every level must be there before `prepare.py` runs, because faces that no camera sees are left out.
+- Plain colours cost nothing. Every photographed material costs up to a third of a megabyte.
+- Only a material made by `kit.pane()` is see-through. Its name begins with `glass-`.
+
+## In the game
+
+```js
+import * as stage from '../../level-kit/stage.js';
+import { lookOn } from '../../careers-chapter/shell/look.js';
+import { loadPlace, nextPlace, showStill } from '../../careers-chapter/place/place.js';
+import { person } from '../../careers-chapter/place/folk.js';
+
+lookOn(stage);
+const still = showStill('./town/lantern/web/');
+const place = await loadPlace(stage, './town/lantern/web/', { state: 'morning', camera: 'main' });
+stage.setScene(place.s);
+await still.leave();
+
+const noor = person(place, LOOKS.noor, { at: [0, 0, 1] });
+await noor.walk([[1, 2], [2, 0]]);
+place.light.live(jar, { on: 0.64 });              // a thing that the game made: the light of the place, and a soft patch at this height
+place.light.patch(door, { size: [0.9, 0.06] });   // a soft patch alone, for a large thing that moves
+await place.light.to('night', 6);
+nextPlace('./town/quay/web/');                    // the next level's place is fetched while this one is played
+```
+
+- `place.camera('bench')` stands at a camera; `place.view('main', 'bench', k)` stands between two. `place.s.camera = null` gives the camera back to the stage and its `glide()`.
+- `place.every((seconds, since) => …)` is called before every picture.
+- A game's own lights do not shine on live things of the kit, and no light here throws a shadow. Do not add lights.
+- The finished colours come from the same table that Blender uses, so a colour in the browser is the colour in the still. `toneMapped` has no effect in such a scene. A thing that must keep an exact colour, such as a yellow button, belongs on the page or is checked in a picture.
+- Pages that open on the live site may not run WebAssembly, so the reader of packed shapes (`meshopt/decoder.js`, MIT licence) is the one written in plain JavaScript.
+
+## The files
+
+| File | What it does |
+|---|---|
+| `blender/run.py` | Starts every Blender job and keeps the turn for the graphics card |
+| `blender/kit.py` | Shapes, surfaces, glass, models, lamps, cameras |
+| `blender/names.py` | Names and positions from `layout.json` |
+| `blender/fetch.py` | Downloads, checksums, `LICENCES.md`, `CREDITS.md` |
+| `blender/common.py` | What the next four share |
+| `blender/prepare.py`, `bake.py`, `export.py` | Thin shapes; baked light; the files for the browser |
+| `blender/shot.py`, `folk.py`, `sheet.py`, `check.py` | Stills, the same people in stills, contact sheets, checks |
+| `pack.mjs`, `meshopt/` | Packing of shapes. `export.py` starts it |
+| `place.js`, `read.js`, `light.js`, `folk.js` | The loader, its reader, the light of live things, block people |
+| `tone/` | The table of finished colours, made once for each look |
+| `view.html`, `view.js`, `open.mjs`, `shoot.mjs`, `compare.mjs`, `speed.mjs`, `strip.mjs`, `folk-export.mjs`, `layout-export.mjs` | For builders |
+| `proof/lantern/` | The proof scene: the Lantern Room of the look study, built with this kit. It is not the place of Climate Resilience City |

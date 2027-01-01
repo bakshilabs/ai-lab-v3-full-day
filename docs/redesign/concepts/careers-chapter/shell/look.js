@@ -42,8 +42,11 @@ const NOISE = 'fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.
 export function softShadow(light, { size = 7, map = 4096 } = {}) { light.castShadow = true; light.shadow.radius = Math.max(2.1, size); light.shadow.mapSize.set(map, map); if (light.shadow.map) { light.shadow.map.dispose(); light.shadow.map = null; } return light; }
 
 // ---- the settings of a scene -------------------------------------------------------------------------------------------------------------
+// The picture is crisp unless a scene asks for something else (BLENDER-BUILD.md, section 4.4; changed on 1 January 2027): no haze, no softening by distance, and a glow that only
+// the brightest lamps have
 export const SETTINGS = {
-  bloom: 0.55, threshold: 1.1,                     // the glow round everything brighter than white, and where it begins
+  bloom: 0.1, threshold: 1.6,                      // the glow round everything much brighter than white, and where it begins
+  tone: null,                                      // the finished colours as Blender makes them: { map, steps, low, high }. place.js sets it for a place made with Blender; null keeps the shell's own colours
   ao: 0.85, aoRadius: 0.75, shade: '#59557b',      // the soft darkening where things meet, how far it reaches, and its colour
   focus: null, range: 1.5, blur: 0, maxBlur: 22,   // depth of field. focus: a point [x, y, z], a thing of the scene, or a distance; range: how far before and behind it stays sharp;
                                                    // blur: 0 is off, 10 is gentle, 24 is a close view of a small thing (pixels at 720 high); maxBlur: the most any place is softened
@@ -51,7 +54,7 @@ export const SETTINGS = {
   sunAt: null, sunColour: '#ffd9b0', sunGlow: 0,   // the haze is lighter towards a light that is far away in the direction sunAt
   rays: 0, raysAt: null,                           // streaks that spread over the picture from a bright thing at the point raysAt (the sun through leaves, the round window of the sea's surface)
   volume: 1,                                       // the strength of all the beams together
-  vignette: 0.28, contrast: 1, saturation: 1, tint: '#ffffff', dim: 1,    // the grade. dim: 0.35 is the room with its lamps turned down
+  vignette: 0.1, contrast: 1, saturation: 1, tint: '#ffffff', dim: 1,    // the grade. dim: 0.35 is the room with its lamps turned down
 };
 // the settings live on the scene itself, so that a scene change brings its own look with it. s is a stage scene or a THREE.Scene
 export function setLook(s, o = {}) { const u = sceneOf(s).userData; u.look = Object.assign(u.look || {}, o); return u.look; }
@@ -137,6 +140,17 @@ void main() { vec3 c = texture2D(tMap, vUv).rgb * 4.0; for (int i = -1; i <= 1; 
 const RAYS = `varying vec2 vUv; uniform sampler2D tMap; uniform vec2 at; uniform float fade;
 void main() { vec2 st = (at - vUv) / 40.0 * 0.92, uv = vUv + st * ${NOISE}; vec3 c = vec3(0.0); float w = 1.0; for (int i = 0; i < 40; i++) { if (uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0) c += texture2D(tMap, uv).rgb * w; w *= 0.965; uv += st; } gl_FragColor = vec4(c / 26.0 * fade, 1.0); }`;
 const FINAL = `varying vec2 vUv; uniform sampler2D tLit, tDof, tBloom, tRays; uniform float useDof, bloom, rays, vignette, contrast, saturation, dim, dofPx, kind, pass, time, aspect; uniform vec3 tint, passCol;
+uniform sampler2D tTone; uniform vec4 toneSize;
+vec3 toneAt(vec3 c) {
+  // the table is one long picture: a square of red by green for every step of blue
+  float n = toneSize.x;
+  vec3 p = clamp((log2(max(c, 1e-6)) - toneSize.y) / (toneSize.z - toneSize.y), 0.0, 1.0) * (n - 1.0);
+  float b = min(floor(p.b), n - 2.0);
+  vec2 at = vec2((p.r + 0.5) / (n * n), (p.g + 0.5) / n);
+  vec3 one = texture2D(tTone, at + vec2(b / n, 0.0)).rgb;
+  vec3 two = texture2D(tTone, at + vec2((b + 1.0) / n, 0.0)).rgb;
+  return mix(one, two, p.b - b);
+}
 ${TONE}
 vec3 hueTone(vec3 c) { float p = max(c.r, max(c.g, c.b)); vec3 a = trialTone(c); if (p <= 0.5) return a; vec3 b = c / p * trialTone(vec3(p)).r; b = mix(b, vec3(1.0), smoothstep(1.6, 14.0, p) * 0.75); return mix(a, b, smoothstep(0.5, 1.1, p) * 0.75); }   /* a hot orange or pink keeps its own colour and never turns the yellow of a button */
 void main() { vec2 uv = vUv; vec3 add = vec3(0.0), mul = vec3(1.0);
@@ -145,7 +159,7 @@ void main() { vec2 uv = vUv; vec3 add = vec3(0.0), mul = vec3(1.0);
   else if (kind > 1.5) { float k = (vUv.x - 0.5) * aspect + (vUv.y - 0.5) * 0.7 - mix(-2.0, 2.0, pass), b = exp(-k * k * 9.0); uv += vec2(0.045, 0.02) * b * sin(k * 7.0); add = passCol * (b * 0.1 + exp(-pow(k - 0.34, 2.0) * 900.0) * 0.5 + exp(-pow(k + 0.22, 2.0) * 2600.0) * 0.32 + exp(-pow(k + 0.42, 2.0) * 300.0) * 0.14); }   /* a sheet of glass goes past */
   uv = clamp(uv, 0.001, 0.999); vec3 c = texture2D(tLit, uv).rgb; if (useDof > 0.5) { vec4 d = texture2D(tDof, uv); c = mix(c, d.rgb, smoothstep(0.35, 1.5, d.a)); }
   c += texture2D(tBloom, uv).rgb * bloom; if (rays > 0.0) c += texture2D(tRays, uv).rgb * rays; c = (c * mul + add) * tint * dim;
-  vec2 q = vUv - 0.5; c *= 1.0 - vignette * smoothstep(0.25, 0.95, dot(q, q) * 2.0); c = pow(hueTone(max(c, 0.0)), vec3(1.0 / 2.2));
+  vec2 q = vUv - 0.5; c *= 1.0 - vignette * smoothstep(0.25, 0.95, dot(q, q) * 2.0); c = toneSize.x > 0.5 ? toneAt(c) : pow(hueTone(max(c, 0.0)), vec3(1.0 / 2.2));
   c = (c - 0.5) * contrast + 0.5; c = mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, saturation); c += (${NOISE} - 0.5) / 255.0; gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`;
 
 // ---- the drawing itself -------------------------------------------------------------------------------------------------------------------
@@ -164,7 +178,7 @@ export function makeLook(renderer, base = {}) {
   const mLit = mk(LIT, { tScene: val(full.texture), tDepth: depth, tAO: val(aoB.texture), tVol: val(vol.texture), projInv, camW, camP, hazeCol: C3(), sunDir: W3(), sunCol: C3(), shade: C3(), volPx: P(), useAO: val(1), ao: val(1), haze: val(0), hazeFall: val(0), hazeBase: val(0), hazeSky: val(0), sunGlow: val(0), useVol: val(0), volume: val(1) });
   const mDof = mk(DOF, { tMap: val(lit.texture), tDepth: depth, projInv, px: P(), focus: val(10), range: val(1), blur: val(0), most: val(8) }), mBright = mk(BRIGHT, { tMap: val(lit.texture), px: P(), threshold: val(1.1) });
   const mDown = mk(DOWN, { tMap: val(null), px: P() }), mUp = mk(UP, { tMap: val(null), tAdd: val(null), px: P() }), mRays = mk(RAYS, { tMap: val(down[1].texture), at: P(), fade: val(1) });
-  const mFinal = mk(FINAL, { tLit: val(lit.texture), tDof: val(dof.texture), tBloom: val(up[0].texture), tRays: val(rayT.texture), useDof: val(0), bloom: val(0.5), rays: val(0), vignette: val(0.3), contrast: val(1), saturation: val(1), dim: val(1), dofPx: val(1), kind: val(0), pass: val(0), time: SHARED.time, aspect: val(1.78), tint: C3(), passCol: C3() });
+  const mFinal = mk(FINAL, { tLit: val(lit.texture), tDof: val(dof.texture), tBloom: val(up[0].texture), tRays: val(rayT.texture), useDof: val(0), bloom: val(0.5), rays: val(0), vignette: val(0.3), contrast: val(1), saturation: val(1), dim: val(1), dofPx: val(1), kind: val(0), pass: val(0), time: SHARED.time, aspect: val(1.78), tint: C3(), passCol: C3(), tTone: val(blank), toneSize: val(new THREE.Vector4()) });
   const raw = renderer.render.bind(renderer), size = new THREE.Vector2(), v = new THREE.Vector3(), f = new THREE.Vector3(); let W = 0, H = 0, focus = null, focusOf = null, last = 0;
   const pass = (m, t) => { quad.material = m; renderer.setRenderTarget(t); raw(qs, qc); }, inverse = (m, t) => m.uniforms.px.value.set(1 / t.width, 1 / t.height);
   const setSize = (w, h) => { w = Math.max(4, Math.floor(w)); h = Math.max(4, Math.floor(h)); if (w === W && h === H) return; W = w; H = h; for (const t of [full, aoA, aoB, lit]) t.setSize(w, h); for (const t of [vol, dof, rayT]) t.setSize(w >> 1, h >> 1); let a = w, b = h; down.forEach((t, i) => { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); t.setSize(a, b); if (i < N - 1) up[i].setSize(a, b); }); };
@@ -187,7 +201,8 @@ export function makeLook(renderer, base = {}) {
       mBright.uniforms.threshold.value = S.threshold; inverse(mBright, lit); pass(mBright, down[0]); for (let i = 1; i < N; i++) { mDown.uniforms.tMap.value = down[i - 1].texture; inverse(mDown, down[i - 1]); pass(mDown, down[i]); }
       for (let i = N - 2; i >= 0; i--) { const src = i === N - 2 ? down[N - 1] : up[i + 1]; mUp.uniforms.tMap.value = src.texture; mUp.uniforms.tAdd.value = down[i].texture; inverse(mUp, src); pass(mUp, up[i]); }
       let rays = 0; if (S.rays > 0 && S.raysAt) { at(S.raysAt).project(cam); if (v.z < 1 && v.z > -1) { const x = v.x * 0.5 + 0.5, y = v.y * 0.5 + 0.5, off = Math.max(0, Math.abs(x - 0.5) - 0.5, Math.abs(y - 0.5) - 0.5); rays = S.rays * Math.max(0, 1 - off * 1.6); if (rays > 0) { mRays.uniforms.at.value.set(x, y); pass(mRays, rayT); } } }
-      const o = mFinal.uniforms, pg = look.passing; o.useDof.value = soft ? 1 : 0; o.bloom.value = S.bloom; o.rays.value = rays; o.vignette.value = S.vignette; o.contrast.value = S.contrast; o.saturation.value = S.saturation; o.dim.value = S.dim; o.tint.value.set(S.tint); o.kind.value = pg.kind; o.pass.value = pg.k; o.passCol.value.set(pg.colour); o.aspect.value = W / H; pass(mFinal, target);
+      const o = mFinal.uniforms, pg = look.passing; o.useDof.value = soft ? 1 : 0; o.bloom.value = S.bloom; o.rays.value = rays; o.vignette.value = S.vignette; o.contrast.value = S.contrast; o.saturation.value = S.saturation; o.dim.value = S.dim; o.tint.value.set(S.tint); o.kind.value = pg.kind; o.pass.value = pg.k; o.passCol.value.set(pg.colour); o.aspect.value = W / H;
+      o.tTone.value = S.tone ? S.tone.map : blank; if (S.tone) o.toneSize.value.set(S.tone.steps, S.tone.low, S.tone.high, 0); else o.toneSize.value.set(0, 0, 0, 0); pass(mFinal, target);
       renderer.shadowMap.autoUpdate = sa; renderer.toneMapping = old; },
     // the settings of a scene change over time: look.to(s, { dim: 0.3, blur: 14 }, 2). Numbers and colours glide; anything else changes at once. It gives back a promise
     to(s, o, sec = 1) { const sc = sceneOf(s), own = setLook(sc), from = look.settings(sc), a = {}, t0 = performance.now(), ms = Math.max(1, sec * 1000 / (+QS.get('speed') || 1)), id = Symbol('to'); own.moving = own.moving || {};

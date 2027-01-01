@@ -1,0 +1,237 @@
+# The downloaded files and their licence
+
+Every file in this folder was downloaded from Poly Haven (polyhaven.com) on 31 December 2026. Poly Haven gives all of its files under the CC0 1.0 licence (https://creativecommons.org/publicdomain/zero/1.0/), which allows any use without payment and without naming the maker. Poly Haven states this at https://polyhaven.com/license.
+
+There are 214 files and they take 291.8 MB.
+
+| File | Kind | Size in KB | Page |
+|---|---|---|---|
+| `oak_veneer_01/Diffuse.jpg` | texture | 2831 | https://polyhaven.com/a/oak_veneer_01 |
+| `oak_veneer_01/nor_gl.jpg` | texture | 2429 | https://polyhaven.com/a/oak_veneer_01 |
+| `oak_veneer_01/Rough.jpg` | texture | 3968 | https://polyhaven.com/a/oak_veneer_01 |
+| `herringbone_parquet/Diffuse.jpg` | texture | 3482 | https://polyhaven.com/a/herringbone_parquet |
+| `herringbone_parquet/nor_gl.jpg` | texture | 1854 | https://polyhaven.com/a/herringbone_parquet |
+| `herringbone_parquet/Rough.jpg` | texture | 2285 | https://polyhaven.com/a/herringbone_parquet |
+| `painted_plaster_wall/Diffuse.jpg` | texture | 686 | https://polyhaven.com/a/painted_plaster_wall |
+| `painted_plaster_wall/nor_gl.jpg` | texture | 900 | https://polyhaven.com/a/painted_plaster_wall |
+| `painted_plaster_wall/Rough.jpg` | texture | 354 | https://polyhaven.com/a/painted_plaster_wall |
+| `red_brick/Diffuse.jpg` | texture | 766 | https://polyhaven.com/a/red_brick |
+| `red_brick/nor_gl.jpg` | texture | 1052 | https://polyhaven.com/a/red_brick |
+| `red_brick/Rough.jpg` | texture | 178 | https://polyhaven.com/a/red_brick |
+| `denim_fabric_03/Diffuse.jpg` | texture | 4357 | https://polyhaven.com/a/denim_fabric_03 |
+| `denim_fabric_03/nor_gl.jpg` | texture | 4224 | https://polyhaven.com/a/denim_fabric_03 |
+| `denim_fabric_03/Rough.jpg` | texture | 3767 | https://polyhaven.com/a/denim_fabric_03 |
+| `rough_linen/Diffuse.jpg` | texture | 835 | https://polyhaven.com/a/rough_linen |
+| `rough_linen/nor_gl.jpg` | texture | 916 | https://polyhaven.com/a/rough_linen |
+| `rough_linen/Rough.jpg` | texture | 1083 | https://polyhaven.com/a/rough_linen |
+| `ribbed_corduroy/Diffuse.jpg` | texture | 777 | https://polyhaven.com/a/ribbed_corduroy |
+| `ribbed_corduroy/nor_gl.jpg` | texture | 1028 | https://polyhaven.com/a/ribbed_corduroy |
+| `ribbed_corduroy/Rough.jpg` | texture | 1064 | https://polyhaven.com/a/ribbed_corduroy |
+| `wooden_bookshelf_worn/wooden_bookshelf_worn.gltf` | model | 2 | https://polyhaven.com/a/wooden_bookshelf_worn |
+| `wooden_bookshelf_worn/textures/wooden_bookshelf_worn_nor_gl_1k.jpg` | model | 993 | https://polyhaven.com/a/wooden_bookshelf_worn |
+| `wooden_bookshelf_worn/wooden_bookshelf_worn.bin` | model | 267 | https://polyhaven.com/a/wooden_bookshelf_worn |
+| `wooden_bookshelf_worn/textures/wooden_bookshelf_worn_arm_1k.jpg` | model | 713 | https://polyhaven.com/a/wooden_bookshelf_worn |
+| `wooden_bookshelf_worn/textures/wooden_bookshelf_worn_diff_1k.jpg` | model | 799 | https://polyhaven.com/a/wooden_bookshelf_worn |
+| `book_encyclopedia_set_01/book_encyclopedia_set_01.gltf` | model | 55 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_diff_1k.jpg` | model | 126 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/book_encyclopedia_set_01.bin` | model | 2547 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_nor_gl_1k.jpg` | model | 193 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_arm_1k.jpg` | model | 189 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_nor_gl_1k.jpg` | model | 19 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_diff_1k.jpg` | model | 115 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_roughness_1k.jpg` | model | 12 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `potted_plant_01/potted_plant_01.gltf` | model | 7 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/textures/potted_plant_01_pot_rough_1k.jpg` | model | 173 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/textures/potted_plant_01_leaves_nor_gl_1k.jpg` | model | 177 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/textures/potted_plant_01_pot_diff_1k.jpg` | model | 204 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/potted_plant_01.bin` | model | 5345 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/textures/potted_plant_01_leaves_rough_1k.jpg` | model | 91 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/textures/potted_plant_01_pot_nor_gl_1k.jpg` | model | 200 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/textures/potted_plant_01_leaves_diff_1k.jpg` | model | 124 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_02/potted_plant_02.gltf` | model | 6 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/textures/potted_plant_02_leaves_diff_1k.jpg` | model | 167 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/potted_plant_02.bin` | model | 1852 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/textures/potted_plant_02_pot_rough_1k.jpg` | model | 114 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/textures/potted_plant_02_leaves_rough_1k.jpg` | model | 102 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/textures/potted_plant_02_pot_diff_1k.jpg` | model | 155 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/textures/potted_plant_02_leaves_nor_gl_1k.jpg` | model | 127 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/textures/potted_plant_02_pot_nor_gl_1k.jpg` | model | 108 | https://polyhaven.com/a/potted_plant_02 |
+| `mid_century_lounge_chair/mid_century_lounge_chair.gltf` | model | 2 | https://polyhaven.com/a/mid_century_lounge_chair |
+| `mid_century_lounge_chair/textures/mid_century_lounge_chair_nor_gl_1k.jpg` | model | 648 | https://polyhaven.com/a/mid_century_lounge_chair |
+| `mid_century_lounge_chair/textures/mid_century_lounge_chair_diff_1k.jpg` | model | 627 | https://polyhaven.com/a/mid_century_lounge_chair |
+| `mid_century_lounge_chair/textures/mid_century_lounge_chair_arm_1k.jpg` | model | 636 | https://polyhaven.com/a/mid_century_lounge_chair |
+| `mid_century_lounge_chair/mid_century_lounge_chair.bin` | model | 171 | https://polyhaven.com/a/mid_century_lounge_chair |
+| `hanging_industrial_lamp/hanging_industrial_lamp.gltf` | model | 5 | https://polyhaven.com/a/hanging_industrial_lamp |
+| `hanging_industrial_lamp/textures/hanging_industrial_lamp_emissive_1k.jpg` | model | 40 | https://polyhaven.com/a/hanging_industrial_lamp |
+| `hanging_industrial_lamp/textures/hanging_industrial_lamp_nor_gl_1k.jpg` | model | 753 | https://polyhaven.com/a/hanging_industrial_lamp |
+| `hanging_industrial_lamp/textures/hanging_industrial_lamp_diff_1k.jpg` | model | 708 | https://polyhaven.com/a/hanging_industrial_lamp |
+| `hanging_industrial_lamp/textures/hanging_industrial_lamp_arm_1k.jpg` | model | 835 | https://polyhaven.com/a/hanging_industrial_lamp |
+| `hanging_industrial_lamp/textures/hanging_industrial_lamp_glass_nor_gl_1k.jpg` | model | 555 | https://polyhaven.com/a/hanging_industrial_lamp |
+| `hanging_industrial_lamp/hanging_industrial_lamp.bin` | model | 344 | https://polyhaven.com/a/hanging_industrial_lamp |
+| `screwdrivers_02/screwdrivers_02.gltf` | model | 4 | https://polyhaven.com/a/screwdrivers_02 |
+| `screwdrivers_02/textures/screwdrivers_02_nor_gl_1k.jpg` | model | 673 | https://polyhaven.com/a/screwdrivers_02 |
+| `screwdrivers_02/textures/screwdrivers_02_diff_1k.jpg` | model | 642 | https://polyhaven.com/a/screwdrivers_02 |
+| `screwdrivers_02/textures/screwdrivers_02_arm_1k.jpg` | model | 656 | https://polyhaven.com/a/screwdrivers_02 |
+| `screwdrivers_02/screwdrivers_02.bin` | model | 103 | https://polyhaven.com/a/screwdrivers_02 |
+| `stationery_supplies/stationery_supplies.gltf` | model | 15 | https://polyhaven.com/a/stationery_supplies |
+| `stationery_supplies/textures/stationery_supplies_nor_gl_1k.jpg` | model | 475 | https://polyhaven.com/a/stationery_supplies |
+| `stationery_supplies/textures/stationery_supplies_diff_1k.jpg` | model | 646 | https://polyhaven.com/a/stationery_supplies |
+| `stationery_supplies/textures/stationery_supplies_arm_1k.jpg` | model | 720 | https://polyhaven.com/a/stationery_supplies |
+| `stationery_supplies/stationery_supplies.bin` | model | 128 | https://polyhaven.com/a/stationery_supplies |
+| `tea_set_01/tea_set_01.gltf` | model | 15 | https://polyhaven.com/a/tea_set_01 |
+| `tea_set_01/tea_set_01.bin` | model | 941 | https://polyhaven.com/a/tea_set_01 |
+| `tea_set_01/textures/tea_set_01_nor_gl_1k.jpg` | model | 255 | https://polyhaven.com/a/tea_set_01 |
+| `tea_set_01/textures/tea_set_01_diff_1k.jpg` | model | 509 | https://polyhaven.com/a/tea_set_01 |
+| `tea_set_01/textures/tea_set_01_arm_1k.jpg` | model | 559 | https://polyhaven.com/a/tea_set_01 |
+| `wheelchair_01/wheelchair_01.gltf` | model | 2 | https://polyhaven.com/a/wheelchair_01 |
+| `wheelchair_01/textures/wheelchair_01_diff_1k.jpg` | model | 126 | https://polyhaven.com/a/wheelchair_01 |
+| `wheelchair_01/textures/wheelchair_01_nor_gl_1k.jpg` | model | 210 | https://polyhaven.com/a/wheelchair_01 |
+| `wheelchair_01/wheelchair_01.bin` | model | 1183 | https://polyhaven.com/a/wheelchair_01 |
+| `wheelchair_01/textures/wheelchair_01_arm_1k.jpg` | model | 225 | https://polyhaven.com/a/wheelchair_01 |
+| `round_spectacles/round_spectacles.gltf` | model | 5 | https://polyhaven.com/a/round_spectacles |
+| `round_spectacles/textures/round_spectacles_nor_gl_1k.jpg` | model | 516 | https://polyhaven.com/a/round_spectacles |
+| `round_spectacles/textures/round_spectacles_diff_1k.jpg` | model | 505 | https://polyhaven.com/a/round_spectacles |
+| `round_spectacles/textures/round_spectacles_arm_1k.jpg` | model | 626 | https://polyhaven.com/a/round_spectacles |
+| `round_spectacles/round_spectacles.bin` | model | 415 | https://polyhaven.com/a/round_spectacles |
+| `binder_notebook/binder_notebook.gltf` | model | 4 | https://polyhaven.com/a/binder_notebook |
+| `binder_notebook/textures/binder_notebook_nor_gl_1k.jpg` | model | 319 | https://polyhaven.com/a/binder_notebook |
+| `binder_notebook/textures/binder_notebook_diff_1k.jpg` | model | 533 | https://polyhaven.com/a/binder_notebook |
+| `binder_notebook/textures/binder_notebook_arm_1k.jpg` | model | 507 | https://polyhaven.com/a/binder_notebook |
+| `binder_notebook/binder_notebook.bin` | model | 525 | https://polyhaven.com/a/binder_notebook |
+| `wooden_display_shelves_01/wooden_display_shelves_01.gltf` | model | 6 | https://polyhaven.com/a/wooden_display_shelves_01 |
+| `wooden_display_shelves_01/textures/wooden_display_shelves_01_arm_1k.jpg` | model | 164 | https://polyhaven.com/a/wooden_display_shelves_01 |
+| `wooden_display_shelves_01/textures/wooden_display_shelves_01_nor_gl_1k.jpg` | model | 54 | https://polyhaven.com/a/wooden_display_shelves_01 |
+| `wooden_display_shelves_01/wooden_display_shelves_01.bin` | model | 105 | https://polyhaven.com/a/wooden_display_shelves_01 |
+| `wooden_display_shelves_01/textures/wooden_display_shelves_01_diff_1k.jpg` | model | 139 | https://polyhaven.com/a/wooden_display_shelves_01 |
+| `metal_office_desk/metal_office_desk.gltf` | model | 13 | https://polyhaven.com/a/metal_office_desk |
+| `metal_office_desk/textures/metal_office_desk_nor_gl_1k.jpg` | model | 170 | https://polyhaven.com/a/metal_office_desk |
+| `metal_office_desk/textures/metal_office_desk_diff_1k.jpg` | model | 470 | https://polyhaven.com/a/metal_office_desk |
+| `metal_office_desk/textures/metal_office_desk_arm_1k.jpg` | model | 721 | https://polyhaven.com/a/metal_office_desk |
+| `metal_office_desk/metal_office_desk.bin` | model | 229 | https://polyhaven.com/a/metal_office_desk |
+| `WoodenTable_01/WoodenTable_01.gltf` | model | 2 | https://polyhaven.com/a/WoodenTable_01 |
+| `WoodenTable_01/WoodenTable_01.bin` | model | 42 | https://polyhaven.com/a/WoodenTable_01 |
+| `WoodenTable_01/textures/WoodenTable_01_nor_gl_1k.jpg` | model | 151 | https://polyhaven.com/a/WoodenTable_01 |
+| `WoodenTable_01/textures/WoodenTable_01_diff_1k.jpg` | model | 160 | https://polyhaven.com/a/WoodenTable_01 |
+| `WoodenTable_01/textures/WoodenTable_01_arm_1k.jpg` | model | 198 | https://polyhaven.com/a/WoodenTable_01 |
+| `WoodenTable_03/WoodenTable_03.gltf` | model | 9 | https://polyhaven.com/a/WoodenTable_03 |
+| `WoodenTable_03/textures/WoodenTable_03_diff_1k.jpg` | model | 154 | https://polyhaven.com/a/WoodenTable_03 |
+| `WoodenTable_03/WoodenTable_03.bin` | model | 118 | https://polyhaven.com/a/WoodenTable_03 |
+| `WoodenTable_03/textures/WoodenTable_03_nor_gl_1k.jpg` | model | 127 | https://polyhaven.com/a/WoodenTable_03 |
+| `WoodenTable_03/textures/WoodenTable_03_arm_1k.jpg` | model | 228 | https://polyhaven.com/a/WoodenTable_03 |
+| `drawer_cabinet/drawer_cabinet.gltf` | model | 8 | https://polyhaven.com/a/drawer_cabinet |
+| `drawer_cabinet/textures/drawer_cabinet_arm_1k.jpg` | model | 124 | https://polyhaven.com/a/drawer_cabinet |
+| `drawer_cabinet/textures/drawer_cabinet_nor_gl_1k.jpg` | model | 61 | https://polyhaven.com/a/drawer_cabinet |
+| `drawer_cabinet/textures/drawer_cabinet_diff_1k.jpg` | model | 150 | https://polyhaven.com/a/drawer_cabinet |
+| `drawer_cabinet/drawer_cabinet.bin` | model | 798 | https://polyhaven.com/a/drawer_cabinet |
+| `throw_pillows_01/throw_pillows_01.gltf` | model | 4 | https://polyhaven.com/a/throw_pillows_01 |
+| `throw_pillows_01/textures/throw_pillows_01_rough_1k.jpg` | model | 339 | https://polyhaven.com/a/throw_pillows_01 |
+| `throw_pillows_01/textures/throw_pillows_01_diff_1k.jpg` | model | 299 | https://polyhaven.com/a/throw_pillows_01 |
+| `throw_pillows_01/throw_pillows_01.bin` | model | 146 | https://polyhaven.com/a/throw_pillows_01 |
+| `throw_pillows_01/textures/throw_pillows_01_nor_gl_1k.jpg` | model | 404 | https://polyhaven.com/a/throw_pillows_01 |
+| `old_drill_press/old_drill_press.gltf` | model | 4 | https://polyhaven.com/a/old_drill_press |
+| `old_drill_press/textures/old_drill_press_nor_gl_1k.jpg` | model | 176 | https://polyhaven.com/a/old_drill_press |
+| `old_drill_press/textures/old_drill_press_diff_1k.jpg` | model | 638 | https://polyhaven.com/a/old_drill_press |
+| `old_drill_press/textures/old_drill_press_arm_1k.jpg` | model | 813 | https://polyhaven.com/a/old_drill_press |
+| `old_drill_press/old_drill_press.bin` | model | 720 | https://polyhaven.com/a/old_drill_press |
+| `wooden_table_02/wooden_table_02.gltf` | model | 2 | https://polyhaven.com/a/wooden_table_02 |
+| `wooden_table_02/textures/wooden_table_02_diff_1k.jpg` | model | 178 | https://polyhaven.com/a/wooden_table_02 |
+| `wooden_table_02/textures/wooden_table_02_nor_gl_1k.jpg` | model | 122 | https://polyhaven.com/a/wooden_table_02 |
+| `wooden_table_02/wooden_table_02.bin` | model | 7 | https://polyhaven.com/a/wooden_table_02 |
+| `wooden_table_02/textures/wooden_table_02_arm_1k.jpg` | model | 174 | https://polyhaven.com/a/wooden_table_02 |
+| `gallinera_table/gallinera_table.gltf` | model | 5 | https://polyhaven.com/a/gallinera_table |
+| `gallinera_table/textures/gallinera_table_diff_1k.jpg` | model | 463 | https://polyhaven.com/a/gallinera_table |
+| `gallinera_table/textures/gallinera_table_nor_gl_1k.jpg` | model | 612 | https://polyhaven.com/a/gallinera_table |
+| `gallinera_table/textures/gallinera_table_arm_1k.jpg` | model | 566 | https://polyhaven.com/a/gallinera_table |
+| `gallinera_table/gallinera_table.bin` | model | 190 | https://polyhaven.com/a/gallinera_table |
+| `artist_workshop/artist_workshop.hdr` | environment | 1719 | https://polyhaven.com/a/artist_workshop |
+| `green_point_park/green_point_park.hdr` | environment | 25864 | https://polyhaven.com/a/green_point_park |
+| `oak_veneer_01/4k/Diffuse.jpg` | texture | 12587 | https://polyhaven.com/a/oak_veneer_01 |
+| `oak_veneer_01/4k/nor_gl.jpg` | texture | 11584 | https://polyhaven.com/a/oak_veneer_01 |
+| `oak_veneer_01/4k/Displacement.jpg` | texture | 246 | https://polyhaven.com/a/oak_veneer_01 |
+| `oak_veneer_01/4k/Rough.jpg` | texture | 18638 | https://polyhaven.com/a/oak_veneer_01 |
+| `ribbed_corduroy/2k/Diffuse.jpg` | texture | 3319 | https://polyhaven.com/a/ribbed_corduroy |
+| `ribbed_corduroy/2k/nor_gl.jpg` | texture | 4049 | https://polyhaven.com/a/ribbed_corduroy |
+| `ribbed_corduroy/2k/Displacement.jpg` | texture | 2469 | https://polyhaven.com/a/ribbed_corduroy |
+| `ribbed_corduroy/2k/Rough.jpg` | texture | 4334 | https://polyhaven.com/a/ribbed_corduroy |
+| `rough_linen/2k/Diffuse.jpg` | texture | 3607 | https://polyhaven.com/a/rough_linen |
+| `rough_linen/2k/nor_gl.jpg` | texture | 3849 | https://polyhaven.com/a/rough_linen |
+| `rough_linen/2k/Displacement.jpg` | texture | 2906 | https://polyhaven.com/a/rough_linen |
+| `rough_linen/2k/Rough.jpg` | texture | 4655 | https://polyhaven.com/a/rough_linen |
+| `denim_fabric_03/2k/Displacement.jpg` | texture | 3192 | https://polyhaven.com/a/denim_fabric_03 |
+| `red_brick/2k/Diffuse.jpg` | texture | 3169 | https://polyhaven.com/a/red_brick |
+| `red_brick/2k/nor_gl.jpg` | texture | 4327 | https://polyhaven.com/a/red_brick |
+| `red_brick/2k/Rough.jpg` | texture | 552 | https://polyhaven.com/a/red_brick |
+| `tea_set_01/fine/tea_set_01.gltf` | model | 15 | https://polyhaven.com/a/tea_set_01 |
+| `tea_set_01/fine/tea_set_01.bin` | model | 941 | https://polyhaven.com/a/tea_set_01 |
+| `tea_set_01/fine/textures/tea_set_01_nor_gl_4k.jpg` | model | 2476 | https://polyhaven.com/a/tea_set_01 |
+| `tea_set_01/fine/textures/tea_set_01_diff_4k.jpg` | model | 4999 | https://polyhaven.com/a/tea_set_01 |
+| `tea_set_01/fine/textures/tea_set_01_arm_4k.jpg` | model | 5419 | https://polyhaven.com/a/tea_set_01 |
+| `wooden_bookshelf_worn/fine/wooden_bookshelf_worn.gltf` | model | 2 | https://polyhaven.com/a/wooden_bookshelf_worn |
+| `wooden_bookshelf_worn/fine/textures/wooden_bookshelf_worn_diff_2k.jpg` | model | 3196 | https://polyhaven.com/a/wooden_bookshelf_worn |
+| `wooden_bookshelf_worn/fine/wooden_bookshelf_worn.bin` | model | 267 | https://polyhaven.com/a/wooden_bookshelf_worn |
+| `wooden_bookshelf_worn/fine/textures/wooden_bookshelf_worn_arm_2k.jpg` | model | 2749 | https://polyhaven.com/a/wooden_bookshelf_worn |
+| `wooden_bookshelf_worn/fine/textures/wooden_bookshelf_worn_nor_gl_2k.jpg` | model | 4101 | https://polyhaven.com/a/wooden_bookshelf_worn |
+| `book_encyclopedia_set_01/fine/book_encyclopedia_set_01.gltf` | model | 55 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/fine/book_encyclopedia_set_01.bin` | model | 2547 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/fine/textures/book_encyclopedia_set_01_paper_diff_2k.jpg` | model | 302 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/fine/textures/book_encyclopedia_set_01_paper_nor_gl_2k.jpg` | model | 566 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/fine/textures/book_encyclopedia_set_01_paper_roughness_2k.jpg` | model | 49 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/fine/textures/book_encyclopedia_set_01_cover_arm_2k.jpg` | model | 663 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/fine/textures/book_encyclopedia_set_01_cover_nor_gl_2k.jpg` | model | 75 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `book_encyclopedia_set_01/fine/textures/book_encyclopedia_set_01_cover_diff_2k.jpg` | model | 423 | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| `potted_plant_01/fine/potted_plant_01.gltf` | model | 7 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/fine/textures/potted_plant_01_pot_diff_2k.jpg` | model | 745 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/fine/textures/potted_plant_01_leaves_rough_2k.jpg` | model | 348 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/fine/potted_plant_01.bin` | model | 5345 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/fine/textures/potted_plant_01_leaves_diff_2k.jpg` | model | 400 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/fine/textures/potted_plant_01_pot_nor_gl_2k.jpg` | model | 827 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/fine/textures/potted_plant_01_leaves_nor_gl_2k.jpg` | model | 764 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_01/fine/textures/potted_plant_01_pot_rough_2k.jpg` | model | 610 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_02/fine/potted_plant_02.gltf` | model | 6 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/fine/textures/potted_plant_02_leaves_diff_4k.jpg` | model | 2050 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/fine/textures/potted_plant_02_pot_nor_gl_4k.jpg` | model | 2106 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/fine/textures/potted_plant_02_pot_rough_4k.jpg` | model | 1551 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/fine/potted_plant_02.bin` | model | 1852 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/fine/textures/potted_plant_02_pot_diff_4k.jpg` | model | 2189 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/fine/textures/potted_plant_02_leaves_nor_gl_4k.jpg` | model | 2315 | https://polyhaven.com/a/potted_plant_02 |
+| `potted_plant_02/fine/textures/potted_plant_02_leaves_rough_4k.jpg` | model | 1624 | https://polyhaven.com/a/potted_plant_02 |
+| `wheelchair_01/fine/wheelchair_01.gltf` | model | 2 | https://polyhaven.com/a/wheelchair_01 |
+| `wheelchair_01/fine/textures/wheelchair_01_nor_gl_2k.jpg` | model | 622 | https://polyhaven.com/a/wheelchair_01 |
+| `wheelchair_01/fine/wheelchair_01.bin` | model | 1183 | https://polyhaven.com/a/wheelchair_01 |
+| `wheelchair_01/fine/textures/wheelchair_01_diff_2k.jpg` | model | 394 | https://polyhaven.com/a/wheelchair_01 |
+| `wheelchair_01/fine/textures/wheelchair_01_arm_2k.jpg` | model | 733 | https://polyhaven.com/a/wheelchair_01 |
+| `binder_notebook/fine/binder_notebook.gltf` | model | 4 | https://polyhaven.com/a/binder_notebook |
+| `binder_notebook/fine/textures/binder_notebook_nor_gl_2k.jpg` | model | 1211 | https://polyhaven.com/a/binder_notebook |
+| `binder_notebook/fine/textures/binder_notebook_diff_2k.jpg` | model | 1707 | https://polyhaven.com/a/binder_notebook |
+| `binder_notebook/fine/textures/binder_notebook_arm_2k.jpg` | model | 1689 | https://polyhaven.com/a/binder_notebook |
+| `binder_notebook/fine/binder_notebook.bin` | model | 525 | https://polyhaven.com/a/binder_notebook |
+| `screwdrivers_02/fine/screwdrivers_02.gltf` | model | 4 | https://polyhaven.com/a/screwdrivers_02 |
+| `screwdrivers_02/fine/textures/screwdrivers_02_nor_gl_2k.jpg` | model | 2522 | https://polyhaven.com/a/screwdrivers_02 |
+| `screwdrivers_02/fine/textures/screwdrivers_02_diff_2k.jpg` | model | 2207 | https://polyhaven.com/a/screwdrivers_02 |
+| `screwdrivers_02/fine/textures/screwdrivers_02_arm_2k.jpg` | model | 2271 | https://polyhaven.com/a/screwdrivers_02 |
+| `screwdrivers_02/fine/screwdrivers_02.bin` | model | 103 | https://polyhaven.com/a/screwdrivers_02 |
+| `stationery_supplies/fine/stationery_supplies.gltf` | model | 15 | https://polyhaven.com/a/stationery_supplies |
+| `stationery_supplies/fine/textures/stationery_supplies_nor_gl_2k.jpg` | model | 1827 | https://polyhaven.com/a/stationery_supplies |
+| `stationery_supplies/fine/textures/stationery_supplies_diff_2k.jpg` | model | 2509 | https://polyhaven.com/a/stationery_supplies |
+| `stationery_supplies/fine/textures/stationery_supplies_arm_2k.jpg` | model | 2773 | https://polyhaven.com/a/stationery_supplies |
+| `stationery_supplies/fine/stationery_supplies.bin` | model | 128 | https://polyhaven.com/a/stationery_supplies |
+| `potted_plant_01/fine/leaves_alpha.jpg` | texture | 181 | https://polyhaven.com/a/potted_plant_01 |
+| `potted_plant_02/fine/leaves_alpha.jpg` | texture | 384 | https://polyhaven.com/a/potted_plant_02 |
+| `green_point_park/IMG_0709.jpg` | photograph | 9091 | https://polyhaven.com/a/green_point_park |
+| `green_point_park/IMG_0696.jpg` | photograph | 6475 | https://polyhaven.com/a/green_point_park |
+| `green_point_park/IMG_0682.jpg` | photograph | 9011 | https://polyhaven.com/a/green_point_park |
+
+## Sketchfab
+
+These models were downloaded from Sketchfab with the owner's own account. Their licence is Creative Commons Attribution 4.0 (CC BY, https://creativecommons.org/licenses/by/4.0/): anyone may use and change them, and the maker must be named wherever they are used. All of them have been changed for this scene.
+
+| Model | Maker | Licence | Page | Used in the picture |
+|---|---|---|---|---|
+| Glass jar | pranavchavan0937 (https://sketchfab.com/pranavchavan0937) | CC Attribution | https://sketchfab.com/3d-models/glass-jar-14fd74b0b4b34128816c30657fc8da09 | Yes |
+| Robotic Hand | SeanNicolas (https://sketchfab.com/SeanNicolas) | CC Attribution | https://sketchfab.com/3d-models/robotic-hand-3e284b06bbb84d858f85f7a246cd65df | Yes |
+| Cartoon Old Woman | frkndgr (https://sketchfab.com/frkndgr) | CC Attribution | https://sketchfab.com/3d-models/cartoon-old-woman-532c8c8fad884f979cfe212521ae00c3 | No, only looked at |
+| Open Sketchbook - Free CC0 3D Model | Horrd (https://sketchfab.com/horrd) | CC Attribution | https://sketchfab.com/3d-models/open-sketchbook-free-cc0-3d-model-76caefce824e4a3187c490c267854593 | Yes |
+
+## MPFB (MakeHuman)
+
+Edie's head, neck and hand were made with the MPFB add-on for Blender, version 2.0.18, from https://extensions.blender.org/add-ons/mpfb/. The add-on's program is under the GNU General Public Licence, version 3 or later. The MakeHuman project gives the body shapes that the add-on makes under CC0. The add-on is kept in `assets/mpfb/` and `library/mpfb/` and is not installed in the owner's Blender.

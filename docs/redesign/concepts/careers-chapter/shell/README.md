@@ -22,6 +22,8 @@ motes(s, { at: [0, 2.5, 0], box: [12, 5, 9], n: 700, beams: [beam] });
 ```
 
 - `lookOn()` also hides the level kit's note about a trial level and placeholder words. The note is the kit's default: its `shell.js` writes it when the page opens and again at every `setPlace()` that has no `label`. A page that does not call `lookOn()` gives `setPlace({ …, label: '' })`.
+- **The picture is crisp by default** (`../BLENDER-BUILD.md`, section 4.4; changed on 1 January 2027): no softening by distance, no haze, a glow of 0.1 that begins at 1.6, and a dark frame of 0.1. The settings in the example above only show how a setting is given. No level uses `blur` while the child can act, and haze never lies over a thing the child works with.
+- A place made with Blender is loaded with `../place/place.js`, which also gives the scene the finished colours of Blender (`tone`) and turns `ao` off, because its corners are dark in the baked light already.
 - `SETTINGS` in the file names every setting with its meaning. They live on the scene, so each scene brings its own. `look.to(s, { dim: 0.35, blur: 18 }, 2)` changes them over two seconds.
 - `focus` takes a point, a thing of the scene (it is followed) or a distance. A change of focus is pulled over a third of a second.
 - A beam takes at most eight in one scene. With `sun` its light is cut by that light's shadows, so a person who walks through it breaks it. All beams with `sun` in one scene use the same light. A lamp's cone is `kind: 'cone'` with `r` and `spread`.
