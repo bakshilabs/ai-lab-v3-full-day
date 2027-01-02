@@ -5,7 +5,7 @@
 // the only machine answer here is Spotter's, and the child decides whether to agree with it.
 // Every word on the screen is a placeholder from the brief; the few the brief did not give are marked * and listed in QUESTIONS.md.
 import { $, btn, says, setTray, setPlace, esc } from '../../../level-kit/shell.js';
-import { THREE, newScene, setScene, start, QS, SPEED, cam, view, canvas, tw, wait, ease, glide } from '../../../level-kit/stage.js';
+import { THREE, newScene, setScene, start, QS, SPEED, cam, view, canvas, tw, wait, ease, glide, resize } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildReserve, reserveLook, applyLook } from '../../reserve/reserve.js';
 import { mixLook } from '../../reserve/looks.js';
@@ -60,7 +60,7 @@ const W = {
   floBarrier: 'Where should the barrier go? Remember which way the carpet is growing.',
   bars: { above: 'Across the river above the pool', brook: 'Across the mouth of Alder Brook', below: 'Across the river below the pool' },
   moveBarrier: 'Move the barrier',                                                                                                 // *
-  floRake: 'Now we pull the weed to the bank. Click the yellow rope on a raft of weed, and the crew will pull it to the heap.',   // the writer's words (game/WORDS-WRITTEN.md, 9 Dec 2026)
+  floRake: 'Now we pull the weed to the bank. Drag a raft by its yellow ring, or just click the ring.',   // the writer's words (docs/redesign/engagement/review/WORDS-WRITTEN.md, W-R-WD-3)
   rangerCrew: 'We can finish the rest, if you like', crew: 'Let the crew finish',
   heap: 'The heap',                                                                                                                // *
   floSpotter: 'Spotter says brown trout and is very sure. Do you agree?', agree: 'I agree with Spotter', guide: 'Open the field guide',
@@ -362,9 +362,11 @@ async function takePictures() { const sc = s.scene, P = R.places;
   const b3 = R.machines.buoys && R.machines.buoys.B3; if (b3) { b3.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(b3).getCenter(new THREE.Vector3()); pics.buoyAt = [c.x, c.y, c.z]; }
   pics.tubeBad = tube(false); pics.tubeGood = tube(true); pics.net = emptyNet();
   return pics; }
-const buoyShot = () => { const c = PIC.buoyAt || [8.4, 0.5, 18.6]; return photo(s.scene, [c[0] - 2.6, c[1] + 1.2, c[2] - 2.0], c, 32, PW, PH, 9); };
-const patchShot = () => photo(s.scene, [-6, 4.2, 30], [2, 0, 41], 42, PW, PH, 11);
-const day21Shot = () => photo(s.scene, EYE, AIM, FOV, 300, 124, 13);
+// the camera's picture is drawn into a corner of the page's own canvas, so the main view is drawn again in the same step and the child never sees the small copy
+const again = (pic) => { resize(); return pic; };
+const buoyShot = () => { const c = PIC.buoyAt || [8.4, 0.5, 18.6]; return again(photo(s.scene, [c[0] - 2.6, c[1] + 1.2, c[2] - 2.0], c, 32, PW, PH, 9)); };
+const patchShot = () => again(photo(s.scene, [-6, 4.2, 30], [2, 0, 41], 42, PW, PH, 11));
+const day21Shot = () => again(photo(s.scene, EYE, AIM, FOV, 300, 124, 13));
 
 // =====================================================================================================================================================
 // Step 1: the three plans
@@ -390,7 +392,7 @@ async function resetPool() { await setLookNow(LOOK); setDay(1);
   cleared.clear(); cutDone = false; pulling = false; rope3.visible = false;
   WD.setSize(poolState); fading.clear(); refreshAll = true; heapN = 0; showHeap(); heap.visible = false; crewOn = false; crewDone = false; sel = null; drag = null;
   bar = null; bar3.visible = false; tug.visible = false; lilies.forEach((l) => { l.visible = false; l.scale.setScalar(0.001); }); scraps.forEach((m) => { m.visible = false; });
-  tell('away'); mood(null); heronHome(); A.flash.position.copy(flashHome.p); A.flash.rotation.y = flashHome.r; A.flash.scale.setScalar(flashHome.s); A.ripple.position.copy(rippleHome.p); A.ripple.rotation.y = rippleHome.r;
+  tell('away'); mood(null); heronHome(); A.flash.position.copy(flashHome.p); A.flash.rotation.y = flashHome.r; A.flash.scale.setScalar(flashHome.s); rippleBack(); A.ripple.rotation.y = rippleHome.r;
   for (const v of [v1, v2, boat]) v.visible = true; v1.position.set(...V1HOME); v1.rotation.y = faceEye(v1) + 0.5; R.water.setLife('quiet'); rangerHome(); }
 async function setLookNow(L) { lookOn(L); }
 
@@ -607,8 +609,11 @@ async function rangerToJettyEnd(sec) { if (rangerOut) return; rangerOut = true; 
 function rangerHome() { rangerOut = false; ranger.position.set(...RANGER_HOME); ranger.rotation.y = RANGER_HOME_TURN(); }
 function driftScraps(k, D) { const stopZ = bar === 'below' ? 36.2 : 46; scraps.forEach((m, i) => { const t0 = 0.1 + (i / scraps.length) * 0.55, q = Math.max(0, Math.min(1, (k - t0) / 0.35)); m.visible = q > 0 && q < 1.01;
   const x = -2 + (i % 4) * 2.2 + Math.sin(i * 3.1) * 0.6, z = Math.min(stopZ - (i % 3) * 0.3, 30 + q * 16); m.position.set(x, 0.03, z); m.rotation.y = i + q * 2; }); void D; }
-async function rippleCross(sec) { const r = A.ripple; r.visible = true; if (r.swim) r.swim(true); const a = [-1.5, 0, 9], b = [-8.5, 0, 24]; r.rotation.y = Math.atan2(b[0] - a[0], b[2] - a[2]); voice('otter');
-  await tw(Math.max(1.2, sec), (k) => { r.position.set(a[0] + (b[0] - a[0]) * k, -0.05, a[2] + (b[2] - a[2]) * k); if (Math.random() < 0.05) R.ring(r.position.x, r.position.z, 0.8); }); }
+// (the review's repair) Ripple swims into the near water between the post of the jetty and the grass bank, larger and with her head up, and stays there side on to the child through the hold of Day 21
+const RIPPLE_IN = [[-9.6, 18.6], [-13.0, 15.5]], RIPPLE_BIG = 1.75;
+async function rippleCross(sec) { const r = A.ripple, [a, b] = RIPPLE_IN; r.visible = true; if (r.swim) r.swim(true); r.scale.setScalar(RIPPLE_BIG); if (r.head) r.head.rotation.x = -0.25; const go = Math.atan2(b[0] - a[0], b[1] - a[1]), rest = Math.atan2(EYE[0] - b[0], EYE[2] - b[1]) + 1.05; r.rotation.y = go; voice('otter');
+  await tw(Math.max(1.2, sec), (k) => { const e = ease(k); r.position.set(a[0] + (b[0] - a[0]) * e, 0.12, a[1] + (b[1] - a[1]) * e); r.rotation.y = go + wrapA(rest - go) * ease(Math.max(0, (k - 0.55) / 0.45)); if (Math.random() < 0.08) R.ring(r.position.x, r.position.z, 0.8); }); r.look(EYE[0], EYE[2]); R.ring(b[0], b[1], 1.3); }
+const rippleBack = () => { A.ripple.position.copy(rippleHome.p); A.ripple.scale.setScalar(1); if (A.ripple.head) A.ripple.head.rotation.x = 0; };
 async function flashLands(sec) { const f = A.flash, to = new THREE.Vector3(PERCH[0], 1.62, PERCH[2]), from = to.clone().add(new THREE.Vector3(5, 2.2, 6)); f.scale.setScalar(flashHome.s * 1.7); f.rotation.y = Math.atan2(EYE[0] - to.x, EYE[2] - to.z) + 0.9; voice('kingfisher');
   await tw(Math.max(0.6, sec), (k) => { const e = ease(k); f.position.lerpVectors(from, to, e); f.position.y += Math.sin(k * Math.PI) * 0.4; }); }
 
@@ -672,7 +677,7 @@ function showTry(i) { const t = tries[i]; if (!t || ['weeks', 'drawing', 'job'].
 async function seeAgain() { if (step !== 'result' || plan !== 'weed') return; decide('move the barrier and see again'); setActs([]); proofs.hidden = true; sheet.hidden = true; says([W.floBarrier]); rangerSays('');
   // the pool as the raking left it, and the barrier where it was
   await setLookNow(LOOK); setDay(1); WD.setSize(START_WEED); for (const ci of cleared) { WD.cells[ci].show = 0; WD.cells[ci].want = 0; } refreshWeed(); refreshAll = true; R.water.uniforms.uPoolCol.value.set(LOOK.water[2]);
-  lilies.forEach((l) => { l.visible = false; l.scale.setScalar(0.001); }); scraps.forEach((m) => { m.visible = false; }); tell('away'); mood(null); heronHome(); A.flash.position.copy(flashHome.p); A.flash.scale.setScalar(flashHome.s); A.ripple.position.copy(rippleHome.p); R.water.setLife('quiet');
+  lilies.forEach((l) => { l.visible = false; l.scale.setScalar(0.001); }); scraps.forEach((m) => { m.visible = false; }); tell('away'); mood(null); heronHome(); A.flash.position.copy(flashHome.p); A.flash.scale.setScalar(flashHome.s); rippleBack(); R.water.setLife('quiet');
   step = 'again'; await glide(HIGH, 1.5); showBars = true; }
 async function keepThis() { if (step !== 'result') return; moved('keep'); kept = { plan, barrier: bar }; step = 'end'; setActs([]); proofs.hidden = true; says([]); saveRecord();
   // the angler casts, and his float bobs on the open water

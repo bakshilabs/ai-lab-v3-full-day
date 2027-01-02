@@ -106,9 +106,12 @@ async function throwSwitch() { if (idle) idle(); idle = null; S.busy = true; con
   offer(); }
 // the meadow's lanterns: dark paper until the second switch, and then lit one after another from Marlo's box outwards. The lit look is the ground's own, unchanged
 const DARK = new THREE.MeshBasicMaterial({ color: '#3c3650' });
-const darken = () => { for (const l of ground.lanterns) { l.userData.lit ||= l.material; l.material = DARK; } };
-const lit = (l) => { if (!l.userData.lit || l.material === l.userData.lit) return; l.material = l.userData.lit; if (!reduced()) run(0.25, (k) => { const q = 1 + 0.35 * Math.sin(k * Math.PI); l.scale.set(q, 1.25 * q, q); }); };
-const allLit = () => { for (const l of ground.lanterns) if (l.userData.lit) l.material = l.userData.lit; };
+// the lit look is the ground's own, a third less bright, so that the glow does not swallow the lanterns
+const SOFT = new Map(); const softer = (m) => { if (!SOFT.has(m)) { SOFT.set(m, m.clone()); SOFT.get(m).userData.from = m; } return SOFT.get(m); };
+const soften = (q) => { q.color.copy(q.userData.from.color).multiplyScalar(0.67); return q; };
+const darken = () => { for (const l of ground.lanterns) { l.userData.lit ||= softer(l.material); l.material = DARK; } };
+const lit = (l) => { if (!l.userData.lit || l.material === l.userData.lit) return; l.material = soften(l.userData.lit); if (!reduced()) run(0.25, (k) => { const q = 1 + 0.35 * Math.sin(k * Math.PI); l.scale.set(q, 1.25 * q, q); }); };
+const allLit = () => { for (const l of ground.lanterns) if (l.userData.lit) l.material = soften(l.userData.lit); };
 // the lanterns in the picture light one after another from Marlo's side to the other, and the ones behind the child after them, by how far away they are
 const lightLanterns = () => { const o = worldOf(people.marlo.RA.hand), v = new THREE.Vector3(); return wave({ from: [0, 0, 0], things: ground.lanterns.map((l) => { l.getWorldPosition(v); const d = v.distanceTo(o); v.project(cam); const seen = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; return { at: [seen ? 0.6 + (v.x + 1.1) * 1.3 : 3.5 + Math.min(1, d / 60), 0, 0], on: () => lit(l) }; }), sec: 1.6, size: 's' }); };
 const bursts = makeBursts(THREE, s.scene);

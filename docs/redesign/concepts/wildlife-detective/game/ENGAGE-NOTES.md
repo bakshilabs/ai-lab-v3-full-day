@@ -15,7 +15,7 @@ The levels reach the shared pieces through one new file, `reserve/engage.js`.
 ## WD-2. The weed is torn off Buoy 3
 
 - After Buoy 3 has been lifted, its ball of weed is the next press. It stretches with the pull, squeaks, and comes away with a slap and drops, and the canoe rocks by 2 degrees. After a plain click, or after 6 seconds without a press, the ranger pulls it away as before.
-- **A sentence is missing.** While the ring is on the weed, Florence's words still say "Drag Buoy 3 up out of the water by its yellow plate." Nothing in `docs/redesign/engagement/WORDS-WRITTEN.md` is for this moment, so the old words stay and the ring has no spoken name.
+- The sentence and the spoken name for this moment were missing at first. The writer has given both since. See "Review repairs".
 - A person must still judge: the squeak and the slap.
 
 ## WD-3. The rafts are hauled in
@@ -66,3 +66,14 @@ The levels reach the shared pieces through one new file, `reserve/engage.js`.
 - The scripts of the levels now take `PORT` from the environment.
 
 Not proved: movement at full speed, sound, and the glow, because this machine has no graphics card. Nobody has pulled these things with a real hand.
+
+## Review repairs
+
+These repairs answer `docs/redesign/engagement/review/REVIEW-B.md`, section 2, and use the sentences in `docs/redesign/engagement/review/WORDS-WRITTEN.md` exactly as they are written there.
+
+- The writer's sentence now asks for the weed on Buoy 3 (WD-2), and its ring has the writer's spoken name. The band is empty from the moment the buoy is let go until that sentence comes, and again when the weed is off.
+- Ripple (WD-6) swims nearer, side on and with her head up, and is about 115 pixels long on day 21. The small copy of the picture is not seen in the corner.
+- The lantern at the bow (WD-4) lights the water and the ripples more strongly. Three trout swim near the surface at the upper riffle.
+- The sentence for the rafts and the raised line of help in `reserve/click.js` speak of the yellow ring.
+- The word "over" on a plate is white with a thin dark edge.
+- Left as they are, because the review gives no exact change or says later: moving wings for the heron, the size of the heron and the kingfisher, and the rise of the threads in WD-7.

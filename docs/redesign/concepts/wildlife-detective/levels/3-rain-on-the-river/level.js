@@ -59,6 +59,7 @@ const WORDS = {
   askSaid: ['The same machine has given the same answer. That tells us nothing new.'],
   secondSaid: ['The second sample also has too little oxygen for fish.'],                                           // (builder)
   liftDo: ['Drag Buoy 3 up out of the water by its yellow plate.'],                                                 // (builder)
+  weedDo: ['Buoy 3 has weed wrapped round it. Drag the weed away, or just click it.'], weedName: 'The weed on Buoy 3',   // the writer's words (docs/redesign/engagement/review/WORDS-WRITTEN.md, W-R-WD-1 and 2)
   liftSaid: ['Its sensor was wrapped in weed. Now that it is clean, Buoy 3 says Poor.'],                            // (builder)
   goOn: 'Go on',                                                                                                    // (builder)
   trustQ: ['For Kingfisher Pool, which do you trust?'],
@@ -581,7 +582,7 @@ async function secondSample() { if (step !== 'buoyCheck' || !ready || buoyCheck.
 const _afterBench = afterBench;
 async function liftBuoy() { if (step !== 'buoyCheck' || !ready || buoyCheck.lifted) return; ready = false; counts.decisions++; beep(600, 0.08); clearTargets(); setActs([]); drawGuessTags(false); showRackSigns(false);
   step = 'toCanoe'; const ok = await glideTo(VIEWS.canoe, 2, { outOfLab: true }); if (!ok) return; ambience('rain', 'kingfisherPool', { weed: true }); step = 'canoe';
-  const tag = plate(sR, '', [b3.position.x + 0.5, 1.75, b3.position.z - 0.6], 'guess'); tag.el.innerHTML = `${esc(WORDS.buoyShort.B3)}<b>${esc(buoyRead.B3)}</b>`;
+  const tag = plate(sR, '', [b3.position.x + 0.5, 1.75, b3.position.z - 0.6], 'guess over'); tag.el.innerHTML = `${esc(WORDS.buoyShort.B3)}<b>${esc(buoyRead.B3)}</b>`;
   says(WORDS.liftDo); await settle();
   const body = b3.children[0], ball = body.children.find((c) => c.isGroup && c !== body.children[0]) || null, base = b3.position.y;
   // (repair of 7 Dec 2026: the ball of weed is drawn half as large again in this level, so that it reads as big as a football at 1280 by 720;
@@ -591,7 +592,7 @@ async function liftBuoy() { if (step !== 'buoyCheck' || !ready || buoyCheck.lift
   const gp = new THREE.Vector3(b3.position.x, 0.9, b3.position.z);
   draggable({ obj: b3, grip: gp, icon: 'up', name: WORDS.lift, vertical: true, targetsOf: () => [upRing],
     onMove: (k) => { b3.position.y = base + k * 2.1; if (ball) ball.visible = k > 0.3; if (k > 0.05 && Math.random() < 0.2) R.ring(b3.position.x, b3.position.z, 0.7); },
-    onDrop: async () => { clearTargets(); ready = false; const from = b3.position.y; voice('glug'); await tw(T(0.6), (k) => { b3.position.y = from + (base + 2.1 - from) * ease(k); }); if (ball) ball.visible = true; voice('plop');
+    onDrop: async () => { clearTargets(); ready = false; says([]); const from = b3.position.y; voice('glug'); await tw(T(0.6), (k) => { b3.position.y = from + (base + 2.1 - from) * ease(k); }); if (ball) ball.visible = true; voice('plop');
       // the reveal: the sensor comes out wrapped in a dripping green ball of weed as big as a football; the ranger pulls it away
       waited(T(3.2)); await wait(T(0.9));
       if (!ball || !await tearWeed(ball)) { ranger.point(b3.position.x, 0.6, b3.position.z); await wait(T(0.6)); voice('plop');
@@ -607,11 +608,12 @@ function tearWeed(ball) { return new Promise((go) => { const bp = ball.position.
   const m0 = mid(), m1 = m0.clone().add(new THREE.Vector3(...WEED_WAY)), vr = vrect(), a = toView(m0), b = toView(m1); let P = null, late = null, ticks = 0, over = false;
   const place = (k, shake = [0, 0]) => { ball.scale.set(bs.x * (1 + 0.5 * k), bs.y * (1 - 0.12 * k), bs.z * (1 + 0.15 * k)); ball.position.set(bp.x + WEED_WAY[0] * k, bp.y + WEED_WAY[1] * k + 1.85 * (ball.scale.y - bs.y), bp.z + WEED_WAY[2] * k);
     const q = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; r.b.style.left = `${q[0] + shake[0]}px`; r.b.style.top = `${q[1] + shake[1]}px`; };
-  const end = (torn) => { if (over) return; over = true; if (late) late(); P.stop(); r.b.remove(); if (!torn) { place(0); ball.position.copy(bp); ball.scale.copy(bs); go(false); return; }
+  const end = (torn) => { if (over) return; over = true; if (late) late(); P.stop(); r.b.remove(); says([]); if (!torn) { place(0); ball.position.copy(bp); ball.scale.copy(bs); go(false); return; }
     sfx('slap'); const p = [m1.x, Math.max(0.15, m1.y), m1.z]; bursts.burst('drops', { x: p[0], y: p[1], z: p[2] }, { size: 'm', unit: unitAt(cam, p, canvas) }); R.ring(m1.x, m1.z, 1.0); ball.visible = false; ball.position.copy(bp); ball.scale.copy(bs);
     const body = canoe.body; if (body) tw(1.2, (k) => { body.rotation.z = Math.sin(k * Math.PI * 3) * 0.035 * (1 - k); }); go(true); };
   weedTo = [vr.left + b[0], vr.top + b[1]];
-  const r = ring('weed', '', a, 110, 'above', () => end(false)), wait6 = () => { if (late) late(); late = after(6, () => end(false)); };
+  says(WORDS.weedDo); const r = ring('weed', '', a, 110, 'above', () => end(false)), wait6 = () => { if (late) late(); late = after(6, () => end(false)); };
+  r.b.setAttribute('aria-label', WORDS.weedName);
   P = pull({ view: r.b, hit: () => { if (late) late(); late = null; return true; }, from: [vr.left + a[0], vr.top + a[1]], to: [vr.left + b[0], vr.top + b[1]], sound: false, onHint: (k) => place(k),
     onProgress: (k, { held, shake }) => { place(k, shake); const n = Math.floor(k * 10 + 1e-6); if (n > ticks && held) sfx('squeak', { gain: 0.8 }); ticks = n; if (!held && k === 0) wait6(); }, onDone: () => end(true) });
   ready = true; wait6(); }).then((torn) => { ready = false; return torn; }); }

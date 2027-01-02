@@ -112,7 +112,7 @@ export function person(parent, o = {}) {
     if (posed === 'clipboard') { la = -1.0; lz = 0.25; } if (posed === 'radio') { la = -2.4; lz = 0.35; }
     if (waveT > 0) { waveT -= dt; ra = -2.7; rz = -0.3 + Math.sin(tt * 12) * 0.35; }
     if (clapT > 0) { clapT -= dt; la = ra = -1.25; const c = Math.abs(Math.sin(tt * 11)); lz = 0.55 - c * 0.5; rz = -0.55 + c * 0.5; }
-    if (cheerT > 0) { cheerT -= dt; la = ra = -2.85 + Math.sin(tt * 9) * 0.15; lz = 0.25; rz = -0.25; body.position.y = Math.abs(Math.sin(tt * 7)) * 0.16 * k; }
+    if (cheerT > 0) { cheerT -= dt; la = ra = 0; lz = 3.28 + Math.sin(tt * 9) * 0.08; rz = -lz; /* (the review's repair) straight up beside the head, never over the face */ body.position.y = Math.abs(Math.sin(tt * 7)) * 0.16 * k; }
     if (rubT > 0) { rubT -= dt; ra = -0.3; rz = 0.1; L.rotation.x = -0.6 + Math.sin(tt * 8) * 0.1; }
     holdArm(LA, la, lz); holdArm(RA, ra, rz);
     // the head turns towards what the person is looking at, within a comfortable range, and breathes a little

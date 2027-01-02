@@ -245,7 +245,7 @@ async function bringOn(id, from) { const me = runN; busyFrom(); let a;
   const path = from === 'line' ? fromSlot() : from === 'door' ? fromDoor(a.perf.g.position.clone()) : fromWings();
   if (S.round === 2) refreshLine();
   const ok = await walkTo(a, path, from === 'wings' ? 4.6 : 4.0); if (!ok || me !== runN) return;
-  a.perf.g.rotation.y = Math.PI / 2; setSocket(a.kind); a.perf.perform(); a.ready = true; a.t = 0; S.phase = 'play'; showRail(); readyAgain();
+  a.perf.g.rotation.y = Math.PI / 2; setSocket(a.kind); a.perf.perform(); a.ready = true; a.t = 0; S.phase = 'play'; clearStage(false); showRail(); readyAgain();
   if (from === 'door') { const t0 = performance.now(), keep = a; (async () => { while (S.cur === keep && performance.now() - t0 < 4000 / SPEED) await wait(0.2); if (S.cur === keep) found(DISCOVERIES, 'lineup.fardoor', { at: pageXY(actPx(keep)) }); })(); } }
 const pageXY = ([x, y]) => { const r = view.getBoundingClientRect(); return [r.left + x, r.top + y]; };
 function snap() { return { jars: { ...S.jars }, i1: S.i1, n2: S.n2, shown: S.shown.slice(), cur: S.cur ? { id: S.cur.id, again: S.cur.again, stayed: S.cur.stayed, t: S.cur.t } : null, called: S.called }; }
@@ -260,7 +260,7 @@ async function decide(did, how, dx = 0, speed = 0) {
   S.actions.push(act); S.undo = true; token(act);
   if (did === 'again') { a.again++; a.perf.perform(); snd.kind(a.kind); showRail(); await flyIn(a.kind, actPx(a), 1); await afterSignal(act); if (S.round === 2) refreshLine(); return; }
   // more or not: the act leaves to the right or to the left
-  S.phase = inPage ? 'try-done' : 'busy'; busyFrom(); S.cur = null; a.ready = false; eyeMark.hidden = true; showRail(); setSocket(null); lblFling.hidden = true; crowd.lean(0); crowd.clap();
+  S.phase = inPage ? 'try-done' : 'busy'; busyFrom(); S.cur = null; a.ready = false; clearStage(true); eyeMark.hidden = true; showRail(); setSocket(null); lblFling.hidden = true; crowd.lean(0); crowd.clap();
   const from = actPx(a); act.actor = a; if (how === 'fling') flung(a, did, speed); else leave(a, did);   // the act walks off by itself while the marbles fly and the next act comes on
   if (did === 'more') await flyIn(a.kind, from, 2); else if (!act.wasEmpty) await hopOut(a.kind); else await wait(0.5);
   if (S.round === 1) S.i1++; else S.n2++;
@@ -281,6 +281,9 @@ async function flung(a, did, speed) { const me = runN, g = a.perf.g, side = did 
     const s = Math.sin(Math.min(1, k * 1.25) * Math.PI); j.lean = calm ? 0 : (hard ? -0.3 : 0.3) * side * s; j.heels = calm ? 0 : hard ? -s : s; });
   if (me !== runN) return; if (hard && !calm) sfx('knock', { gain: 0.6 }); j.lean = j.heels = 0; j.wave = true; await wait(0.75); if (me !== runN) return; joys.delete(a); for (const p of a.perf.people) { p.body.rotation.z = 0; }
   await walkTo(a, did === 'more' ? exitRight : exitLeft, did === 'more' ? 3.6 : 3.4); if (me === runN) dropActor(a); }
+// (the review's repair) while an act is held, and until it has left and the next one stands on the stage, the two signs over the wings and the flag in its socket are out of the picture,
+// so that nothing lies over the act's face or stands in front of it
+function clearStage(on) { for (const l of [lblNext, lblDoor]) l.style.visibility = on ? 'hidden' : ''; if (socketFlag) socketFlag.visible = !on; }
 const last = { exit: null, speed: 0 };
 async function advance() { if (S.round === 1) { if (S.i1 < R1.length) await bringOn(R1[S.i1], 'wings'); else await endRound1(); }
   else if (S.n2 < 6) { const next = S.line[0] || lineNow()[0]; await bringOn(next, 'line'); } else await question(); }
@@ -294,14 +297,14 @@ async function stayed(a) { a.stayed = true; const before = { ...S.jars }, sn = s
 const FLING = 120;
 canvas.addEventListener('pointerdown', (e) => { const a = S.cur; if (!a || !a.ready || !(S.phase === 'play' || S.phase === 'try') || S.whyOpen) return;
   const b = actBox(a), r = view.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (!b || x < b.x - 12 || x > b.x + b.w + 12 || y < b.y - 12 || y > b.y + b.h + 12) return;
-  S.holding = { x0: e.clientX, dx: 0, at: a.perf.g.position.clone(), a, c: carry3d(THREE, a.perf.g, { weight: 'normal' }) }; S.holding.c.to(S.holding.at); alive.holding(true); try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* the press still works */ } e.preventDefault(); showRail(); });
+  S.holding = { x0: e.clientX, dx: 0, at: a.perf.g.position.clone(), a, c: carry3d(THREE, a.perf.g, { weight: 'normal' }) }; S.holding.c.to(S.holding.at); clearStage(true); alive.holding(true); try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* the press still works */ } e.preventDefault(); showRail(); });
 window.addEventListener('pointermove', (e) => { const h = S.holding; if (!h) return; h.dx = e.clientX - h.x0; h.c.to(h.at.clone().add(new THREE.Vector3(0, 0, -h.dx / ppu()))); crowd.lean(h.dx / FLING);
   if (Math.abs(h.dx) > 12 && !joys.has(h.a)) { joys.set(h.a, { arms: 0.35, lean: 0, heels: 0, wave: false }); for (const p of h.a.perf.people) p.feel('grin'); }
   const far = Math.abs(h.dx) > FLING; lblFling.hidden = !far; if (far) { lblFling.textContent = h.dx > 0 ? W.more : W.not; const b = actBox(h.a); lblFling.style.left = `${b.x + b.w / 2}px`; lblFling.style.top = `${b.y + b.h * 0.12}px`; } });
 window.addEventListener('pointerup', () => { const h = S.holding; if (!h) return; S.holding = null; setTimeout(() => alive.holding(false), 0); lblFling.hidden = true;
   const speed = h.c.speed() * ppu(); joys.delete(h.a); crowd.lean(0); for (const p of h.a.perf.people) p.body.rotation.z = 0;   // pixels a second; it can only be read while the act is held
   if (Math.abs(h.dx) > FLING && S.cur === h.a) { h.c.stop(); last.speed = Math.round(speed); decide(h.dx > 0 ? 'more' : 'not', 'fling', h.dx, speed); return; }
-  h.c.miss(h.at); refreshLine(); showRail(); });
+  h.c.miss(h.at).then(() => { if (!S.holding && S.cur === h.a && S.phase !== 'busy') clearStage(false); }); refreshLine(); showRail(); });
 
 // ---- taking back the newest action ---------------------------------------------------------------------------------------------------------
 async function takeBack() { const act = S.actions[S.actions.length - 1]; if (!S.undo || !act || act.tryN !== S.tryN || !(S.phase === 'play' || S.phase === 'end1') || (S.cur && !S.cur.ready)) return;
@@ -316,12 +319,12 @@ async function takeBack() { const act = S.actions[S.actions.length - 1]; if (!S.
     if (next) { next.ready = false; await walkTo(next, exitLeft, 4.2); dropActor(next); }
     const a = makeActor(act.act, act.did === 'more' ? new THREE.Vector3(-6.6, 0, 12.0) : new THREE.Vector3(-11.95, 0, 24.4)); S.cur = a; addStand(a);
     await walkTo(a, act.did === 'more' ? exitRight.slice().reverse().concat([[STAND.x, STAND.y, STAND.z]]) : exitLeft.slice().reverse().concat([[STAND.x, STAND.y, STAND.z]]), 3.4);
-    a.perf.g.rotation.y = Math.PI / 2; setSocket(a.kind); a.again = sn.cur ? sn.cur.again : 0; a.stayed = sn.cur ? sn.cur.stayed : false; a.t = 0; a.ready = true; a.perf.perform(); }
+    a.perf.g.rotation.y = Math.PI / 2; setSocket(a.kind); a.again = sn.cur ? sn.cur.again : 0; a.stayed = sn.cur ? sn.cur.stayed : false; a.t = 0; a.ready = true; a.perf.perform(); clearStage(false); }
   tip.setJars(S.jars, false); if (S.round === 2) refreshLine(true);
   S.phase = 'play'; showRail(); readyAgain(); if (!S.tookBack) { S.tookBack = true; sayNow(W.w4); } else sayNow(W.watching); }
 
 // ---- the end of round 1 ------------------------------------------------------------------------------------------------------------------------
-async function endRound1() { setStep('jars'); S.phase = 'end1'; setSocket(null); await wait(0.8);
+async function endRound1() { setStep('jars'); S.phase = 'end1'; setSocket(null); await wait(0.8); clearStage(false);
   tip.roll(TIP_AT[0] + 0.22, TIP_AT[1] + 0.12, 0.6); tip.face(toEye(...TIP_AT)); tip.sing(); snd.tip(); await wait(0.5); showRail(); readyAgain();
   sayNow(S5(S.jars)); tray([lead(btn(W.letTip, 'sun', () => { pressed(); C.moveOn++; round2(); }))]); }
 
@@ -385,7 +388,7 @@ function closeWhy(e) { if (!S.whyOpen) return; if (e) { e.stopPropagation(); e.p
   if (S.phase === 'question') sayNow(S.qWords); else if (S.phase === 'end1') sayNow(S5(S.jars)); else sayNow(W.watching); showRail(); }
 
 // ---- step 10: the question in the scene --------------------------------------------------------------------------------------------------------
-async function question() { setStep('question'); S.phase = 'question'; S.undo = false; showRail(); readyAgain(); save({ last: { jars: { ...S.jars }, queue: S.line.slice() } });
+async function question() { clearStage(false); setStep('question'); S.phase = 'question'; S.undo = false; showRail(); readyAgain(); save({ last: { jars: { ...S.jars }, queue: S.line.slice() } });
   tip.face(toEye(...TIP_AT)); tip.point([SLOTS[2].x, SLOTS[2].z]); snd.tip();
   const w = whyOf(S.jars); S.qRight = false;
   if (w.notForYou.length) { S.qTarget = w.forYou[0]; S.qWords = [S10(S.jars)]; for (const t of tokens.children) t.classList.add('ask'); }

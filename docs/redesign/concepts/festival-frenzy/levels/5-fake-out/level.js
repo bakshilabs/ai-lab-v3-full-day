@@ -366,7 +366,7 @@ function programmeLine(i) { if (S.busy) return tooEarly(); pressed(); C.decision
 
 // ---- step 10: the notice ----------------------------------------------------------------------------------------------------------------------
 async function bringNotice() { if (S.busy) return tooEarly(); if (!['plaza', 'round', 'result'].includes(S.mode) || S.part !== 1) return; if (S.mode === 'result') return; pressed(); closeOpen();
-  S.mode = 'notice'; setStep('notice'); showRings(false); notice.classList.add('fwd'); sayPl.hidden = false; drawNotice(); drawCards(); layout(); drawTray(); if (noticeSeen) stand([W.noticeTry]);
+  S.mode = 'notice'; { const t = document.querySelector('.press-title'); if (t) t.classList.add('gone'); } setStep('notice'); showRings(false); notice.classList.add('fwd'); sayPl.hidden = false; drawNotice(); drawCards(); layout(); drawTray(); if (noticeSeen) stand([W.noticeTry]);
   if (!noticeSeen) { noticeSeen = true; await noticePage(); } }
 async function noticePage() { const keep = standing; S.mode = 'pages'; setStep('notice-try'); alive.pages(true); D.triedNotice = false;
   let carry = null, loop = 0; const ghostEl = () => document.querySelector('.ins-ghost');

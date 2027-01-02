@@ -40,7 +40,7 @@ The proof is `engage.mjs` in this folder, with its helper `engage-kit.mjs`. It h
 
 ## PC-7. The guess stands in the street
 
-- During the test each pale lantern has a dashed edge. Where the guess was close, a clink sounds and the pale copy goes. Where it was not, the copy stays and swings by 6 degrees beside its bracket. The level's own measure of "close" is used, which is a difference of less than 2. The result is unchanged.
+- During the test the pale lanterns stand in the street without an edge, and after the review only the ones that did not match get a dashed edge. Where the guess was close, a clink sounds and the pale copy goes. Where it was not, the copy stays and swings by 6 degrees beside its bracket. The level's own measure of "close" is used, which is a difference of less than 2. The result is unchanged.
 
 ## PC-8. Six towns together
 
@@ -63,4 +63,16 @@ The proof is `engage.mjs` in this folder, with its helper `engage-kit.mjs`. It h
 
 - No picture shows sound, music, glow or smooth movement. A person must judge the thuds and the second of rain, the scale at dawn, the clinks and the small sounds of the jars over a few minutes, and how the heavy cloud, the lantern and the handle feel in the hand.
 - The play scripts of levels 1 to 6 now take their port from `PORT`, wait longer, and take `GAP` and `PLAIN` for a machine without a graphics card (`game/easier.mjs`). Where a short moment (the two-second cut in Blackout Challenge, the result step before the buttons) passes before a slow machine can look, the script says so or goes on instead of failing.
-- The sparks of PC-2 were too small to see at first, so they are larger than the rule of a fifth of a person. At the Big Wheel, which is nearer, a few look like large white squares. The size is a question in `QUESTIONS.md`.
+- The sparks of PC-2 were too small to see at first and then too large at the Big Wheel. After the review each one is between 11 and 14 pixels at every place.
+
+## Review repairs
+
+These repairs answer `docs/redesign/engagement/review/REVIEW-B.md`, section 3. No sentence was changed.
+
+- The opening of the night (PC-1) stays at 23:00, so the clock only goes forward.
+- The knob of the tap (PC-3) is 48 pixels wide and has a two-way arrow, a dark edge and a lower shadow. It is clear of the gauge and of the sentence.
+- The sparks of PC-2 are between 11 and 14 pixels at every place, and they start beside the bow. They are made in the level, because the shared burst sizes its blocks by distance.
+- The light that runs along the line (PC-6) is a bead that keeps 16 pixels.
+- Only the pale lanterns that did not match have a dashed edge (PC-7).
+- Letting the lantern go anywhere in the upper half of the picture counts (PC-4).
+- Left as they are, because the review gives no exact change: the last wave through the windows, the wave of dark that shows mainly in the glasshouses, the sparks over Sky Routes in PC-8, and the result card over Amara.

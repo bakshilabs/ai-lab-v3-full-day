@@ -440,10 +440,10 @@ async function guessStep() { step = 'guess'; cardsOn = false; TRAY.classList.add
   await wait(1.2); for (let i = 0; i < 24; i++) { PALE[i].want = guessV[i]; PALE[i].opWant = 1; } snd.sparkle(); await wait(1.0);
   busy(false); const go = btn(W.testB, 'sun big', () => testStep(pair)); ui({ step: W.s5T, say: [...W.s5, ...W.s6], tray: [go] }); }
 // (PC-7) an hour of the real day has come. Where the guess was close, by the level's own measure, a clink sounds and its pale copy goes; where it was not, the copy stays and swings, with the bracket that shows the distance
-function meetGuess(i) { const P0 = PALE[i]; if (Math.abs(guessV[i] - FRI[i]) >= 2) { BRK[i].on = true; P0.stay = true; } else { sfx('clink', { gain: 0.6 }); P0.opWant = 0; } }
+function meetGuess(i) { const P0 = PALE[i]; if (Math.abs(guessV[i] - FRI[i]) >= 2) { BRK[i].on = true; P0.stay = true; P0.dashWant = 1; } else { sfx('clink', { gain: 0.6 }); P0.opWant = 0; } }
 async function testStep(pair) { if (step !== 'guess') return; step = 'test'; C.moveOn++; acted(); busy(true); F.tear();
   ui({ step: W.s6T, say: [...W.s5, ...W.s6], tray: [CLOCK] }); dCount.textContent = DAYS[pair[0]].short + ' and ' + DAYS[pair[1]].short;
-  for (let i = 0; i < 24; i++) { LANT[i].want = 0; LANT[i].kWant = 0; BRK[i].on = false; PALE[i].dashWant = 1; PALE[i].stay = false; } snd.lightsOut(); heldBreath(); await glideHour(0, 0.7);
+  for (let i = 0; i < 24; i++) { LANT[i].want = 0; LANT[i].kWant = 0; BRK[i].on = false; PALE[i].dashWant = 0; PALE[i].stay = false; } snd.lightsOut(); heldBreath(); await glideHour(0, 0.7);
   // the real Friday's lanterns appear one by one as its hours pass, so that nothing stands beside the pale guess until it is tested
   for (let i = 0; i < 24; i++) { LANT[i].show = false; LANT[i].h = 0; }
   const dur = tries.length ? 4 : 8; let done = -1; tries.push(pair.slice()); writeRec((r) => { r.demand = { ...(r.demand || {}), tries: tries.map((p) => p.slice()) }; });

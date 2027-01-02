@@ -157,7 +157,7 @@ function place() {
   const Wv = view.clientWidth, Hv = view.clientHeight, sc = Hv / 520, tower = ST.view === 'tower', faces = ST.view === 'faces', chg = ST.view === 'change';
   document.body.dataset.ssView = ST.view; document.body.dataset.ssStep = ST.step;
   // the brief card and the rail: the card at the top left in every view but the change view; the rail under it in the faces view
-  vis(card.el, !chg); vis(rail, faces && ST.photos.length > 0);
+  vis(card.el, !chg && !ST.roll && ST.step !== 'end'); vis(rail, faces && ST.photos.length > 0);
   if (faces) { const cb = relBox(card.el); rail.style.left = '16px'; rail.style.top = `${cb.b + 10}px`; rail.style.width = '228px'; }
   // the request cards: each above its speaker's head, all beginning 132 pixels from the top, so that the tower's clock shows above them
   const xs = { juno: Wd.anchors.junoFace, nan: Wd.anchors.nanFace, fizz: Wd.anchors.fizzFace }; const left0 = 260;
@@ -493,25 +493,27 @@ async function hearResult() { if (!defenceDone() || ST.busy) return; C.moveOn++;
     row.querySelector('span').textContent = L.w; await wait(0.35); row.querySelector('.mk').innerHTML = L.ok ? TICK : CROSS; sound(L.ok ? 'tick' : 'bonk', { gain: L.ok ? 0.9 : 0.25, toy: !L.ok }); await wait(0.25); }
   // BUILD-PLAN II-4: the drum roll plays for two seconds over silence while the stage's light rests for 0.4 seconds on each of the four who stand on the stage and then on the child's invention;
   // a breath of 0.3 seconds, and the rosette is pinned to the name board with the bell, streamers from both sides of the stage, and a wave of raised arms through the people watching
-  ST.roll = true; music({ dip: 0, sec: 0.2 }); sfx('roll', { sec: 2 });
+  ST.roll = true; flo([]); music({ dip: 0, sec: 0.2 }); sfx('roll', { sec: 2 });
   const nan = Wd.anchors.nanFace(), fizz = Wd.anchors.fizzFace();   // the light comes nearest to these two faces, so it is weaker on them
   for (const at of [Wd.anchors.junoFace(), fizz, nan, Wd.anchors.gusFace(), Wd.anchors.invention()]) { if (at) Wd.shine(at, 0.12, at === nan ? 7 : at === fizz ? 11 : 20); await wait(0.4); }
   await breath({ sec: 0.3, music: false }); ST.roll = false; music({ stage: 3 }); music({ rise: 0.5 });
-  rosetteEl.querySelector('span').textContent = W.rosette[ros]; rosetteEl.dataset.kind = ros; vis(rosetteEl, true); rosetteEl.classList.add('on'); sound('bell', { gain: 0.6 }); prize(); if (ros === 'made') bright();
+  rosetteEl.querySelector('span').textContent = W.rosette[ros]; rosetteEl.dataset.kind = ros; rosetteEl.style.visibility = 'visible'; rosetteEl.classList.add('on'); sound('bell', { gain: 0.6 }); prize(); if (ros === 'made') bright();
   const D = ST.def || { tied: new Set(), left: new Set(), folded: new Set() };
   const turned = ST.reqs.filter((r) => asks(r) && !D.folded.has(r.who)); const allTied = turned.length > 0 && turned.every((r) => D.tied.has(r.who)) && !turned.some((r) => D.left.has(r.who));
   ST.final = { rider: out.rider, facts: factsOf(out), rosette: ros }; ST.rosette = ros; ST.step = 'end'; writeShow(true);
-  if (allTied && met) found(DISCOVERIES, 'show.defend', { at: rosetteEl });
-  if (ros === 'made') { bubble('fizz', W.fizzMade, { stay: true }); Wd.F.nanDot.pose('clap'); } else if (ros === 'brief') bubble('nan', missingWords(out), { stay: true }); else bubble('fizz', W.fizzWorkshop, { stay: true });
+  if (ros === 'made') Wd.F.nanDot.pose('clap');
+  // the discovery and the speech bubble wait until 1.5 seconds after the rosette, so that the prize is seen alone; a press before then does not lose the discovery
+  const find = () => { if (ST.find !== find) return; ST.find = null; if (allTied && met) found(DISCOVERIES, 'show.defend', { at: rosetteEl }); }; ST.find = find;
+  after(1.5, () => { if (ST.find !== find) return; find(); if (ros === 'made') bubble('fizz', W.fizzMade, { stay: true }); else if (ros === 'brief') bubble('nan', missingWords(out), { stay: true }); else bubble('fizz', W.fizzWorkshop, { stay: true }); });
   ST.busy = false; flo(finalWords(out, met));
   B.goBackEnd = btn(W.goBack, 'sun', () => backFromEnd()); B.mapBtn = btn(NEXT || W.map, 'sun', () => leaveLevel()); for (const b of [B.goBackEnd, B.mapBtn]) b.classList.add('ii-still');   // no outline yet, not even for a moment
   setTray([B.goBackEnd, el('span', 'ii-push'), B.mapBtn]); try { if (FRAMED) window.parent.postMessage({ impossibleInventions: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } }
 // the streamers fly in from the left and the right edge of the picture, red and cream; the people raise their arms, the nearest to the name board first. For 3 seconds nothing shows the outline
 function prize() { ST.quietTill = performance.now() + 3000; const home = Wd.anchors.board(), F = Wd.F;
-  for (const side of [-1, 1]) { const v = edgePoint(side, home); bursts.burst('streamers', v, { size: 'l', dir: [-side * 0.8, 1, 0], colour: ['#c8343a', '#fff3d6'], unit: unitFor(cam, v, view) }); }
+  for (const side of [-1, 1]) { const v = edgePoint(side, home); bursts.burst('streamers', v, { size: 'l', dir: [-side * 0.8, 1, 0], colour: ['#c8343a', '#fff3d6'], unit: unitFor(cam, v, view) * 2.5 }); }
   wave({ from: home, things: [F.juno, F.fizz, F.nanDot, F.gus, ...Wd.crowd].map((p) => ({ at: p.root.getWorldPosition(new THREE.Vector3()), on: () => p.cheer(1.8) })), sec: 1.2, size: 'l' }); after(1.5, () => Wd.shine(null, 0.8)); }
-// the point at the depth of the name board where the streamers start: near the right edge, and on the left beside the card of the brief, above the faces
-function edgePoint(side, home) { const ndc = home.clone().project(cam); return new THREE.Vector3(side < 0 ? -0.56 : 0.93, side < 0 ? 0.15 : -0.1, ndc.z).unproject(cam); }
+// the point at the depth of the name board where the streamers start: at the two edges, above the faces
+function edgePoint(side, home) { const ndc = home.clone().project(cam); return new THREE.Vector3(side * 0.97, side < 0 ? 0.15 : -0.1, ndc.z).unproject(cam); }
 const TICK = '<svg viewBox="0 0 40 40"><path d="M8 21l8 8L33 10" fill="none" stroke="#1f7a3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CROSS = '<svg viewBox="0 0 40 40"><path d="M10 10l20 20M30 10L10 30" fill="none" stroke="#b8323a" stroke-width="6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#b8323a" stroke-width="3"/></svg>';
 // what Pickle still needs, said by Nan Dot when the brief is met; only the brief's example (dry) is written, so the low step uses her own request
@@ -520,9 +522,9 @@ function finalWords(o, met) { const D = ST.def || { tied: new Set(), folded: new
   const out = []; if (turned.length) out.push(`You turned down ${joinList(turned)}, and you answered ${turned.length === 2 ? 'both' : turned.length === 1 ? 'it' : 'them'} with your brief.`);
   if (ST.tries.some((t) => t.who === 'nan' && t.change && t.change.add === 'step' && t.kept)) out.push('You added the low step because Nan Dot asked.');
   const n = (brief.rules || []).length, kept = n - breaks(o.inv, brief.rules || []).length; if (met) out.push(`${nameOf()} meets all ${n} rules.`); else out.push(`${nameOf()} meets ${kept} of the ${n} rules.`); return out; }
-async function backFromEnd() { if (ST.busy) return; C.moveOn++; vis(boardEl, false); boardEl.classList.remove('on'); vis(rosetteEl, false); closeBubble(); ST.final = null; ST.def = null; for (const c of Object.values(reqEls)) c.classList.remove('sel', 'left', 'pick');
+async function backFromEnd() { if (ST.busy) return; if (ST.find) ST.find(); C.moveOn++; vis(boardEl, false); boardEl.classList.remove('on'); vis(rosetteEl, false); closeBubble(); ST.final = null; ST.def = null; for (const c of Object.values(reqEls)) c.classList.remove('sel', 'left', 'pick');
   await goFaces(); ST.step = 'requests'; refreshRequests(); band(); restFlo(); }
-function leaveLevel() { C.moveOn++; writeShow(true); try { if (FRAMED) window.parent.postMessage({ impossibleInventions: 'next', part: PART }, '*'); else location.href = '../../game/index.html'; } catch (e) { /* nothing */ } }
+function leaveLevel() { if (ST.find) ST.find(); C.moveOn++; writeShow(true); try { if (FRAMED) window.parent.postMessage({ impossibleInventions: 'next', part: PART }, '*'); else location.href = '../../game/index.html'; } catch (e) { /* nothing */ } }
 
 // ---- the record (BRIEF.md, "The record") --------------------------------------------------------------------------------------------------------
 function writeShow(done = false) { try { const raw = JSON.parse(localStorage.getItem(record.KEY) || '{}'); const old = raw.showdown && typeof raw.showdown === 'object' ? raw.showdown : {};

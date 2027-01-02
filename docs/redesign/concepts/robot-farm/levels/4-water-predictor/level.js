@@ -335,7 +335,7 @@ for (const k of ['weather', 'probe', 'colour']) { const h = el('hang hide', `${S
 document.addEventListener('pointerdown', (e) => { if (st.close && st.busy) { if (probeHand && probeHand.ring.contains(e.target)) return;   /* the child takes hold of the probe */ SKIP = true; if (probeHand) probeHand.P.auto(); return; } if (!card.classList.contains('hide') && !card.contains(e.target) && !e.target.closest('.flagtag')) closeCard(); if (!choose.classList.contains('hide') && !choose.contains(e.target)) closeChoose(); }, true);
 
 // ---- the state of the level ----------------------------------------------------------------------------------------------------------
-const st = { step: 'saturday', day: 'sat', plan: [], pred: [], probed: new Set(), uses: { weather: true, probe: false, colour: false }, rain: false, armed: false, moved: false, warned: false, rainWarned: false,
+const st = { step: 'saturday', day: 'sat', hands: {}, plan: [], pred: [], probed: new Set(), uses: { weather: true, probe: false, colour: false }, rain: false, armed: false, moved: false, warned: false, rainWarned: false,
   busy: false, open: -1, tries: { sat: [], sun: [] }, shown: { sat: -1, sun: -1 }, clock: { day: 'Saturday', h: 16, m: 30 }, firstDone: false, kitUntil: 0,
   // backlog plan 5: the beds whose panels were opened today, the beds the child decided, the beds the child probed by hand, the beds opened in a
   // result, the beds opened since the forecast changed, Florence's words while no panel is open, and the record's two new lists
@@ -467,14 +467,18 @@ async function pushProbe(i, r, me) { const o = bed[i], dry = r <= 2, ring = docu
       onProgress: (k, { held, shake }) => { if (held) byChild = true; const n = Math.floor(k * 10 + 1e-6); if (n > tick) { tick = n; if (dry) eSfx('crumble', { gain: 0.45, pitch: 0.9 + 0.03 * n }); } show(k, shake); }, onDone: over }); probeHand = { P, ring }; place(); });
   probeHand = null; ring.remove(); o.stick.position.x = 0; if (me !== stage.run) return; busy(true); o.stick.position.y = -0.55; mark('probe-in', { bed: i + 1, dry, byChild });
   if (dry) { const w = o.probe.localToWorld(new THREE.Vector3(0, 0.03, 0.12)), p = w; bursts.burst('soil', p, { size: 's', unit: unitFor(cam, p, view) }); } else eSfx('squelch'); if (!byChild) sfx.shuck(); }
+// the child's hand is asked for at the first three beds of each day; at the others Nell pushes the probe in at once
+async function nellPushes(i, r) { const o = bed[i], dry = r <= 2; mark('probe-nell', { bed: i + 1, dry }); await stw(0.22, (k) => { o.stick.position.y = 0.35 - 0.9 * k; }); o.stick.position.y = -0.55; sfx.shuck();
+  if (dry) { eSfx('crumble', { gain: 0.45 }); const w = o.probe.localToWorld(new THREE.Vector3(0, 0.03, 0.12)); bursts.burst('soil', w, { size: 's', unit: unitFor(cam, w, view) }); } else eSfx('squelch'); }
 // The close view of a probe: the camera glides in to the bed, Nell walks in with her soil probe and pushes the bed's probe in, the reading
 // shows, Nell says her words, and she walks out again before the camera glides back. A click at any moment skips to the end.
-async function probe(i) { const o = bed[i], r = READ()[i], me = stage.run; busy(true); bubble(null); SKIP = false; st.close = 'probe'; st.closeBed = i;
+async function probe(i) { closePanel();   // the reading and the buttons of the bed before this one go away before the camera moves
+  const o = bed[i], r = READ()[i], me = stage.run; busy(true); bubble(null); SKIP = false; st.close = 'probe'; st.closeBed = i;
   const sp = nellSpot(i), pt = probeTop(i), off = [sp[0] + 5.6, Y(sp[0] + 5.6, sp[2] + 0.5), sp[2] + 0.5];
   await sglide(shot(sp, 1.0, pt, { dist: 5.6, side: -1, mixK: 0.45 }), 1.1); if (me !== stage.run) return;
   nell.position.set(...off); await walkTo(nell, sp, 0.6); if (me !== stage.run) return;
   faceTo(nell, pt); nell.lookAt3(...pt); nell.pose('reach', 1);
-  await stw(0.22, (k) => { o.stick.position.y = 0.35 * ease(k); }); if (SKIP) { sfx.shuck(); o.stick.position.y = -0.55; } else { await pushProbe(i, r, me); if (me !== stage.run) return; }
+  await stw(0.22, (k) => { o.stick.position.y = 0.35 * ease(k); }); if (SKIP) { sfx.shuck(); o.stick.position.y = -0.55; } else if ((st.hands[st.day] || 0) >= 3) { await nellPushes(i, r); if (me !== stage.run) return; } else { st.hands[st.day] = (st.hands[st.day] || 0) + 1; await pushProbe(i, r, me); if (me !== stage.run) return; }
   o.band.visible = true; o.band.scale.y = Math.max(0.001, r * 0.2); o.band.position.y = -0.05;
   await stw(0.3, (k) => { o.stick.position.y = -0.55 + 0.55 * ease(k); }); (r <= 2 ? sfx.dry : sfx.damp)();
   st.probed.add(i); st.byHand.add(i); o.justProbed = true; readingNow(i);
@@ -697,7 +701,7 @@ function stepTo(name) { st.step = name; window.farm.step = name; if (name === 's
 function planning() { goBtn.disabled = false; point(null); bubble(null); st.open = -1; for (const o of bed) { o.ring.visible = false; o.redx.classList.add('hide'); } signs.classList.add('hide'); for (let i = 0; i < 6; i++) readingNow(i); }
 function freshBeds() { for (let i = 0; i < 6; i++) { bed[i].watered = false; setCrops(i, 'fresh'); } drip.parts.water(4); drip.position.set(...HOME); faceCam(drip, DRIP_TURN); }
 function saturday({ plan = null, probed = null } = {}) { stepTo('saturday'); st.day = 'sat'; st.rain = false; st.warned = false; st.clock = { day: 'Saturday', h: 16, m: 30 }; applyLook(LOOK.day); farShow = true; applyLook(LOOK.day);
-  freshBeds(); if (probed) st.probed = new Set(probed); st.pred = BEDS.map((_, i) => predict(i)); st.plan = plan ? plan.slice() : st.pred.map(flagOf); st.plan.forEach((k, i) => setFlag(i, k, false)); lampNow(); tankNow(); signNow(); diaryNow(); hangsShow(false);
+  freshBeds(); if (probed) st.probed = new Set(probed); else st.hands = {}; st.pred = BEDS.map((_, i) => predict(i)); st.plan = plan ? plan.slice() : st.pred.map(flagOf); st.plan.forEach((k, i) => setFlag(i, k, false)); lampNow(); tankNow(); signNow(); diaryNow(); hangsShow(false);
   st.opened = new Set(); st.decided = new Set();
   // the first time, Florence's words of the brief and what Drip's lamp means (WORDS-BACKLOG.md item 101); on a second try, the shorter words
   st.baseSay = st.tries.sat.length ? [W.made.miss] : [W.open, W.B.lamp]; planning(); ui({ step: W.made.stepSat, say: st.baseSay, tray: [] }); trayNow(); }
@@ -713,7 +717,7 @@ function kitSays() { kitB.innerHTML = `<b>Kit</b>${esc(W.kit)}`; kitB.classList.
 // to click two beds, and "Let tomorrow come" is not offered (plan 5.4).
 async function sundayBegin(plan = null) { const me = stage.run; C.moveOn++; kitB.classList.add('hide'); kitTail.classList.add('hide'); hangsShow(false);
   st.opened = new Set(); st.decided = new Set(); st.open = -1;
-  if (st.uses.probe) { st.probed = new Set([0, 1, 2, 3, 4, 5]); drip.hop && drip.hop(0.45); sfx.shuck(); sound('servo'); } else if (!plan) st.probed = new Set();
+  if (st.uses.probe) { st.probed = new Set([0, 1, 2, 3, 4, 5]); drip.hop && drip.hop(0.45); sfx.shuck(); sound('servo'); } else if (!plan) st.probed = new Set(); st.hands.sun = 0;
   if (plan) { st.pred = BEDS.map((_, i) => predict(i)); st.plan = plan.slice(); st.plan.forEach((k, i) => setFlag(i, k, false)); lampNow(); tankNow(); } else replant(true);
   if (st.sundayUnsure === null || !plan) st.sundayUnsure = st.pred.map((d, i) => (d.sure ? 0 : i + 1)).filter(Boolean);
   stepTo(st.rain ? 'rain' : 'sunday'); planning(); diaryNow(); const hand = st.uses.probe ? W.B.sunProbe : W.B.sunNoProbe;

@@ -68,3 +68,14 @@ This is what was built from `docs/redesign/engagement/BUILD-PLAN.md`, sections 2
 - The music was read by its numbers in the joined game: the stages, the bright mood after Crop Doctor's three days, and the birds. The dip was seen as an event sent by the levels, but not in the numbers of the joined game.
 - The levels' own play scripts and one whole play of the joined game at 1280 by 720 ran with no page errors.
 - The joined play was run with the 3D picture drawn only for pictures (`FAST=1`), at one or two frames a second. Nobody has seen these movements run smoothly.
+
+## Review repairs
+
+These repairs answer `docs/redesign/engagement/review/REVIEW-B.md`, section 1. No sentence was changed.
+
+- The carried tomato (RF-1) is drawn in front of the headings, the crate and Pip until it has landed on the page, and it is at least 62 pixels wide on the way.
+- The reading and the buttons of the last bed (RF-7) close at the start of `probe(i)`, before the camera moves.
+- The child pushes the probe by hand into the first three beds of each day. Nell pushes it at once into the other beds.
+- The wave of light over the crates (RF-3) is stronger. Each thing shines in its own colour, so a red tomato stays red. Grandad Joe lifts his cap from the side.
+- Light for the first four crops and for the wrong ones, and the giant weed's own camera, stay as the review recommends.
+- Left as they are, because the review gives no exact change: the white dot on Pip's white body, the title and the count in the picture of the giant weed, the "?" mark over the word "Sick", and the result card over two crate signs.

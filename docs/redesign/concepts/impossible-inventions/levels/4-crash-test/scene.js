@@ -30,6 +30,7 @@ export const AUTH = { weigh: 4.6, ride: 6.8, wriggle: 5.2, rain: 5.4 };
 export const DUR = { weigh: 4.4, ride: 5.6, wriggle: 4.8, rain: 5.0 };
 const lerp = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k), cl = (k) => Math.max(0, Math.min(1, k)), seg = (t, a, b) => cl((t - a) / (b - a));
 // BUILD-PLAN II-3: the moment, in seconds of the film, at which the egg leaves its cup in the ride test (see pose() below); null when it never flies
+export const eggFlight = 0.8 * DUR.ride / AUTH.ride;   // how long it flies, in seconds of the film
 export const eggLeaves = (out) => { const w = out.inv.wayUp; return out.egg === 'smashed' && (w === 'rockets' || w === 'spring') ? ((w === 'rockets' ? 2.2 : 1.6) + 0.2) * DUR.ride / AUTH.ride : null; };
 const STAIRWAY = (w) => w === 'crawler' || w === 'carpet';
 
@@ -123,7 +124,7 @@ export function makeWorld(o = {}) {
     x.fillStyle = '#f0a030'; x.beginPath(); x.arc(58, 60, 20, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.arc(52, 53, 6, 0, 7); x.fill(); }
   const eggT = new THREE.CanvasTexture(eggC); eggT.colorSpace = THREE.SRGBColorSpace;
   const SPLAT = [2.9, 4.6, -0.9]; const splat = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: eggT, transparent: true, depthWrite: false })); splat.position.set(...SPLAT); R.add(splat); splat.visible = false;
-  const flyEgg = ball(R, 0, 0, 0, 0.07, M('#fbf3e0', { shine: 30 }), { scale: [0.9, 1.25, 0.9] }); flyEgg.visible = false;
+  const flyEgg = ball(R, 0, 0, 0, 0.07, M('#fbf3e0', { shine: 30 }), { scale: [2.7, 3.75, 2.7] }); /* three times its own size, so that the eye can follow it */ flyEgg.visible = false;
   // the egg in Tin Pickle's tummy: whole, cracked (a dark zigzag) or broken (the yolk spread behind the window)
   const crackC = document.createElement('canvas'); crackC.width = crackC.height = 64; { const x = crackC.getContext('2d'); x.fillStyle = '#fbf3e0'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#3a2a20'; x.lineWidth = 4; x.beginPath(); x.moveTo(0, 30); for (let i = 1; i <= 8; i++) x.lineTo(i * 8, i % 2 ? 22 : 38); x.stroke(); }
   const crackT = new THREE.CanvasTexture(crackC); crackT.colorSpace = THREE.SRGBColorSpace;

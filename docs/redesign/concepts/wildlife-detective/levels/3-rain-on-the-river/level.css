@@ -55,6 +55,7 @@ html, body { background: #9aa7b3; }
 .plate.guess .again { display: block; font: 800 15px/1.2 var(--ui-display); color: #6d3fe0; animation: blink 0.5s ease 2; }
 .plate.guess.blink { animation: blink 0.45s ease 2; } @keyframes blink { 50% { background: #e4d8ff; } }
 .plate.guess.poor b { color: #8a1c48; }
+.plate.guess.over b { color: #fff; text-shadow: var(--on-picture); }   /* Buoy 3's reading over the green of the pool: white with a thin dark edge */
 /* (plan round 1, item 7) a buoy's answers as one row: its name as white words, then a swatch in the band's colour for each answer with the word
    under it. Nothing here can be clicked, so there is no box, no outline and no yellow */
 .plate.guess.row { display: flex; align-items: flex-end; gap: 8px; max-width: none; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0;

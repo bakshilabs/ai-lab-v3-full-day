@@ -7,7 +7,8 @@ import { btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { setScene, start, QS, tw, wait, view, glide, THREE } from '../../../level-kit/stage.js';
 // the engagement pieces (docs/redesign/engagement/BUILD-PLAN.md, section 2.8: II-2, II-3 and the music)
 import { pull as handPull, turn as handTurn } from '../../../engage/hand.js';
-import { breath, slow } from '../../../engage/breath.js';
+import { breath } from '../../../engage/breath.js';
+import { reduced as less } from '../../../engage/base.js';
 import { heldBreath, bright } from '../../yard/tune.js';
 import { pages, point, ghost, hold } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
@@ -20,7 +21,7 @@ import { clickLevel } from '../../yard/click.js';
 import { sound, ambience, partSound } from '../../yard/yard-sound.js';
 import { PARTS, facts, egg, loudParts, WAYS, SEATS, POPPER_PARTS, MAX_EXTRAS } from '../../yard/judge.js';
 import { briefCard } from '../../yard/brief-card.js';
-import { makeWorld, toView, DUR, AUTH, eggLeaves } from './scene.js';
+import { makeWorld, toView, DUR, AUTH, eggLeaves, eggFlight } from './scene.js';
 
 const PART = '4-crash-test', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 8, town: 'Impossible Inventions', level: 'Crash Test', label: '' });
@@ -328,9 +329,9 @@ function pressControl(k, byHand = false) { if (ST.busy && !(k === 'rain' && ST.r
 // the weigh-in, the seat at the top of the ride, Tin Pickle at the wriggle (as he falls, if the seat does not hold him), and the rain on the seat
 const tellAt = (kind, out) => (kind === 'weigh' ? 1.75 : kind === 'ride' ? 5.5 : kind === 'wriggle' ? (out.holds ? 4.2 : 3.0) : 3.8) * DUR[kind] / AUTH[kind];
 function playFilm(kind, out, spd, slowly = true) { return new Promise((resolve) => { const d = DUR[kind], fired = new Set(); let last = performance.now(), t = 0, rate = 1; ST.abort = false; if (slowly) heldBreath();
-  // BUILD-PLAN II-3: as the egg leaves its cup, time slows to a third for 0.8 seconds with a breath of sound over the same time, and then goes on as before
+  // BUILD-PLAN II-3: as the egg leaves its cup, time slows to a third until it lands on the glass, with a breath of sound as it leaves, and then goes on as before
   const leaves = kind === 'ride' && slowly ? eggLeaves(out) : null; let flew = false; const tell = tellAt(kind, out);
-  const step = () => { const now = performance.now(), was = t; t += (now - last) / 1000 * spd * rate; last = now; if (leaves !== null && !flew && t >= leaves) { flew = true; t = Math.max(was, leaves); slow((r) => { rate = r; }, { rate: 1 / 3, sec: 0.8 }); breath({ sec: 0.8 }); } t = Math.min(d, t); ST.filmT = t; Wd.pose(kind, out, t); cues(kind, out, t, fired, spd);
+  const step = () => { const now = performance.now(), was = t, was_ = last; t += (now - last) / 1000 * spd * rate; last = now; if (leaves !== null && !flew && t >= leaves) { flew = true; t = Math.max(was, leaves); if (!less()) rate = 1 / 3; breath({ sec: 0.8 }); } if (rate < 1 && t >= leaves + eggFlight) rate = Math.min(1, rate + (now - was_) / 220); t = Math.min(d, t); ST.filmT = t; Wd.pose(kind, out, t); cues(kind, out, t, fired, spd);
     if (!out.pic && t >= tell) { Wd.pose(kind, out, tell); out.pic = Wd.snap(); Wd.pose(kind, out, t); }
     if (ST.abort) { resolve('stopped'); return; } if (t >= d) { resolve('done'); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
 function cues(kind, out, t0, fired, spd) { const t = t0 * AUTH[kind] / DUR[kind]; const at = (name, s, fn) => { if (t >= s && !fired.has(name)) { fired.add(name); fn(); } }; const g = spd > 1 ? 0.7 : 1, way = out.inv.wayUp, seat = out.inv.seat;
@@ -359,7 +360,7 @@ async function runTest(k, o = {}) { if (ST.busy && !o.chain) return; ST.busy = t
   if (repeat && !o.chain && !ST.repeatSaid) { ST.repeatSaid = true; flo([W.double]); }
   ST.byHand = !!o.byHand; Wd.holdUp(false); animateControl(k, spd, ST.byHand); setTray([]); const t0 = performance.now();
   if (k === 'rain') { setTimeout(() => { ctl.rain.classList.add('open'); }, 0); }
-  const how = await playFilm(k, out, spd, !o.chain); ctl.rain.classList.remove('open'); ST.running = null;
+  gantry.classList.toggle('away', k === 'ride'); const how = await playFilm(k, out, spd, !o.chain); gantry.classList.remove('away'); ctl.rain.classList.remove('open'); ST.running = null;
   if (how === 'stopped') { // the wheel shut: the rain and the ride stop and Tin Pickle is lowered back
     sound('rattle', { gain: 0.4 }); ctl.rain.querySelector('.wheel').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)' }], { duration: 700 }); await wait(0.3); Wd.restPose();
     ST.busy = false; ST.standing = W.rainShut; band(); restFlo(); return 'stopped'; }

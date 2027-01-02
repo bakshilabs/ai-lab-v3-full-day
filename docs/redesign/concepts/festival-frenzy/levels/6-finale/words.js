@@ -7,7 +7,7 @@ import { tipRoute, VISITORS, WHEEL, hour, INES_BUBBLE, viral, PLANS, CARDS, fake
 
 export const W = {
   // steps 1 and 2
-  start: 'The finale is ready. The drones from Sky Routes are waiting behind the stage. Click Marlo’s button to start the show.',
+  start: 'The finale is ready. The drones from Sky Routes are waiting behind the stage. To start the show, click Marlo’s box three times, once for each switch.',
   emblem: 'That is your emblem, over your festival.',
   showDone: 'Go on', afterQuestions: 'Go on',   // E-show-done, E-after-questions (../../game/PART-2-WORDS-WRITTEN.md)
   // step 3, the Mission Debrief

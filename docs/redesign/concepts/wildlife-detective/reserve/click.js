@@ -110,7 +110,7 @@ const X1 = { '0-the-quiet-river': 'There is nothing to press there. Click a yell
   '3-rain-on-the-river': 'There is nothing to press there. Click a yellow ring on the river, or a yellow thing on the bench.',
   '4-the-whole-picture': 'There is nothing to press there. Click a yellow button, or the ring and its round handles.',
   '5-the-case-board': 'There is nothing to press there. Click a card, a strip, or a yellow button.',
-  '6-the-rescue-plan': 'There is nothing to press there. Click a yellow rope on a raft, or a yellow button.',
+  '6-the-rescue-plan': 'There is nothing to press there. Click a yellow ring on a raft, or a yellow button.',
   '7-the-river-at-dawn': 'There is nothing to press there. Click a yellow thing in the picture.' };
 const X1_FREE = `${PRESS}, canvas, a, input, label, select, textarea, [data-toy], [data-instruct], [data-instruct-free], .press-corner, [class^="dg-"], [class*=" dg-"], #mapbar, .world-start, .note, .dq-ans, .slip, .str, [data-drop], [data-slip], [data-card], .tcard, .dpin, .tool, #ringsvg .rimhit, #ringsvg .grip, #ringsvg .handle, [role="button"], .ringplate, .datep, .arrowp, .ring, .grip, .trydemo, .plancard, .trythumb`;   // (second builder) the levels' own pressable things, so a press on them never says "nothing to press"
 function uselessClicks() { const id = (location.pathname.match(/levels\/([^/]+)\//) || [])[1], words = X1[id]; if (!words) return; let said = false, line = null;

@@ -15,11 +15,10 @@ import { U } from '../../city/mats.js';
 import * as N from './night.js';
 import { makeScene } from './scene.js';
 // the engagement round (docs/redesign/engagement/BUILD-PLAN.md, 2.6, PC-1 and PC-2): the city goes dark as a wave, a held breath with only the rain, and the lights come back on a rising scale
-import { unitFor } from '../../../engage/base.js';
+import { pixelsAt, reduced } from '../../../engage/base.js';
 import { scale } from '../../../engage/sound.js';
 import { breath, after } from '../../../engage/breath.js';
 import { wave } from '../../../engage/wave.js';
-import { makeBursts } from '../../../engage/burst.js';
 import { tellMusic, mood, layer, heldBreath, bright as brightMusic } from '../../city/tune.js';
 
 const PART = '5-blackout-challenge', LEVEL = 5, NEXT = QS.get('next'), FRAMED = window.parent !== window, SPEED = +QS.get('speed') || 1;
@@ -308,7 +307,7 @@ async function beginNight() {
   // 23:00: three seconds in, lightning strikes far off, every light flickers, a cut to the family at their window, and the night stops
   part = 1; nowPart = 1; drawRibbon(); setRings([]); counter = '';
   setSky(23, 0.75); stormLevel(0.8); city.setTurbineGlow(0); SC.feather(0);
-  await runClock(23, 23.75, 3);
+  await runClock(23, 23, 3);   // (the review's repair) the clock stands at 23:00 while the storm begins, and goes on from there when the part runs, so that it never goes back
   bolt(true); flicker();
   await cut('family', 2, () => { SC.setBay(0.15); setTimeout(() => SC.setBay(1), 260); setTimeout(() => SC.setBay(0.3), 520); setTimeout(() => SC.setBay(1), 700); });
   // the real night: the wind has grown into a storm, and the turbines have stopped with their blades edge-on
@@ -419,7 +418,14 @@ function notYetStep() { nextPart(); guessOn = true; applyGuess(); decideStep(W.n
 let backOn = new Set();
 // (PC-2) each place the child brings back plays the next note of one scale and throws a few sparks from its roof; the last is followed by a wave through every lit window of the city and a large chord
 // (2.19) the music of the dawn begins low, and each place that comes back adds one part to it: the pulse, the shaker, the full piece, the bright piece. With fewer than four places the last one still reaches the bright piece
-const bursts = makeBursts(THREE, s.scene), LIT = [...new Set(DISTRICTS)]; let backSteps = 0, backScale = null, dawnAt = 0;
+// (the review's repair) the sparks of a place that is brought back: each is between 11 and 14 pixels on the screen, at a near roof and a far one alike, they face the child, because a deep block shows its sides at the edge of the picture and looks twice as large, and they start beside the bow, never on it
+const SPN = 72, spM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.02), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), SPN), spLive = new Array(SPN).fill(null), spO = new THREE.Object3D(), spC = new THREE.Color(), spR = new THREE.Vector3(), spU = new THREE.Vector3(); let spNext = 0;
+spM.frustumCulled = false; spM.visible = false; spM.raycast = () => {}; spM.name = 'roof-sparks'; spO.scale.setScalar(0); spO.updateMatrix(); for (let i = 0; i < SPN; i++) { spM.setMatrixAt(i, spO.matrix); spM.setColorAt(i, spC.set('#ffffff')); } s.scene.add(spM);
+function roofSparks(at) { const n = reduced() ? 4 : 24; for (let i = 0; i < n; i++) { const a = (i + Math.random() * 0.6) / n * Math.PI * 2; spLive[spNext] = { at, a, px: 11 + Math.random() * 3, near: 28 + Math.random() * 10, far: reduced() ? 34 : 60 + Math.random() * 55, age: -(i % 3) * 0.16, life: 0.55 + Math.random() * 0.3, spin: Math.random() * 6 }; spM.setColorAt(spNext, spC.set([COL, '#fff3d6', '#ffffff'][i % 3])); spNext = (spNext + 1) % SPN; } spM.instanceColor.needsUpdate = true; spM.visible = true; }
+function tickSparks(dt) { if (!spM.visible) return; let any = false; spR.setFromMatrixColumn(cam.matrixWorld, 0); spU.setFromMatrixColumn(cam.matrixWorld, 1);
+  for (let i = 0; i < SPN; i++) { const p = spLive[i]; if (!p) continue; any = true; p.age += dt * SPEED; const k = p.age / p.life; if (k >= 1) spLive[i] = null; const P = pixelsAt(cam, p.at, view), r = (p.near + (p.far - p.near) * (1 - (1 - Math.max(0, k)) ** 2)) / P, on = k > 0 && k < 1; spO.position.set(...p.at).addScaledVector(spR, Math.cos(p.a) * r).addScaledVector(spU, Math.sin(p.a) * r - 30 * k * k / P); spO.quaternion.copy(cam.quaternion); spO.rotateZ(p.spin + k * 3); spO.scale.setScalar(on ? p.px / P : 0); spO.updateMatrix(); spM.setMatrixAt(i, spO.matrix); }
+  spM.instanceMatrix.needsUpdate = true; if (!any) spM.visible = false; }
+const LIT = [...new Set(DISTRICTS)]; let backSteps = 0, backScale = null, dawnAt = 0;
 const DAWN = [() => layer('pulse', true), () => layer('shaker', true), () => mood('full'), () => brightMusic()];
 function dawnMusic(k) { const to = Math.ceil(k * DAWN.length - 1e-6); while (dawnAt < to) DAWN[dawnAt++](); }
 const placeOf = { homes: 'lanternStreet', square: 'canalSquare', shops: 'neonRowEast', trams: 'tramDepot', water: 'waterTower', wheel: 'bigWheel', workshops: 'lanternQuarter', ridge: 'windyRidge', terraces: 'sunTerraces' };
@@ -450,7 +456,7 @@ let clearN = 0;
 async function clearSky() { const me = ++clearN, s0 = stormK, h0 = skyHour, t0 = performance.now(), d = 4 * 1000 / SPEED; city.setWet(1);
   await until(() => { if (me !== clearN) return true; const k = Math.min(1, (performance.now() - t0) / d), e = k * k * (3 - 2 * k);
     setSky(h0 + (6 - h0) * e, s0 * (1 - e)); city.setRain(0.15 * (1 - e)); snd.rain(0.3 * (1 - e)); return k >= 1; }); }
-function bringBack(id) { if (!backOn.has(id)) return; backOn.delete(id); decide(`brought back ${id}`); snd.lightOn(); backScale.next(); const at = ANCHOR[id].at; bursts.burst('sparks', { x: at[0], y: at[1], z: at[2] }, { size: 'l', colour: [COL, '#fff3d6', '#ffffff'], unit: unitFor(cam, at, view, { person: 3.6 }) }); dawnMusic((backSteps - backOn.size) / backSteps);
+function bringBack(id) { if (!backOn.has(id)) return; backOn.delete(id); decide(`brought back ${id}`); snd.lightOn(); backScale.next(); const at = ANCHOR[id].at; roofSparks(at); dawnMusic((backSteps - backOn.size) / backSteps);
   if (id in waits) waits[id] = false; lights(); flows(); RING[id].on = false; showPic(PERSON[id], id, 4, 'cheer'); setRings([...backOn]);
   if (!backOn.size) { step = 'tram'; after(0.5, () => allAlight(id).then(() => after(0.6, firstTram))); } }
 // the trams charged in 21:00, in each storm part in which they ran, and at 5:00
@@ -665,7 +671,7 @@ let frames = 0;
 s.tick = (t, dt) => {
   featherK += (featherWant - featherK) * Math.min(1, dt * 1.5); SC.feather(featherK);
   if (step !== 'ask' && step !== 'part0' && stormK > 0.5 && performance.now() > nextBolt && camMode === 'window') { bolt(false); nextBolt = performance.now() + (7000 + Math.random() * 7000) / SPEED; }
-  city.tick(t, dt); SC.tick(t, dt); bursts.tick(dt); if (onlyRain) snd.hum(0); placeOver(t, dt); drawBolt();
+  city.tick(t, dt); SC.tick(t, dt); tickSparks(dt); if (onlyRain) snd.hum(0); placeOver(t, dt); drawBolt();
   if (++frames === 8) { $('fade').classList.add('gone'); pc.ready = true; }
 };
 

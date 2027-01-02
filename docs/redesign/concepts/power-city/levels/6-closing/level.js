@@ -283,7 +283,7 @@ const LRING = mkRing(false, () => { if (!carried) takeLantern(); }); LRING.datas
 let lanFly = -1; const LAN_FROM = new THREE.Vector3(), LAN_TO = new THREE.Vector3(city.beacon.position.x, ROOF + 2.9, city.beacon.position.z);
 function lanternReady() { step = 'lantern'; AM.pose('hold'); snd.lightOn(); say(W.lantern); setTimeout(() => { if (step === 'lantern') { LRING.classList.remove('gone'); busy(false); } }, 500 / SPEED); }
 // (PC-4) a press on the lantern and a movement of the hand picks it up. It is carried at its own distance from the camera, with its light. The beacon itself stands behind the camera, so its place in the picture is
-// where the lantern's own flight to it leaves the picture at the top: let go within 1.2 units of that point, the lantern flies the rest of the way and everything goes on as after a click. Let go anywhere else it glides back to Amara
+// where the lantern's own flight to it leaves the picture at the top: let go within 1.2 units of that point, or anywhere in the upper half of the picture, the lantern flies the rest of the way and everything goes on as after a click. Let go anywhere else it glides back to Amara
 const CARRY = 1.2; let carried = false, lanCarry = null, lanGate = null;
 const flightAt = (from, e, out = new THREE.Vector3()) => { out.copy(from).lerp(LAN_TO, e); out.y += Math.sin(Math.PI * e) * 2.2; return out; };
 const atDepth = (px, py, z) => new THREE.Vector3(px / view.clientWidth * 2 - 1, 1 - py / view.clientHeight * 2, z).unproject(cam);
@@ -293,7 +293,8 @@ LRING.addEventListener('pointerdown', (e) => { if (step !== 'lantern' || carried
   const mv = (ev) => { if (!carried) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return; carried = true; acted(); LAN.position.copy(from); LAN.scale.setScalar(1.6); LAN.rotation.set(0, 0, 0); AML.visible = false; LAN.visible = true; lanGate = gateOf(from); snd.click();
       lanCarry = carry3d(THREE, LAN, { weight: 'normal', places: [lanGate], pullWithin: CARRY, flat: false }); LRING.classList.add('held'); } put(ev); };
   const up = async (ev) => { for (const [n, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) LRING.removeEventListener(n, f); if (!carried) return; LRING.classList.remove('held');
-    const near = ev.type === 'pointerup' && LAN.position.distanceTo(lanGate) <= CARRY; if (near) { const at = LAN.position.clone(); lanCarry.stop(); lanCarry = null; setTimeout(() => { carried = false; }, 60); takeLantern(at); return; }
+    const vr = view.getBoundingClientRect(), near = ev.type === 'pointerup' && (ev.clientY < vr.top + vr.height / 2 || LAN.position.distanceTo(lanGate) <= CARRY);   // anywhere in the upper half of the picture counts
+    if (near) { const at = LAN.position.clone(); lanCarry.stop(); lanCarry = null; setTimeout(() => { carried = false; }, 60); takeLantern(at); return; }
     await lanCarry.miss(from); lanCarry.stop(); lanCarry = null; carried = false; if (step === 'lantern') { LAN.visible = false; AML.visible = true; } };
   LRING.addEventListener('pointermove', mv); LRING.addEventListener('pointerup', up); LRING.addEventListener('pointercancel', up); });
 async function takeLantern(from = null) { if (step !== 'lantern') return; step = 'lanternGo'; moveOn('take the lantern'); LRING.classList.add('gone'); busy(true); snd.lightOn();

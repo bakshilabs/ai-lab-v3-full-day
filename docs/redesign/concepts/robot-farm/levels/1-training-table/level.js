@@ -19,7 +19,7 @@ import { get, put, first as firstRecord } from '../../farm/record.js';
 import { mat, group, box } from '../../farm/mats.js';
 import { buildPlace, makeTomato, TRAY_ORDER, LABELS, RIBBON, TABLE_Y, TOM_SCALE, INK } from './scene.js';
 // the engagement round (docs/redesign/engagement/BUILD-PLAN.md, RF-1 to RF-3)
-import { reduced, unitFor } from '../../../engage/base.js';
+import { reduced, unitFor, pixelsAt } from '../../../engage/base.js';
 import { carry3d, land } from '../../../engage/carry.js';
 import { pulse as lightPulse, wave as lightWave } from '../../../engage/wave.js';
 import { breath, after } from '../../../engage/breath.js';
@@ -182,14 +182,15 @@ function layoutBook(animate = true) {
 function showCount() { countEl.classList.toggle('plain', part === 3); if (part === 3) countEl.dataset.told = 'picture'; if (part === 3) { countEl.textContent = PW.changed(pages.filter((p) => p.c !== p.kit).length); countEl.hidden = phase !== 'swap'; return; } const n = pagesNew().length; countEl.textContent = part === 1 ? W.used(n) : W.usedNew(n); countEl.hidden = !(phase === 'fill' || phase === 'pages'); }
 // moves a drawn tomato to a place in a group: in an arc over the table when sec > 0
 function place(c, parent, to, sec = 0.28, arc = 0.08) {
-  const m = c.m, me = (m.userData.moveN || 0) + 1; m.userData.moveN = me;
+  const m = c.m, big = m.userData.fromHand || 0, full = m.scale.x; m.userData.fromHand = 0;   // from the hand it keeps its size in the air and shrinks to its place only as it lands
+  const me = (m.userData.moveN || 0) + 1; m.userData.moveN = me;
   const target = () => worldOf(parent, to);
   const inner = m.userData.inner; if (parent === P.tray) inkOff(m);
   if (!sec) { parent.add(m); m.position.set(...to); m.rotation.set(0, m.rotation.y, 0); if (inner) inner.quaternion.identity(); return Promise.resolve(); }
   const roll = inner && inner.quaternion.clone(), flat = new THREE.Quaternion();
   R.attach(m); const a = m.position.clone(), q0 = m.quaternion.clone(), q1 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(parent.matrixWorld)).premultiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(R.matrixWorld)).invert());
-  return tw(sec, (k) => { if (m.userData.moveN !== me) return; const e = ease(k), b = inR(target()); m.position.lerpVectors(a, b, e); m.position.y += Math.sin(Math.PI * e) * arc; m.quaternion.slerpQuaternions(q0, q1, e); if (inner) inner.quaternion.slerpQuaternions(roll, flat, e);
-    if (k >= 1) { parent.add(m); m.position.set(...to); m.quaternion.identity(); } });
+  return tw(sec, (k) => { if (m.userData.moveN !== me) return; const e = ease(k), b = inR(target()); if (big) m.scale.setScalar(big + (full - big) * k * k * k); m.position.lerpVectors(a, b, e); m.position.y += Math.sin(Math.PI * e) * arc; m.quaternion.slerpQuaternions(q0, q1, e); if (inner) inner.quaternion.slerpQuaternions(roll, flat, e);
+    if (k >= 1) { if (big) m.scale.setScalar(full); parent.add(m); m.position.set(...to); m.quaternion.identity(); } });
 }
 function homeOf(c) { c.m.scale.setScalar(1); return P.traySlots[c.slot]; }
 
@@ -232,14 +233,19 @@ function first(list, e) { aim(e); const r = canvas.getBoundingClientRect(), px =
     if (d < bd) { bd = d; best = p; } } return best; }
 const choicePicks = () => choose.map((c) => c.pick);
 const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(TABLE_Y + 0.16)), hitP = new THREE.Vector3();
-function follow(e) { if (!held) return; aim(e); if (!ray.ray.intersectPlane(plane, hitP)) return; const c = held.c, m = c.m;
+function follow(e) { if (!held) return; aim(e); const hits = ray.ray.intersectPlane(plane, hitP), c = held.c, m = c.m;
   // (RF-1) the picture of the tomato comes a moment behind the hand and rolls by its travel. Where it is dropped is read from the pointer, never from the picture
   if (!held.hand) { m.userData.moveN = (m.userData.moveN || 0) + 1; inkOff(m); if (m.parent !== R) R.attach(m); m.quaternion.identity(); held.was = m.position.clone();
     held.hand = carry3d(THREE, m, { weight: 'light', pullWithin: 0.16, places: [...P.BOOK.cols.map((x) => inR(worldOf(P.book, [x, 0.05, -0.05]))), inR(worldOf(P.tray))] }); }
   // the tomato in the hand is always in front of the crate, of the headings and of Pip: where one of them stands between the eye and the table, it is held just before that thing
   // (before this round it went behind them and could not be seen for most of the way)
-  let near = ray.ray.origin.distanceTo(hitP); for (const h of ray.intersectObjects([P.tray, P.pip, ...P.headings.map((q) => q.board)], true)) { if (h.object.isMesh && h.object.visible && h.object.material && h.object.material.visible !== false && !(h.object.material.transparent && h.object.material.opacity < 0.05)) { near = Math.min(near, h.distance - c.r * 1.3); break; } }
-  hitP.copy(ray.ray.origin).addScaledVector(ray.ray.direction, near); const p = inR(hitP); p.y -= c.r * 0.8; held.hand.to(p); }
+  // (the review's repair) it is never farther away than the headings, and its whole outline is looked along, not only its middle: a round of eight more looks at its edge
+  let near = Math.min(hits ? ray.ray.origin.distanceTo(hitP) : Infinity, headingsNear() - c.r * 1.6); const o = ray.ray.origin.clone(), dir = ray.ray.direction.clone(), right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1), mid = o.clone().addScaledVector(dir, near);
+  for (let i = 0; i < 9; i++) { const a = i * Math.PI / 4, q = i === 8 ? mid : mid.clone().addScaledVector(right, Math.cos(a) * c.r * 1.3).addScaledVector(up, Math.sin(a) * c.r * 1.3); ray.ray.direction.copy(q).sub(o).normalize(); const h = ray.intersectObjects([P.tray, P.pip, ...P.headings.map((z) => z.board)], true).find(seen3d); if (h) near = Math.min(near, h.distance - c.r * 1.6); }
+  ray.ray.direction.copy(dir); hitP.copy(o).addScaledVector(dir, near); const k = Math.max(1, 62 / (2 * c.r * pixelsAt(cam, hitP, view))); m.scale.setScalar(k); const p = inR(hitP); p.y -= c.r * 0.8 * k; held.hand.to(p); }
+const seen3d = (h) => h.object.isMesh && h.object.visible && h.object.material && h.object.material.visible !== false && !(h.object.material.transparent && h.object.material.opacity < 0.05);
+// how far from the eye the nearest heading stands
+const headingsNear = () => Math.min(...P.headings.map((q) => cam.position.distanceTo(worldOf(q.board))));
 const rollAxis = V(), rollBy = new THREE.Quaternion();
 function carryTick(dt) { if (!held || !held.hand) return; held.hand.tick(dt); const m = held.c.m, dx = m.position.x - held.was.x, dz = m.position.z - held.was.z, d = Math.hypot(dx, dz); held.was.copy(m.position);
   if (d > 1e-6 && !reduced() && m.userData.inner) m.userData.inner.quaternion.premultiply(rollBy.setFromAxisAngle(rollAxis.set(dz / d, 0, -dx / d), d / held.c.r)); }
@@ -264,7 +270,7 @@ window.addEventListener('pointermove', (e) => {
 });
 window.addEventListener('pointerup', (e) => {
   if (!held) return; const h = held;
-  if (h.hand) h.hand.stop();
+  if (h.hand) { h.hand.stop(); h.c.m.userData.fromHand = h.c.m.scale.x; }
   if (h.moved) { const z = first(zones, e) || (h.c.page && overTray(e) ? trayZone : null); held = null; holdNow = false; lastDrag = performance.now(); glowHeadings(false); dropOn(h.c, z, true); return; }
   held = null; holdNow = false;
   // a click on a tomato: it is chosen (lifted), or put back if it was already chosen
@@ -403,10 +409,13 @@ async function showResult(res, { instant = false, again = false } = {}) {
 }
 // (RF-3) every tomato is right: a held breath, and then a wave from Pip through the crates, the swallows on the beam and Grandad Joe, who raises his cap
 async function allRight() { mark('breath'); await breath({ sec: 0.5 }); mark('wave'); const at = (o) => worldOf(o).toArray();
-  await lightWave({ from: at(P.pip), sec: 1.1, size: 'm', things: [...P.crates.map((c) => ({ at: at(c.group), on: () => { mark('crate'); crateHop(c.group); } })), ...P.swallows.map((b) => ({ at: at(b), on: () => { mark('swallow'); swallowHop(b); } })), { at: at(P.joe), on: () => { mark('joe'); raiseCap(); } }] }); mark('wave-over'); }
+  await lightWave({ from: at(P.pip), sec: 1.1, size: 'm', things: [...P.crates.map((c) => ({ at: at(c.group), on: () => { mark('crate'); crateHop(c.group); crateLight(c.group); } })), ...P.swallows.map((b) => ({ at: at(b), on: () => { mark('swallow'); swallowHop(b); } })), { at: at(P.joe), on: () => { mark('joe'); raiseCap(); } }] }); mark('wave-over'); }
 function crateHop(g) { const y = g.position.y, h = 0.2 * 0.05 * 3, k0 = g.scale.clone(); if (reduced()) return; tw(0.35, (k) => { const on = Math.sin(Math.PI * k); g.position.y = y + h * on; g.scale.copy(k0).multiplyScalar(1 + 0.05 * on); }); }
+// (the review's repair) the light of the wave lies on the crate itself: its boards and its tomatoes shine for most of a second and fade
+function crateLight(g) { const all = []; g.traverse((m) => { if (!m.isMesh || !m.material || Array.isArray(m.material) || !m.material.emissive || m.material.visible === false) return; const own = m.material, lit = own.clone(); lit.emissiveMap = own.map || null; if (own.map) lit.emissive.set('#fff3d6'); else lit.emissive.copy(own.color).multiplyScalar(own.color.getHSL({}).l > 0.6 ? 0.4 : 1); /* each thing shines in its own colour, so that a red tomato stays red */ lit.emissiveIntensity = 0; m.material = lit; all.push([m, own, lit]); });
+  tw(0.9, (k) => { const on = k < 0.25 ? k / 0.25 : 1 - (k - 0.25) / 0.75; for (const [, , lit] of all) lit.emissiveIntensity = 0.8 * on; }).then(() => { for (const [m, own, lit] of all) { if (m.material === lit) m.material = own; lit.dispose(); } }); }
 function swallowHop(b) { if (reduced()) return; const y = b.position.y, r = b.rotation.y; tw(0.5, (k) => { b.position.y = y + Math.abs(Math.sin(Math.PI * 2 * k)) * 0.05; b.rotation.y = r + Math.sin(Math.PI * 2 * k) * 0.5; }); }
-function raiseCap() { P.joe.face('open'); P.joe.tip(1.3); const arm = P.joe.joints.armR, r0 = arm.sh.rotation.clone(), e0 = arm.el.rotation.clone(), set = (k) => { arm.sh.rotation.set(r0.x + (-2.5 - r0.x) * k, 0, r0.z + (-0.5 - r0.z) * k); arm.el.rotation.x = e0.x + (-1.3 - e0.x) * k; };
+function raiseCap() { P.joe.face('open'); P.joe.tip(1.3); const arm = P.joe.joints.armR, r0 = arm.sh.rotation.clone(), e0 = arm.el.rotation.clone(), set = (k) => { arm.sh.rotation.set(r0.x + (-0.1 - r0.x) * k, 0, r0.z + (-2.35 - r0.z) * k); arm.el.rotation.set(e0.x + (-0.1 - e0.x) * k, 0, e0.z + (-0.75 - e0.z) * k); };   // from the side, so that his hand never crosses his face
   tw(0.35, set).then(() => sleep(0.6)).then(() => tw(0.4, (k) => set(1 - k))).then(() => { arm.sh.rotation.copy(r0); arm.el.rotation.copy(e0); P.joe.face('smile'); }); }
 function clutchCap() { const arm = P.joe.joints.armR; const r0 = arm.sh.rotation.clone(), e0 = arm.el.rotation.clone(); tw(0.4, (k) => { arm.sh.rotation.set(r0.x + (-2.5 - r0.x) * k, 0, r0.z + (-0.5 - r0.z) * k); arm.el.rotation.x = e0.x + (-1.3 - e0.x) * k; }).then(() => sleep(1.8)).then(() => tw(0.5, (k) => { arm.sh.rotation.set(-2.5 + (r0.x + 2.5) * k, 0, -0.5 + (r0.z + 0.5) * k); arm.el.rotation.x = -1.3 + (e0.x + 1.3) * k; })); P.joe.face('wince'); setTimeout(() => P.joe.face('smile'), 2600); }
 function makeResultPicks(res) { hidePicks();

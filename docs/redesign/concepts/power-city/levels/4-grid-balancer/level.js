@@ -191,7 +191,7 @@ for (const n of ['wheel', 'lamps', 'signs']) { const b = el('ring', '', 'button'
 const LEAVES = el('leaves', [0, 1, 2].map(() => `<i>${LEAF}</i>`).join(''));
 const PLATES = {}; for (const t of ['pour', 'rest', 'fill']) { const b = el('tapb', esc(W.tap[t]), 'button'); b.dataset.tap = t; PLATES[t] = b; }
 // (PC-3) the round end of the tap's handle is a yellow button while the tap can be moved; it is turned round the hub, or clicked to go to the next of the three places. The plates below do the same by a click
-const KNOB = el('tapk', '', 'button'); KNOB.tabIndex = -1; KNOB.setAttribute('aria-hidden', 'true');
+const KNOB = el('tapk', '', 'button'); KNOB.tabIndex = -1; KNOB.setAttribute('aria-hidden', 'true'); KNOB.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16h24M10 9l-7 7 7 7M22 9l7 7-7 7"/></svg>';   // the grip mark: it goes both ways
 const GAUGE = el('gauge', `<span class="gt">${'<i></i>'.repeat(10)}<em></em></span><b></b>`); const gFill = GAUGE.querySelector('em'), gNum = GAUGE.querySelector('b');
 const PNAME = [el('pname'), el('pname')]; PNAME[0].textContent = W.made; PNAME[1].textContent = W.used;
 const PAPER = el('paper', '', 'canvas'); const pctx = PAPER.getContext('2d');
@@ -300,7 +300,7 @@ function makeWheel() { if (wheelT) wheelT.stop(); inHand = false; wheelT = turn(
   onStop: (at, i) => { const t = TAPS[i]; inHand = false; if (t !== R.tap) tapClick(t); if (R.tap !== t) makeWheel(); } }); }
 // the tap was moved by a plate, by Florence's example or by itself: the next turn starts from where the handle now is
 function handSync() { if (wheelT && !KNOB.classList.contains('held') && Math.abs(wheelT.k() - STOPS[TAPS.indexOf(R.tap)]) > 1) makeWheel(); }
-function placeKnob() { const q = knob.getWorldPosition(tmpV).project(cam); KNOB.style.transform = `translate(${((q.x + 1) / 2 * L.W - 20).toFixed(1)}px, ${((1 - q.y) / 2 * L.H - 20).toFixed(1)}px)`; }
+function placeKnob() { const q = knob.getWorldPosition(tmpV).project(cam); KNOB.style.transform = `translate(${((q.x + 1) / 2 * L.W - 24).toFixed(1)}px, ${((1 - q.y) / 2 * L.H - 24).toFixed(1)}px)`; }
 const clockText = () => { const m = Math.min(359, Math.floor((clockOn ? R.t : 0) / S.HOUR_S * 60)); return `${S.FIRST_HOUR + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 
 // ---- Florence's words ---------------------------------------------------------------------------------------------------------------------------

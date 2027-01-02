@@ -373,7 +373,7 @@ function groundUnder(e) { const r = canvas.getBoundingClientRect(); lampV.set((e
 // its strength by the rule of engage/GATE.md, point 4, from the measured ground of each stop: none at the beginning, strength 3 in a whiter light from the Fork to the Footbridge (25 to 45 per cent
 // of white), and strength 6 in a warmer light at the Upper Riffle (below 25 per cent)
 const WHITER = new THREE.Color('#fff0dc'), WARMER = new THREE.Color('#ffe2b0');
-const lampK = () => { const late = Math.max(0, Math.min(1, (duskK - 0.7) / 0.3)); L10.light.color.copy(WHITER).lerp(WARMER, late); R.water.uniforms.uLampCol.value.copy(L10.light.color); return Math.max(0, Math.min(1, (duskK - 0.1) / 0.15)) * (0.5 + 0.5 * late); };
+const lampK = () => { const late = Math.max(0, Math.min(1, (duskK - 0.7) / 0.3)); L10.light.color.copy(WHITER).lerp(WARMER, late); R.water.uniforms.uLampCol.value.copy(L10.light.color); return Math.max(0, Math.min(1, (duskK - 0.1) / 0.15)) * (0.5 + 0.5 * late + (['fork', 'ripples'].includes(step) ? 0.25 : 0)); };   // a little stronger at the Fork (strength 4.5), where the ground is lightest
 if (LAMP > 0) L10 = lamp({ THREE, scene: sR.scene, camera: cam, view: $('view'), ground: groundUnder, radius: LAMP_R, strength: LAMP });
 // things that glint as the lamp crosses them at the Footbridge: the four wet prints, and with them four plain things, two stones of the ledge and the two nearest tufts of reeds, which answer
 // in the same way, so that the light never singles out a sign. (The level has no fish scales.)
@@ -637,6 +637,10 @@ let flickT = 0;
 extra.push((t, dt) => { if (!riffleLife) return; flickT -= dt; if (flickT < 0) { flickT = 0.7 + Math.random() * 1.3; const f = flickers.find((q) => !q.jumping); if (f) { const x = 1.5 + Math.random() * 5, z = -37.5 - Math.random() * 8; f.jumping = 0; f.home = [x, z, Math.random() * 6.28]; f.visible = true; voice('rise'); R.ring(x, z, 0.8); } }
   for (const f of flickers) { if (f.jumping == null) continue; f.jumping += dt * 1.6; const k = f.jumping; if (k >= 1) { f.visible = false; f.jumping = null; R.ring(f.home[0] + 0.4, f.home[1], 0.6); continue; }
     f.position.set(f.home[0] + k * 0.8 * Math.cos(f.home[2]), Math.sin(k * Math.PI) * 0.7 - 0.05, f.home[1] + k * 0.8 * Math.sin(f.home[2])); f.rotation.set(Math.cos(k * Math.PI) * 0.9, -f.home[2] + Math.PI / 2, 0); } });
+// (the review's recommendation) three trout that are always there: they swim at the top of the water on both sides of the stone, and each in turn leaps
+const NEAR_FISH = [[1.9, -35.3], [0.5, -37.3], [4.75, -35.2]].map(([x, z], i) => { const f = trout(R.group, [x, -2, z], { scale: 1.7 }); f.visible = false; return { f, x, z, i, n: -1 }; });
+extra.push((t) => { for (const q of NEAR_FISH) { q.f.visible = riffleLife; if (!riffleLife) continue; const a = t * 0.55 + q.i * 2.1, c = (t + q.i * 1.3) / 3.9, k = (c % 1) * 3.9 / 0.9, up = k < 1 ? Math.sin(k * Math.PI) * 0.42 : 0, n = Math.floor(c);
+  q.f.position.set(q.x + Math.cos(a) * 0.3, 0.02 + up, q.z + Math.sin(a) * 0.18); q.f.rotation.set(k < 1 ? -Math.cos(k * Math.PI) * 0.7 : 0, Math.atan2(-Math.sin(a) * 0.3, Math.cos(a) * 0.18), 0); if (n !== q.n) { if (q.n >= 0) R.ring(q.f.position.x, q.f.position.z, 0.6); q.n = n; } } });
 const riseAt = (x, z) => { const f = flickers.find((q) => q.jumping == null) || flickers[0]; f.jumping = 0; f.home = [x - 0.4, z, 0]; f.visible = true; voice('rise'); R.ring(x, z, 1.0); };
 
 // While the ranger whispers, the camera cuts to a short view from beside the canoe: she sits in the stern, turns to the child and speaks, with

@@ -16,6 +16,8 @@ body[data-ct-view="change"] #ii > .ct-hung { opacity: 0; transition: opacity .4s
 
 /* ---- the results board: a steel bar across the top, and four paper plates hung from it on two hooks each ---- */
 .ct-gantry { display: flex; align-items: flex-start; gap: var(--gap); padding: 10px 10px 0; pointer-events: none; }
+/* the result cards slide up out of the picture while the ride plays, so that nothing hides the egg */
+.ct-gantry { transition: transform .3s ease; } .ct-gantry.away { transform: translateY(-115%); }
 .ct-gantry::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: linear-gradient(#5a616e, #3a3f4a); box-shadow: 0 3px 4px rgba(20,28,48,.4); }
 .ct-plate { position: relative; width: var(--pw); margin-top: 12px; padding: 6px 7px calc(30px * var(--sc, 1)); background: #fbf5e6; border-radius: 3px; color: #26355e; box-shadow: 0 6px 10px rgba(20,28,48,.32);
   font: 700 calc(13px * var(--sc, 1))/1.22 "Trebuchet MS", system-ui, sans-serif; transform-origin: 50% -12px; }

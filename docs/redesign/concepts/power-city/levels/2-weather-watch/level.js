@@ -16,7 +16,7 @@ import { jar, beads, puffCloud } from '../../city/things.js';
 import { M, G, U } from '../../city/mats.js';
 import { toWorld } from '../../city/layout.js';
 // the engagement round (docs/redesign/engagement/BUILD-PLAN.md, 2.6, PC-5 and PC-6): the cloud is heavy and soft, and light runs from the hill to the jars
-import { reduced, unitFor } from '../../../engage/base.js';
+import { reduced, unitFor, pixelsAt } from '../../../engage/base.js';
 import { carry3d } from '../../../engage/carry.js';
 import { pulse } from '../../../engage/wave.js';
 import { sfx } from '../../../engage/sound.js';
@@ -338,7 +338,9 @@ function changed(what) {
 let stepT = 0;
 // (PC-6) every 1.5 seconds, while power is being made, one pulse of light runs down a cable to the jar that is filled last, from the turbines or from the solar roofs, in turn when both are making it. At night none runs
 let runT = 1.2, runFrom = 'terraces'; const PATH = Object.fromEntries(Object.entries(LINES).map(([n, pts]) => [n, pts.map(([x, z, y]) => new THREE.Vector3(x, y, z))]));
-function tickPulse(dt) { runT += dt * SPEED; if (runT < 1.5) return; const from = ['ridge', 'terraces'].filter((n) => (n === 'ridge' ? windJ : sunJ) > 0); if (night || !from.length) { runT = 1.2; return; } runT = 0;
+// (the review's repair) the bead is 16 pixels across all along its way, near and far, so that it is not missed
+function beadSize() { for (const o of s.scene.children) if (o.name === 'engage-pulse') { const u = o.children[0].geometry.parameters.radius * 2; o.scale.setScalar(16 / (u * pixelsAt(cam, o.position, view))); } }
+function tickPulse(dt) { beadSize(); runT += dt * SPEED; if (runT < 1.5) return; const from = ['ridge', 'terraces'].filter((n) => (n === 'ridge' ? windJ : sunJ) > 0); if (night || !from.length) { runT = 1.2; return; } runT = 0;
   runFrom = from.find((n) => n !== runFrom) || from[0]; const show = rackOverride != null ? rackOverride : total, path = [...PATH[runFrom], rackW(clamp(show, 1, 10) - 1)];
   pc.pulses = (pc.pulses || 0) + 1; pulse({ THREE, scene: s.scene, path, sec: 1, colour: COL, unit: unitFor(cam, path[2], view, { pulse: true }), onPass: [{ at: 1, fn: () => sfx('plink', { gain: 0.5 }) }] }); }
 function tickPlace(t, dt) {
