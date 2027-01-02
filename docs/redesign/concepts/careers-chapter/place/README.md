@@ -43,7 +43,8 @@ node KIT/layout-export.mjs from=<layout.js> out=<place>/blender/layout.json
 | In `PLACE` | What it says |
 |---|---|
 | `id`, `states`, `first` | The place's name, its light states (at most four, the first one first), and the camera of `still.jpg` |
-| `light` | The pictures of light. Each has a name, the `groups` of things that share it, and its `size`: 4096 for the floor and the main table tops, 2048 or less for the rest. `flat: True` is for one sheet seen from above. `small` is the size in dots below which a thing keeps its light at its corners. `later` is the size in every state after the first, which is half if it is left out |
+| `light` | The pictures of light. Each has a name, the `groups` of things that share it, and its `size`: 4096 for the floor and the main table tops, 2048 or less for the rest. `flat: True` is for one sheet seen from above. `small` is the size in dots below which a thing keeps its light at its corners. `later` is the size in every state after the first, which is half if it is left out. `most` is the brightest light that the set keeps (see `light_most`) |
+| `light_most` | The brightest baked light that is kept, in every set without a `most` of its own and at the corners. Left out, it is 12, or more where over 5 parts in 100 of a picture are brighter than 12 |
 | `glass`, `outside`, `pictures` | The groups that are glass; that stand outside the windows and become one picture; that give their own light |
 | `back` | Where the view outside is drawn from, and how far it reaches to the sides, up and down |
 | `grid`, `grid_step` | The box in which live things can be, and the step at which the light in it is measured (half a metre) |
@@ -113,6 +114,8 @@ Two limits were set by the main session on 1 January 2027. `compare.mjs` passes 
 - **Live glass** (`light.js`, `place.js`; nothing to do). It is see-through. Coloured live glass darkens what stands behind it and does not colour it.
 - **Glass seen from behind** (`kit.pane()`; draw the stills again, and bake again at the next chance). In Cycles the far side of a dome was a mirror. Stills made before this repair show that mirror, and the browser is the one that is right.
 - **Unseen faces** (`prepare.py`; prepare and bake again, only if something is wrong). Very small shapes are judged correctly, and a self-lit sheet of `pictures` that faces away is turned. The proof scene came to 49,515 baked triangles in place of 68,365, and looks the same from both cameras.
+- **Shade in blocks** (`export.py`; export again). A picture of light has 255 steps up to its brightest dot, and a few dots beside a bulb used nearly all of them. Light above 12 is now held down to 12, with its colour kept (`light_most` above). In Orbit Rescue's room the corners at night went from a range of 845 to 12, and the small things from 27 to 12. A dark surface right beside a bulb can come out a little less bright than in Cycles. The proof scene's three comparisons, exported again into a scratch folder, stayed at 2.73, 2.33 and 3.46 with the same squares. A place that is not exported again does not change.
+- **Values that are not numbers** (`export.py`; nothing to do). The export stops, and names the file or the value, if anything that it writes is not a number or is without end. Spoiled light is found before anything in `web/` is removed. Spoiled surfaces or shapes are found later, when the old files are already gone, so export again after the repair.
 
 The gloss of the lamps costs time. With other work on the graphics card, one picture of the proof scene at night took 5.1 ms in place of 4.4, and of Orbit Rescue's room 10.0 in place of 9.5. It has not been measured on a quiet machine.
 

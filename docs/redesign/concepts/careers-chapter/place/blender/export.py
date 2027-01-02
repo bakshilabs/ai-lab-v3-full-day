@@ -30,10 +30,45 @@ PARTS = os.path.dirname(HERE)
 STEPS, LOW, HIGH = 48, -12.0, 6.0
 # a thing smaller than this in every picture needs no picture of its fine relief
 RELIEF = 150
+# baked light brighter than this is held down to it, unless a large part of a picture is so bright. A white surface is nearly white long before it
+MOST = 12.0
 
 
 def slug(text):
     return re.sub(r'[^a-z0-9]+', '-', text.lower()).strip('-')
+
+
+# ---- nothing that is not a number may be written -------------------------------------------------------------------------------------------
+
+def sound(a, what, cure):
+    """Gives the numbers back, or stops the export if one of them is not a number or is without end."""
+    bad = int((~np.isfinite(a)).sum())
+    if bad:
+        raise SystemExit(f'STOPPED: {bad} of the {a.size} values in {what} are not numbers or are without end. {cure}')
+    return a
+
+
+def sound_rows(value, where):
+    """The same for everything that goes into a JSON file. `where` grows into the full name of the value."""
+    if isinstance(value, dict):
+        for name, inner in value.items():
+            sound_rows(inner, f'{where}, {name}')
+    elif isinstance(value, (list, tuple)):
+        for i, inner in enumerate(value):
+            sound_rows(inner, f'{where}, {i}')
+    elif isinstance(value, (float, np.floating)):
+        sound(np.array(value), where, 'Look for the cause in build.py or in the bake, and export again.')
+
+
+def check_light(place, states):
+    """Looks through all the baked light before anything in web/ is removed, so that the last good export stays if the light is spoiled."""
+    for state in states:
+        folder = os.path.join(place.out, 'light-' + state)
+        for file in sorted(os.listdir(folder)):
+            if file.endswith('.npy'):
+                part = file[:-4].removesuffix('-key')
+                cure = f'Bake it again with state={state} only={part}. Nothing in web/ was changed.'
+                sound(np.load(os.path.join(folder, file)), f'light-{state}/{file}', cure)
 
 
 # ---- the surfaces ----------------------------------------------------------------------------------------------------------------
@@ -127,6 +162,7 @@ def make_surfaces(place, done):
 
     def write(a, file, *more, **settings):
         """Writes a picture, and gives back its name. Two materials with the same picture share one file."""
+        sound(a, f'the surface {file}', 'Export again. If it comes back, look at that material.')
         mark = hashlib.md5(np.round(a * 255).astype(np.uint8).tobytes() + repr((a.shape, more, sorted(settings.items()))).encode()).hexdigest()
         if mark not in written:
             written[mark] = file
@@ -221,6 +257,7 @@ class Raw:
     def add(self, a):
         while len(self.data) % 4:
             self.data.append(0)
+        sound(a, 'the shapes', 'Look for the cause in build.py, and prepare again.')
         at = len(self.data)
         self.data += a.tobytes()
         return [at, len(a), a.itemsize * (a.shape[1] if a.ndim > 1 else 1)]
@@ -228,6 +265,7 @@ class Raw:
 
 def whole(a, kind):
     """Values from 0 to 1 (or -1 to 1 for directions) as small whole numbers."""
+    sound(a, 'the shapes or the light at their corners', 'Look for the cause in build.py or in the bake.')
     if kind == 'u16':
         return np.round(np.clip(a, 0, 1) * 65535).astype(np.uint16)
     if kind == 'i8':
@@ -294,6 +332,22 @@ def split_by_material(raw, name, one, rows, surfaces, lights=None, **more):
 
 # ---- all of it --------------------------------------------------------------------------------------------------------------------------
 
+def calm(a, settings, table):
+    """Holds down the few dots beside a lamp that are many times as bright as all the rest.
+
+    A picture has only 255 steps up to its brightest dot, so such dots left the shade with three to ten steps, and it came out in blocks.
+    If more than 5 parts in 100 are brighter than MOST, as in a bright sky, the limit is raised to what is usual there.
+    PLACE['light'][set]['most'] sets the limit of one set, and PLACE['light_most'] the limit of all the others and of the corners.
+    """
+    top = a.max(-1, keepdims=True)
+    most = settings.get('most', table.get('light_most'))
+    if most is None:
+        # dots that no shape uses are black, and they do not count
+        most = max(MOST, float(np.percentile(top[top > 0], 95))) if (top > 0).any() else MOST
+    # the three colours are made less together, so that the colour of the light stays
+    return np.where(top > most, a * (most / np.maximum(top, 1e-6)), a)
+
+
 def encode(a, power=.5, top=99.97, most=1e9):
     """Light as a picture: brightest at 1, and the dark parts given more steps. Gives back the picture and its two numbers.
 
@@ -306,6 +360,8 @@ def encode(a, power=.5, top=99.97, most=1e9):
 def export(place):
     table = place.table
     done = place.load('pieces.pkl')
+    ready = [s for s in place.states if os.path.exists(os.path.join(place.out, 'light-' + s, 'state.pkl'))]
+    check_light(place, ready)
     scene = place.build(place.states[0])
     for name in os.listdir(place.web):
         if name.endswith(('.webp', '.bin')) or name in ('place.glb', 'place.json'):
@@ -317,7 +373,6 @@ def export(place):
 
     # ---- the light of every state ----
     corner_light, grids = {}, {}
-    ready = [s for s in place.states if os.path.exists(os.path.join(place.out, 'light-' + s, 'state.pkl'))]
     for state in ready:
         folder = os.path.join(place.out, 'light-' + state)
         baked = place.load(f'light-{state}/state.pkl')
@@ -329,9 +384,9 @@ def export(place):
         entry['lamps'] = [{**lamp, 'power': lamp['power'] * k} for lamp in entry['lamps']]
         later = state != ready[0]
         for name in done['sets']:
-            a, numbers = encode(load(name) * k)
-            file = f'{state}-{name}.webp'
             settings = table['light'][name]
+            a, numbers = encode(calm(load(name) * k, settings, table))
+            file = f'{state}-{name}.webp'
             size = settings.get('later', settings['size'] // 2) if later else settings['size']
             # the floor is one smooth sheet. In the other sets narrow shapes lie side by side, and a poor picture mixes their light
             usual = 80 if settings.get('flat') else 90 if later else 97
@@ -356,7 +411,7 @@ def export(place):
             save_webp(a, os.path.join(place.web, f'{state}-back.webp'), 88, size=back.get('later', 2048) if later else None)
             entry['back'] = {'file': f'{state}-back.webp', 'encode': numbers}
         if done['corners']:
-            a, numbers = encode(load('corners') * k, top=99.9)
+            a, numbers = encode(calm(load('corners') * k, {}, table), top=99.9)
             corner_light[state] = a
             entry['corners'] = numbers
         grid = load('grid')
@@ -406,6 +461,8 @@ def export(place):
             if piece['set'] == 'live-' + name:
                 piece['live'] = name
 
+    sound_rows(info, 'place.json')
+    sound_rows(raw.pieces, 'raw.json')
     with open(os.path.join(place.out, 'raw.bin'), 'wb') as file:
         file.write(bytes(raw.data))
     write_json(os.path.join(place.out, 'raw.json'), {'pieces': raw.pieces, 'states': ready, 'grids': {s: len(g) for s, g in grids.items()}})
