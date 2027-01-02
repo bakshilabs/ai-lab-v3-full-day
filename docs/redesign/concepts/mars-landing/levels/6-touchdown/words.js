@@ -72,6 +72,9 @@ export const WD = {
  ],
  "W6.18": [
   "Hold the mouse button to lower Petrel, and let go part of the way down if you want her to hover."
+ ],
+ "W6.19": [
+  "Pull the yellow handle down to raise your flag, or just click it."
  ]
 };
 export const NM = {"N2":"Beady","N3":"Ping"};

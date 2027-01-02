@@ -38,3 +38,13 @@ The plays were drawn in the quick way, without the glow (`PLAIN=1 DRAFT=1`), bec
 - The bead was pictured for the first case of Fault Chase and for the air's line in the storm. The other lines, the second case and the heat's and the water's rooms, were only passed in the plays.
 - The record of the whole game was not compared with a whole game of the unchanged copy. Each item's record was.
 - The play scripts were run on their usual route. The careless routes were not run again.
+
+## Review repairs
+
+These repairs were made on 2 January 2027 from `docs/redesign/engagement/review/REVIEW-D.md`. Each has a new picture in `pictures/engage/`.
+
+- **Nobody walks into a room (MB-7).** In the studio a person now looks for a free way round the rooms, by the strip in front of the habitat, and waits where they are when there is none. The new part `WALK` of `engage.mjs` follows every person while a room lands in their way.
+- **Emeka's bubble (MB-2).** In Fault Chase it stands in the dark panel above the five tiles, so the tiles and the line between them are clear while the light runs.
+- **The light in the storm (MB-2).** The bead is half as large again and has a near-white middle.
+- **Left as they were:** the ring of dust round a placed room and its windows, because the review gives no exact change, and the trembling, which cannot be judged from pictures. The music in the levels was not changed.
+- **Checks.** All parts of `engage.mjs` passed afterwards at 1280 by 720, in the normal mode and with less movement, with no faults and no page errors. Sound and smooth movement cannot be judged from pictures.

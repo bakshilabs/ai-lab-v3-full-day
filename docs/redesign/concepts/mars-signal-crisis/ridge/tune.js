@@ -6,6 +6,7 @@
 //   calm(sec)             after a great moment the yellow rings and the turning outline wait; every button is there and works
 //   success({ tick, scene, from, masts, radius, V, sec, size, notes })   the evidence is out and it is good: a breath of half a second, tick() puts the mark, and then a disc of light spreads on the ground from `from`, the place the
 //                         child put right; ok() false means that the child has gone on to something else meanwhile, and nothing more is shown; each mast it reaches ([{ at, top, lamp, on }]) lights its lamp for a while. V is the level's lens, for the size of a light on the screen. Gives a promise
+//                         px is how wide the light of a mast is on the screen, 46 when it is left out
 //   setSpeed is called here once, so a level that uses this file does not call it again
 import { THREE } from './mats.js';
 import { setSpeed, CREAM, reduced, run } from '../../engage/base.js';
@@ -29,7 +30,7 @@ const halo = (() => { let t; return () => { if (t) return t; const c = document.
 export function shine(scene, top, { V, lamp = null, px = 46, sec = 2.5 } = {}) { const k = px / V.size(top), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: CREAM, transparent: true, opacity: 0, depthWrite: false, fog: false })); m.position.copy(top); m.scale.setScalar(k); m.renderOrder = 8; m.raycast = () => {}; scene.add(m); const s0 = lamp && lamp.scale.clone();
   return run(sec, (q) => { const u = q < 0.1 ? q / 0.1 : q > 0.7 ? 1 - (q - 0.7) / 0.3 : 1; m.material.opacity = 0.9 * u; if (lamp && !reduced()) lamp.scale.copy(s0).multiplyScalar(1 + 0.5 * u); }).then(() => { scene.remove(m); m.material.dispose(); if (lamp) lamp.scale.copy(s0); }); }
 export const last = { at: 0, lit: [] };   // for the proof script: when the last success began and which masts have answered
-export async function success({ tick = () => {}, ok = () => true, scene, from, masts = [], radius = 4, V, sec = 1.6, size = 'm', notes = true }) { await breath({ sec: 0.5, dim: (k) => { canvas.style.filter = k > 0.01 ? `brightness(${(1 - 0.14 * k).toFixed(3)})` : ''; } }); if (!ok()) return; tick(); bright(); calm(3); last.at = performance.now(); last.lit = [];
-  return wave({ from, sec, notes, size, wash: { scene, THREE, radius }, things: masts.filter((m) => !m.lamp || m.lamp.visible !== false).map((m) => ({ at: m.at, on: () => { last.lit.push(m.id); if (m.top) shine(scene, m.top, { V, lamp: m.lamp }); if (m.on) m.on(); } })) }); }
+export async function success({ tick = () => {}, ok = () => true, scene, from, masts = [], radius = 4, V, sec = 1.6, size = 'm', notes = true, px }) { await breath({ sec: 0.5, dim: (k) => { canvas.style.filter = k > 0.01 ? `brightness(${(1 - 0.14 * k).toFixed(3)})` : ''; } }); if (!ok()) return; tick(); bright(); calm(3); last.at = performance.now(); last.lit = [];
+  return wave({ from, sec, notes, size, wash: { scene, THREE, radius }, things: masts.filter((m) => !m.lamp || m.lamp.visible !== false).map((m) => ({ at: m.at, on: () => { last.lit.push(m.id); if (m.top) shine(scene, m.top, { V, lamp: m.lamp, px }); if (m.on) m.on(); } })) }); }
 // the masts of a set of places ({ id: group }), as success() wants them
 export const mastsOf = (places, topOf) => Object.entries(places).filter(([, o]) => o.userData.kind === 'mast').map(([id, o]) => ({ id, at: o.position.clone(), top: topOf(id).clone(), lamp: o.userData.lamp }));

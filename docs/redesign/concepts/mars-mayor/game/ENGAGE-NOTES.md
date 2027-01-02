@@ -38,3 +38,16 @@ This is what was built from `docs/redesign/engagement/BUILD-PLAN.md`, sections 2
 - Mayor for a Day was not in the comparison with the unchanged copy. Its own play script checks the eight trays, the first choices and the counts against the figures from before this round.
 - The shortened wait from the third pull of the lever on was not timed. The shortened light from the fourth decision on was checked in the Final Challenge.
 - Only the slip was checked at 1366 by 768. Everything else was checked at 1280 by 720.
+
+## Review repairs
+
+These repairs were made on 2 January 2027 from `docs/redesign/engagement/review/REVIEW-D.md`. Each has a new picture in `pictures/engage/`.
+
+- **The light in Abacus Goes Too Far (MM-3)** passes behind the plates and the bell. It shows only on the open desk between them, and it still runs from the lever to the beads of Abacus (`runTubeDom(…, { behind })` in `city/run-tube.js`).
+- **The tap by the school (MM-6).** The drops start at the mouth of the tap, go out over its open side, away from the people beside and behind it, and are smaller, so that they stay below every chin. The new part `tap` of `engage.mjs` pictures it four times (`mm6-tap-a.jpg` to `mm6-tap-d.jpg`).
+- **The refused piece (MM-2).** Florence says W-R6, the writer's new sentence, while the piece is still in the hand. It goes as soon as a piece is placed or put down.
+- **The light in the tube (MM-3)** is twice as large in the levels where it runs through the city.
+- **The figures in City Crisis (MM-1).** When a block is moved after a result, the card and the four rows of figures turn grey, and they have their colours again when time runs. `mm1-power-5-settled.jpg` shows it.
+- **Windows that light up (MM-1)** are now pictured at Far Ridge, the nearest neighbourhood (`mm1-power-6-near-dark.jpg` to `mm1-power-10-near-lit.jpg`).
+- **Left as they were:** the ring of dust round a building and the thin arms of the runners. The review gives no exact change for them.
+- **Checks.** All parts of `engage.mjs` passed afterwards at 1280 by 720, in the normal mode and with less movement, with no faults and no page errors. Sound and smooth movement cannot be judged from pictures.

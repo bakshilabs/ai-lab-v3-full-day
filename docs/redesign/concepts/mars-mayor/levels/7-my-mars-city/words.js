@@ -8,6 +8,7 @@ export const W = {
  "W180": "Start building",
  "W181": "Pick up a piece from the tray and put it on a lit square.",
  "W183": "Pick a piece from the tray, or click an arm of the signpost to change a rule.",
+ "W-R6": "That piece cannot stand there. You are still holding it, so choose a lit square for it.",
  "W171": [
   "Undo",
   "Put the piece down"

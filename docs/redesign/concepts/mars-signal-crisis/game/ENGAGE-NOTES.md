@@ -37,3 +37,13 @@ This is what was built from `docs/redesign/engagement/BUILD-PLAN.md`, sections 2
 - This machine draws about one picture a second. Nobody has seen the movement at full speed, in particular the light that travels with a message, the dust beside the wheels and the swing of a carried thing.
 - The checks were made at 1280 by 720 only. With less movement only the items were run, not the levels or the whole game.
 - No careless route and no return to a finished game was played again.
+
+## Review repairs
+
+These repairs were made on 2 January 2027 from `docs/redesign/engagement/review/REVIEW-D.md`. Each has a new picture in `pictures/engage/`.
+
+- **The card after the night (Colony Blackout).** It grows downwards with its writing, so all five rows lie inside the white card. The new part `SHEET` of `engage.mjs` measures this for the three results and for the second night (`MS-5-sheet-cross.jpg` and the three beside it).
+- **The tick in Signal Chase.** The two short beeps at the tick are gone, and only the notes of the spreading light are heard. The one beep at a dash stays.
+- **The spreading light.** Relay Repair, Rover Rescue and the Rule at Dawn each have three new pictures from the middle of it (`MS-3-relay-spread-…`, `MS-3-rover-spread-…` and `MS-3-rule-spread-…`). It can be seen in the first two. In the Rule at Dawn it could hardly be seen, so the light over each place of the plain is twice as wide there (`px` in `ridge/tune.js`), and the new part `DAWN` pictures it (`MS-3-rule-light-a.jpg` to `-e.jpg`).
+- **Left as they were:** the music in the levels, and the red cross of the result sheet, which the review puts in a later round.
+- **Checks.** All parts of `engage.mjs` passed afterwards at 1280 by 720, in the normal mode and with less movement, with no faults and no page errors. Sound and smooth movement cannot be judged from pictures.

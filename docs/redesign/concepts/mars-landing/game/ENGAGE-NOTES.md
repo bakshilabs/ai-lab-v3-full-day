@@ -37,3 +37,14 @@ Zara's bubble lay under the round map button, and now stands beside it. The cord
 - This machine draws about one picture a second. Nobody has seen the movement at full speed, in particular the hold, the bounces, the jolt and the camera of ML-6.
 - In ML-6 the camera passes close to one of the lander's feet on its way back. The foot fills a large part of the picture for a moment.
 - The checks were made at 1280 by 720 only. The careless path was played in Touchdown only, and the music was not checked with less movement asked for.
+
+## Review repairs
+
+These repairs were made on 2 January 2027 from `docs/redesign/engagement/review/REVIEW-D.md`. Each has a new picture in `pictures/engage/`.
+
+- **The first boot (ML-6).** After the second boot has landed the picture cuts to the front view at once, so the camera no longer travels past the foot of the lander. The left boot lands first and the right boot 0.3 seconds later. Each landing has its own small burst of dust at the outer side of its sole, below the top of the boot and never in front of one. The view is 44 degrees wide and no longer 52, so the grey wedge at the lower right is gone. The pictures are good enough to keep the view from the ground, so `BOOT` stays `true` in `levels/6-touchdown/scene.js`.
+- **The flag and Tomas (ML-5).** Tomas stands further to the right of the pole, 0.8 away at the foot and on the rise and 1.05 away beside the Bouncer. The handle, its outline and the rising flag were pictured low, half-way and open at all three places (`ML-5-foot-…`, `ML-5-rise-…` and `ML-5-sent-…`), and none of them covers his face.
+- **The sentence about the cord.** Florence says W6.19 from the moment the handle appears, and her old sentence W6.11 returns when the rings return. W6.19 is copied from the writer's file.
+- **One instruction at a time (ML-1).** At the press on the ring Florence's sentence is taken away, and only Zara's bubble is left until Petrel has landed.
+- **Left as they were:** the ring of dust under the craft and the small dust of the Bouncer. The review gives no exact change for them.
+- **Checks.** All parts of `engage.mjs` passed afterwards at 1280 by 720, in the normal mode and with less movement, with no faults and no page errors. Sound and smooth movement cannot be judged from pictures.

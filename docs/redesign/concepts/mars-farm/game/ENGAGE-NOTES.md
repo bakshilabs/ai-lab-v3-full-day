@@ -41,3 +41,15 @@ Everything was run on 1 January 2027 at 1280 by 720, in a browser without a grap
 - The game was not played at 1366 by 768 after this round.
 - The whole game was not played in one unbroken run.
 - The lamps' sway in the Storm Season was not seen, because the lamps hang above the picture.
+
+## Review repairs
+
+These repairs were made on 2 January 2027 from `docs/redesign/engagement/review/REVIEW-D.md`. Each has a new picture in `pictures/engage/` or a new check in `engage.mjs`.
+
+- **The sentence before the storm (MF-6).** Florence's sentence about Dibber and the cards is said as soon as the run begins, so it already stands in the band while the picture trembles. No word was changed.
+- **The lamps of Storm Season.** Their sway is taken out, because nobody can see it. In the same place a comment of the engagement round had switched off the six lamps by mistake, so the whole scene had been darker than in the released game. The lamps shine again as they did there.
+- **The dust at the window (MF-6)** is larger and paler, so that it can be seen against the wall of dust.
+- **One note for each sol (MF-2).** The growing now plays ten notes, one for each sol in which the rack is healthy, and no longer one for each plant.
+- **The plant in the Studio (MF-7)** begins to grow in the moment in which its pot lands, together with the ring of soil.
+- **Left as they were:** the drops of the tomato, the sway of the notice board and the steps of the dials. The review gives no exact change for them, or says that they may stay.
+- **Checks.** All parts of `engage.mjs` passed afterwards at 1280 by 720, in the normal mode and with less movement, with no faults and no page errors. Sound and smooth movement cannot be judged from pictures.

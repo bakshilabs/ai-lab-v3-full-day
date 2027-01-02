@@ -1185,3 +1185,8 @@ Copied word for word from `docs/redesign/engagement/WORDS-WRITTEN.md`, where it 
 
 **W6.18.** Zara, while the child lowers Petrel. In the practice touchdown, which has no crew, it stands in Florence's band.
 > Hold the mouse button to lower Petrel, and let go part of the way down if you want her to hover.
+
+Copied word for word from `docs/redesign/engagement/review/WORDS-WRITTEN.md`, where it is W-R-ML-1.
+
+**W6.19.** Florence, from the moment the yellow handle on the flag's cord appears until the rings return.
+> Pull the yellow handle down to raise your flag, or just click it.
