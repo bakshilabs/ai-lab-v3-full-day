@@ -83,6 +83,7 @@ function onCompile(sh) {
 #ifdef USE_MAP
   k += vec3(floor(vMapUv * 0.999), floor(vLW.y / 2.7)) * vec3(3.1, 5.7, 1.3);
 #endif
+  k = floor(k * 512.0 + 0.5) / 512.0;
   float h = fract(sin(dot(k, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
 #ifdef WINDIRECT
   h = vKey.x;

@@ -169,9 +169,9 @@ function place() {
   // the starter at the invention's foot
   { const [x, y] = toView(Wd.anchors.starter()); const s = Math.round(74 * Math.max(1, sc)); starter.style.width = starter.style.height = `${s}px`; starter.style.left = `${Math.max(8, Math.min(Wv - s - 8, x - s / 2))}px`; starter.style.top = `${Math.max(8, Math.min(Hv - s - 8, y - s / 2 + 34 * sc))}px`;
     const k = starterKind(); if (starter.dataset.kind !== k) { starter.dataset.kind = k; starter.innerHTML = SVG[k]; } vis(starter, tower && canStart()); }
-  // the judges' board on its easel and the rosette on the name board
+  // the judges' board on its easel and the rosette at the right-hand end of the name board, clear of the name, the faces and the lower edge
   if (shown(boardEl)) { boardEl.style.right = `${Math.round(24 * sc)}px`; boardEl.style.top = `${Math.round(70 * sc)}px`; }
-  if (shown(rosetteEl)) { const [x, y] = toView(Wd.anchors.board()); rosetteEl.style.left = `${x}px`; rosetteEl.style.top = `${y}px`; }
+  if (shown(rosetteEl)) { const [x, y] = toView(Wd.anchors.board()); rosetteEl.style.left = `${x + 150 * Wv / 1280}px`; rosetteEl.style.top = `${y - 25 * Wv / 1280}px`; }
   // the change view's pegboard and the rings on the places of the invention
   vis(wall, chg && !ST.busy); if (chg) { wall.style.right = `${16 * sc}px`; wall.style.top = `${10 * sc}px`; }
   const held = ST.change && ST.change.held, hk = held ? PARTS[held].kind : null; const pxy = chg ? Wd.placeXY() : {};

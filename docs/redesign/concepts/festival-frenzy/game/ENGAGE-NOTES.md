@@ -24,7 +24,7 @@ Every item is proved by `engage.mjs` beside this file, which uses `engage-kit.mj
 - The camera stays where the level opens during the first two switches. It begins its move with the third, as it did before.
 - When the last line of the emblem closes there is a held breath of 0.4 seconds. The emblem's light then rises by a fifth, large streamers fly over the crowd, the crowd jumps twice, and the large chord plays. The next button comes as before, and its turning outline waits.
 - The recorded tune `jingle` was removed from the end of the show and from the finale's farewell, because the rules for builders keep that tune for the reward. A chord plays in its place.
-- The sentence was replaced after the review by the writer's sentence, which is true through all three switches. See "Review repairs".
+- The sentence was replaced after the review by the writer's sentence, and the band is emptied at the first switch. See "Review repairs".
 
 ## FF-4. The stamp comes down
 
@@ -82,6 +82,7 @@ These repairs answer `docs/redesign/engagement/review/REVIEW-B.md`, section 4, a
 - The flag in its socket goes and comes at the same times, so the pole never stands in front of the act.
 - The friends' arms go straight up beside their heads when they cheer (`ground/folk.js`, so this holds in every level of the game).
 - The stamp (FF-4) lands at the notice's lower left corner, half over its edge and about 80 pixels wide. The title "Fake Out!" goes when the notice opens.
-- The lanterns of the finale are a third less bright.
-- The writer's one sentence for the three switches (FF-3) stays until the emblem begins, as the writer's note says. The review recommended that it goes after the first press. It is true through all three presses.
+- The lanterns of the finale were made a third less bright (changed again at the second look, below).
+- The writer's one sentence for the three switches (FF-3) was first left standing until the emblem begins. The second look, below, changed this.
 - Left as they are, because the review gives no exact change: the token that crosses the act's eye for a moment, the green confetti in FF-7, and the two labels at the edge of the dial in FF-6.
+- Second look (2 January 2027, `SECOND-LOOK-AB.md`): Florence's band is emptied at the first switch of the finale, because the drones are then in the sky and her sentence is no longer true. The lanterns have 0.45 of their own brightness, where they had 0.67, so that the pale ones are cream and not white. Pictures: `FF-3-click-1-c.jpg`, `FF-3-click-2-c.jpg` and `FF-3-click-5-end.jpg`.

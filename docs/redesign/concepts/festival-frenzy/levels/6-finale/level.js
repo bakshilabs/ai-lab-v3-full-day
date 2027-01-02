@@ -100,15 +100,15 @@ const drawSwitches = () => { [...launch.querySelectorAll('.mb-sw')].forEach((g, 
 const offer = () => { S.busy = false; drawSwitches(); setNext(launch); if (idle) idle(); idle = after(6, () => { if (S.step !== 'start' || S.busy) return; S.byMarlo = (S.byMarlo || 0) + 1; people.marlo.look([0, 2, -6]); throwSwitch(); }); };
 // what each switch turns on in the music: a soft beat, then a shaker, and for the drawing the whole piece; the finished emblem is the music's last stage
 async function throwSwitch() { if (idle) idle(); idle = null; S.busy = true; const n = S.sw++; setNext(null); drawSwitches(); sfx('clunk');
-  if (n === 0) { heldBreath(); after(0.15, () => { music({ stage: 1 }); music({ layer: 'pulse', on: true }); }); const h = hum({ from: 110, to: 330 }); show.lift(); await run(1.7, (k) => h.set(k)); h.stop(); }
+  if (n === 0) { says([]); heldBreath(); after(0.15, () => { music({ stage: 1 }); music({ layer: 'pulse', on: true }); }); const h = hum({ from: 110, to: 330 }); show.lift(); await run(1.7, (k) => h.set(k)); h.stop(); }
   if (n === 1) { music({ layer: 'shaker', on: true }); await lightLanterns(); }
   if (n === 2) { music({ mood: 'full' }); await wait(0.35); S.busy = false; lightShow(); return; }
   offer(); }
 // the meadow's lanterns: dark paper until the second switch, and then lit one after another from Marlo's box outwards. The lit look is the ground's own, unchanged
 const DARK = new THREE.MeshBasicMaterial({ color: '#3c3650' });
-// the lit look is the ground's own, a third less bright, so that the glow does not swallow the lanterns
+// the lit look is the ground's own, less than half as bright, so that the glow does not swallow the lanterns
 const SOFT = new Map(); const softer = (m) => { if (!SOFT.has(m)) { SOFT.set(m, m.clone()); SOFT.get(m).userData.from = m; } return SOFT.get(m); };
-const soften = (q) => { q.color.copy(q.userData.from.color).multiplyScalar(0.67); return q; };
+const soften = (q) => { q.color.copy(q.userData.from.color).multiplyScalar(0.45); return q; };
 const darken = () => { for (const l of ground.lanterns) { l.userData.lit ||= softer(l.material); l.material = DARK; } };
 const lit = (l) => { if (!l.userData.lit || l.material === l.userData.lit) return; l.material = soften(l.userData.lit); if (!reduced()) run(0.25, (k) => { const q = 1 + 0.35 * Math.sin(k * Math.PI); l.scale.set(q, 1.25 * q, q); }); };
 const allLit = () => { for (const l of ground.lanterns) if (l.userData.lit) l.material = soften(l.userData.lit); };
