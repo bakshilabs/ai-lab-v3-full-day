@@ -11,6 +11,9 @@ const LAMPS = 4;
 const BULB = 30;
 // the most gloss of the sun or a lamp on a live thing that is not metal
 const GLOSS = 0.2;
+// how much of a lamp's gloss a fixed surface shows. Measured against Cycles in two rooms: a bulb in a shade is seen in waxed wood as the pale inside
+// of its shade, which is larger and much less bright than the bulb
+const LAMP_SHARE = 0.25;
 
 /** What two baked light states and the mix between them are called in every shader of a place. */
 function makeUniforms() {
@@ -30,6 +33,8 @@ function makeUniforms() {
     lampColour: v(Array.from({ length: LAMPS }, () => new THREE.Color(0))),
     // how large the bulb of each lamp is; 0 for a light that has no bulb to be seen in a window
     lampSize: v(new Array(LAMPS).fill(0)),
+    // how large each lamp is, for its gloss on a fixed surface; 0 for a sheet of light, whose size place.json does not say and which gives no gloss
+    lampWide: v(new Array(LAMPS).fill(0)),
     shine: v(1),
     // the room whose walls are reflected, and the point from which its reflections were drawn
     roomAt: v(new THREE.Vector3()), roomLow: v(new THREE.Vector3()), roomHigh: v(new THREE.Vector3(1, 1, 1)),
@@ -175,6 +180,54 @@ vec3 irradiance = soft * PI;
 vec3 radiance = vec3(0.0);
 vec3 clearcoatRadiance = vec3(0.0);`;
 
+/**
+ * The gloss of the lamps on a fixed surface. Their light is in the bake, but the bake holds no gloss. No shadow is worked out: a lamp has no gloss
+ * where the surface is baked darker than that lamp alone would make it, because something then stands between the two.
+ */
+const LAMP_GLOSS = `
+vec3 flatHere = inverseTransformDirection(normalize(vNormal) * faceDirection, viewMatrix);
+vec3 glossOfKey = reflectedLight.directSpecular;
+vec3 diffuseOfAll = reflectedLight.directDiffuse;
+float roughOwn = material.roughness;
+reflectedLight.directSpecular = vec3(0.0);
+#ifdef USE_CLEARCOAT
+  vec3 coatOfKey = clearcoatSpecularDirect;
+  float coatRoughOwn = material.clearcoatRoughness;
+  clearcoatSpecularDirect = vec3(0.0);
+#endif
+for (int i = 0; i < ${LAMPS}; i++) {
+  vec3 to = lampAt[i] - spotHere;
+  float far = max(dot(to, to), 0.05);
+  vec3 way = normalize(to);
+  float facing = dot(flatHere, way);
+  float inside = smoothstep(lampTo[i].w, lampTo[i].w + 0.25, dot(-way, lampTo[i].xyz));
+  vec3 arrives = lampColour[i] * inside / far;
+  // how bright the surface would be by this lamp alone
+  float alone = dot(arrives, vec3(0.3333)) * max(facing, 0.0) * RECIPROCAL_PI;
+  // from the side the shade hides the bulb
+  float share = smoothstep(0.3, 0.7, way.y) * smoothstep(0.4, 0.9, dot(baked, vec3(0.3333)) / max(alone, 1e-5));
+  if (alone > 1e-4 && share > 0.0 && lampWide[i] > 0.0) {
+    IncidentLight lampLight;
+    lampLight.visible = true;
+    lampLight.direction = normalize((viewMatrix * vec4(way, 0.0)).xyz);
+    lampLight.color = arrives * ${LAMP_SHARE.toFixed(2)} * share;
+    // a large lamp close by gives a wide gloss
+    float wide = lampWide[i] / sqrt(far);
+    material.roughness = min(1.0, sqrt(length(vec2(roughOwn * roughOwn, wide))));
+    #ifdef USE_CLEARCOAT
+      material.clearcoatRoughness = min(1.0, sqrt(length(vec2(coatRoughOwn * coatRoughOwn, wide))));
+    #endif
+    RE_Direct(lampLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+  }
+}
+material.roughness = roughOwn;
+reflectedLight.directDiffuse = diffuseOfAll;
+reflectedLight.directSpecular = glossOfKey + reflectedLight.directSpecular / (1.0 + reflectedLight.directSpecular / 2.6);
+#ifdef USE_CLEARCOAT
+  material.clearcoatRoughness = coatRoughOwn;
+  clearcoatSpecularDirect = coatOfKey + clearcoatSpecularDirect / (1.0 + clearcoatSpecularDirect / 2.6);
+#endif`;
+
 /** What shines on a thing is dimmed where the thing stands in the dark. */
 const dimShine = (fixed) => `
 #include <lights_fragment_maps>
@@ -200,22 +253,28 @@ vWorld = (modelMatrix * placeWorld).xyz;`;
 // ---- the two kinds of surface ------------------------------------------------------------------------------------------------------------
 
 /** A fixed surface: its colour times its baked light, and the place reflected in it. */
-export function fixedSurface(material, u, { corners = false, paint = false, relief = false, keyed = false }) {
+export function fixedSurface(material, u, { corners = false, paint = false, relief = false, keyed = false, sheen = 0 }) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
     shineOfRoom(shader, u);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         ${corners ? 'attribute vec4 lightA, lightB; varying vec3 vLightA, vLightB;' : 'attribute vec2 luv; varying vec2 vLuv;'}
-        ${paint ? 'attribute vec4 paint, surface; varying vec3 vPaint, vSurface;' : ''}`)
+        ${paint ? 'attribute vec4 paint, surface; varying vec3 vPaint, vSurface;' : ''}
+        ${paint && sheen ? 'varying float vSheen;' : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
         ${corners ? 'vLightA = lightA.rgb; vLightB = lightB.rgb;' : 'vLuv = luv;'}
-        ${paint ? 'vPaint = paint.rgb; vSurface = surface.rgb;' : ''}`);
+        ${paint ? 'vPaint = paint.rgb; vSurface = surface.rgb;' : ''}
+        ${paint && sheen ? 'vSheen = surface.a;' : ''}`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
+        ${paint && sheen ? 'varying float vSheen;' : ''}
         uniform float mixK, shine, shineRef; uniform vec2 openA, openB; uniform vec3 keyFrom, keyColour;
+        uniform vec3 lampAt[${LAMPS}], lampColour[${LAMPS}];
+        uniform vec4 lampTo[${LAMPS}];
+        uniform float lampWide[${LAMPS}];
         ${corners ? 'varying vec3 vLightA, vLightB;' : 'uniform sampler2D lightA, lightB; varying vec2 vLuv;'}
-        ${keyed ? 'uniform sampler2D keyA, keyB;' : ''}
+        ${keyed ? 'uniform sampler2D keyA, keyB;' : 'uniform highp sampler3D airUpA, airUpB; uniform vec3 airLow, airSize, airStep;'}
         ${paint ? 'varying vec3 vPaint, vSurface;' : ''}
         ${OPEN}`)
       .replace('#include <lights_fragment_begin>', `
@@ -231,12 +290,18 @@ export function fixedSurface(material, u, { corners = false, paint = false, reli
         // the gloss of the sun or the moon. It falls where the baked light is as strong as that light alone would make it, so a shadow has none
         vec3 keyView = normalize((viewMatrix * vec4(keyFrom, 0.0)).xyz);
         vec3 keyFull = keyColour * max(dot(normalize(vNormal) * faceDirection, keyView), 0.0) * RECIPROCAL_PI;
+        vec3 spotHere = cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz;
         ${keyed ? `
         // the floor has a picture of where that light falls
         float keyShare = mix(texture2D(keyA, vLuv).r, texture2D(keyB, vLuv).r, mixK);` : `
         float keyShare = smoothstep(0.55, 0.95, dot(baked, vec3(0.3333)) / max(dot(keyFull, vec3(0.3333)), 1e-4)) * step(1e-3, dot(keyFull, vec3(1.0)));
-        // in a state whose lamps are as strong as its moon this cannot be told from the baked light, and then no gloss is drawn at all
-        keyShare *= smoothstep(1.5, 3.0, dot(keyColour, vec3(0.3333)) * RECIPROCAL_PI / shineRef);`}
+        // in a state whose lamps are as strong as its moon or its low sun this cannot be told from the baked light. Then the share that was measured
+        // through the air, for live things, is used too; outside the box of live things there is no gloss of that light
+        vec3 cell = (spotHere + inverseTransformDirection(normalize(vNormal) * faceDirection, viewMatrix) * 0.12 - airLow) / airSize;
+        float known = step(0.0, min(min(cell.x, cell.y), cell.z)) * step(max(max(cell.x, cell.y), cell.z), 1.0);
+        cell = cell * (1.0 - airStep) + airStep * 0.5;
+        float inAir = known * smoothstep(0.4, 0.9, mix(texture(airUpA, cell).a, texture(airUpB, cell).a, mixK));
+        keyShare *= mix(inAir, 1.0, smoothstep(1.5, 3.0, dot(keyColour, vec3(0.3333)) * RECIPROCAL_PI / shineRef));`}
         if (keyShare > 0.0) {
           IncidentLight directLight;
           directLight.visible = true;
@@ -255,6 +320,12 @@ export function fixedSurface(material, u, { corners = false, paint = false, reli
           #endif
           material.roughness = roughBefore;
         }
+        ${LAMP_GLOSS}
+        ${sheen ? `
+        // the down of cloth and carpet is pale where it is seen from the side. Measured in Cycles, whose sheen has a roughness of one half
+        float down = ${paint ? 'vSheen' : sheen.toFixed(3)} * 0.82 * exp(-3.4 * clamp(dot(normal, geometryViewDir), 0.0, 1.0));
+        material.diffuseColor *= 1.0 - down;
+        reflectedLight.directSpecular += baked * down;` : ''}
         vec3 iblIrradiance = vec3(0.0);
         vec3 irradiance = baked * PI;
         vec3 radiance = vec3(0.0);
@@ -263,7 +334,7 @@ export function fixedSurface(material, u, { corners = false, paint = false, reli
       .replace('#include <lights_fragment_maps>', dimShine(true));
     paintAndRelief(shader, paint, relief);
   };
-  material.customProgramCacheKey = () => `place fixed ${corners} ${paint} ${relief} ${keyed}`;
+  material.customProgramCacheKey = () => `place fixed ${corners} ${paint} ${relief} ${keyed} ${paint ? !!sheen : sheen}`;
   return material;
 }
 
@@ -414,6 +485,7 @@ export class Light {
       }
       u.lampAt.value[i].fromArray(lamp.at);
       u.lampSize.value[i] = lamp.kind === 'point' ? lamp.size || 0 : 0;
+      u.lampWide.value[i] = lamp.size || 0;
       if (lamp.kind === 'spot') {
         u.lampTo.value[i].set(...lamp.toward, Math.cos(lamp.angle));
       } else {
@@ -492,7 +564,8 @@ export class Light {
 
   /** A material of a live thing. A plain material of the level kit becomes one that takes this light. */
   surface(m, options) {
-    if (m.userData.live || m.visible === false) {
+    // the kit's own glass only throws back what stands round it, and the light of a solid surface cannot be added to it
+    if (m.userData.live || m.userData.glass || m.visible === false) {
       return m;
     }
     if (m.isMeshStandardMaterial) {

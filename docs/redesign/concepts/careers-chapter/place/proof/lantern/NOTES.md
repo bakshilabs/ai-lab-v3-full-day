@@ -30,7 +30,19 @@ The main session has since changed two limits (see the kit's `README.md`): up to
 
 **Repairs made after the table above was measured.** They have been seen in one picture, the night with people: the ellipses stand where Cycles has them, the glow is smaller, and the eyes are grey-blue and no longer white. The morning and the walking person have not been pictured since. The gloss of the sun and the lamps on live things is held down (`GLOSS` in `light.js`), for the white eyes, the bright line on a leg and the white head and shoulders; the glow is 0.04 in place of 0.1 (`place.js`), for the strip of light; and the room of reflections reaches up to 4.7 metres (`build.py` and `web/place.json`), for the three white ellipses, which are the light under the roof.
 
+**Measured again on 2 January 2027, after the repairs listed in the kit's `README.md`.** The scene itself was not prepared, baked or exported again in this folder.
+
+| Without people | Before the repairs | After |
+|---|---|---|
+| Morning, `main` | 2.73, 11 squares over | 2.73, 11 squares over |
+| Night, `main` | 2.32, 2 squares over | 2.33, 2 squares over |
+| Morning, `floor` | 3.46, 5 squares over | 3.46, 5 squares over |
+
+All three pass. The morning and the night with people were set beside the earlier pictures and look the same. In a scratch folder the changed `prepare.py` gave 49,515 baked triangles in place of 68,365; drawn with only the fronts of the triangles, both cameras show the same scene, with 141 and 210 of 1.44 million dots that differ, at edges. The full bake of those shapes has not been made, only a short one of the corners. The new picture of reflections at night, without the two shapes of the pipe lamp, gave the same 2.33.
+
 ### What is still wrong, and why
+
+- **Two hard white dots in the windows at night.** They are the reflections of two bulbs, and Cycles draws them in the same places. They have nothing to do with the bulb points on dull sheets. Cycles draws them warmer, and the lamp's shade hides half of one. They were not changed.
 
 - **Window posts reflected in the next pane (morning).** Nine of the eleven squares stand in one column at the right edge. One picture of reflections, drawn from one point, cannot show a post that stands beside the pane.
 - **The board and the bulbs in the panes at night.** They are in the right place now, but the board is soft, and the bulb in the middle pane is whole where the lamp's shade hides half of it in Cycles.

@@ -449,7 +449,11 @@ def pane(colour='#ffffff', body=0.0):
     shine = N.add('ShaderNodeBsdfGlossy' if hasattr(bpy.types, 'ShaderNodeBsdfGlossy') else 'ShaderNodeBsdfAnisotropic')
     shine.inputs['Roughness'].default_value = 0.015
     edge = N.add('ShaderNodeFresnel')
-    edge.inputs[0].default_value = 1.5
+    # a sheet has two faces close together, so it is the same from both sides. Without this, Cycles takes a sheet seen from behind for the inside of
+    # solid glass and makes a mirror of it. The far side of a dome is seen so
+    behind = N.add('ShaderNodeNewGeometry')
+    density = N.math('ADD', 1.5, N.math('MULTIPLY', behind.outputs['Backfacing'], 1 / 1.5 - 1.5))
+    N.link(density, edge.inputs[0])
     both = N.add('ShaderNodeMixShader')
     path = N.add('ShaderNodeLightPath')
     amount = N.math('ADD', N.math('MULTIPLY', edge.outputs[0], 1.4), body)

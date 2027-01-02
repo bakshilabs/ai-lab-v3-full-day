@@ -21,9 +21,10 @@ import sys
 import time
 
 SLOTS = '/Users/arpan.bakshi/Documents/AI-Lab/games-19-24/.bake-slots'
-# How many Blenders may use the graphics card at once. More than one has not been shown to be safe: in the look study, two at once sometimes
-# lost the light from parts of a picture. Raise it only after trial bakes side by side have been compared with a single one.
-COUNT = 1
+# How many Blenders may use the graphics card at once. Tried on 1 January 2027 with the proof room's morning bake: two at once gave the same
+# light as a single bake in every part (lost 0); three at once failed, because the graphics card gave up and all three bakes ended with nothing
+# written. So it is two. Do not raise it.
+COUNT = 2
 NO_CARD = ('prepare.py', 'export.py', 'check.py', 'sheet.py')
 BLENDER = '/Applications/Blender.app/Contents/MacOS/Blender'
 LOOK = 5

@@ -22,6 +22,8 @@ import { airPicture, getJson, getLight, getPicture, getShapes } from './read.js'
 const HERE = new URL('.', import.meta.url);
 const waiting = new Map();
 const tones = new Map();
+// a sheet rougher than this shows no bulb as a point: its gloss is too wide for that
+const DULL = 0.2;
 
 /** Fetches the files of a place for later. The browser keeps them, so loadPlace() is then quick. */
 export function nextPlace(url, options) {
@@ -135,7 +137,8 @@ class Place {
     const { kind, set, mat, geometry, live } = piece;
     let material;
     if (kind === 'glass') {
-      material = this.glass(this.row.materials[mat]);
+      // a live thing is drawn once, so its coloured glass darkens what is behind it and does not colour it
+      material = this.glass({ ...this.row.materials[mat], once: !!live });
     } else if (kind === 'picture' || kind === 'glow') {
       material = this.glow(set, mat, kind);
     } else {
@@ -151,6 +154,7 @@ class Place {
         this.scene.add(this.things[live]);
       }
       this.things[live].add(mesh);
+      mesh.renderOrder = kind === 'glass' ? 3 : 0;
       return;
     }
     mesh.matrixAutoUpdate = false;
@@ -267,7 +271,9 @@ class Place {
         }
       }
     });
-    return fixedSurface(m, u, { corners, paint, relief: !!row.relief, keyed });
+    // cloth has a sheen. In plain colours it is the fourth number of each corner
+    const sheen = paint ? +geometry.attributes.surface.array.some((v, i) => i % 4 === 3 && v > 2) : row.sheen || 0;
+    return fixedSurface(m, u, { corners, paint, relief: !!row.relief, keyed, sheen });
   }
 
   /** A thing that gives its own light: a lamp's bulb in one colour, or a surface with a picture of its own light. */
@@ -313,16 +319,19 @@ class Place {
   }
 
   /** A pane: clear from the front, a mirror from the side. shine is [roughness, coat] of a surface that only adds its reflections. */
-  glass({ tint, body, shine }) {
+  glass({ tint, body, shine, once }) {
     const m = new THREE.MeshStandardMaterial({
       color: '#ffffff', metalness: 1, roughness: shine ? shine[0] : 0.03, transparent: true, depthWrite: false, polygonOffset: !!shine, polygonOffsetFactor: -1,
     });
     m.premultipliedAlpha = true;
+    // light.js leaves it as it is when it belongs to a live thing
+    m.userData.glass = true;
     // stain() has already darkened what is behind coloured glass, so this pass only adds to it
     const clear = (tint[0] + tint[1] + tint[2]) / 3;
-    const stained = !!shine || Math.max(...tint) - Math.min(...tint) > 0.05;
+    const stained = !!shine || (!once && Math.max(...tint) - Math.min(...tint) > 0.05);
     // a pane has two faces, so it throws back more than one face does
     const faces = shine ? 1 + shine[1] : 1.4;
+    const points = !shine || shine[0] < DULL;
     m.onBeforeCompile = (shader) => {
       shineOfRoom(shader, this.light.u);
       bulbsInGlass(shader, this.light.u);
@@ -340,11 +349,11 @@ class Place {
           float side = 1.0 - abs(dot(normal, normalize(vViewPosition)));
           float back = min(1.0, (0.04 + 0.96 * pow(side, 5.0)) * ${faces.toFixed(3)} + ${body.toFixed(3)});
           vec3 off = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
-          outgoingLight += bulbs(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, off);
+          ${points ? 'outgoingLight += bulbs(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, off);' : ''}
           gl_FragColor = vec4(outgoingLight * back, ${stained ? '0.0' : `1.0 - (1.0 - back) * ${clear.toFixed(3)}`});`)
         .replace('#include <premultiplied_alpha_fragment>', '');
     };
-    m.customProgramCacheKey = () => `place glass ${clear} ${body} ${faces} ${stained}`;
+    m.customProgramCacheKey = () => `place glass ${clear} ${body} ${faces} ${stained} ${points}`;
     return m;
   }
 

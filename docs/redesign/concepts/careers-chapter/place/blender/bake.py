@@ -71,6 +71,35 @@ def draw_light(samples):
     return a
 
 
+def hanging_lamps(things, table):
+    """The shapes of the lamps that hang or stand free in the room: every shape whose box holds a lamp, such as a bulb and its shade.
+
+    The browser lays the picture all round on the walls, so a lamp in the middle of the room would shine in the wrong place on every pane.
+    A lamp less than 70 centimetres from a wall is in nearly the right place, and it stays.
+    """
+    low, high = table.get('room') or table['grid']
+    found = []
+    for lamp in lamps():
+        if lamp.data.type not in ('POINT', 'SPOT') or lamp.get('key'):
+            continue
+        at = lamp.matrix_world.translation
+        x, z = at.x, -at.y
+        if table.get('room_round'):
+            to_wall = (high[0] - low[0]) / 2 - math.hypot(x - (low[0] + high[0]) / 2, z - (low[2] + high[2]) / 2)
+        else:
+            to_wall = min(x - low[0], high[0] - x, z - low[2], high[2] - z)
+        if to_wall < .7:
+            continue
+        for thing in things:
+            corners = [thing.matrix_world @ Vector(c) for c in thing.bound_box]
+            box = [(min(c[i] for c in corners), max(c[i] for c in corners)) for i in range(3)]
+            # a thing larger than this is a table or a wall that stands round the lamp, and not its shade
+            small = max(b - a for a, b in box) < .9
+            if small and thing not in found and all(a - .04 < at[i] < b + .04 for i, (a, b) in enumerate(box)):
+                found.append(thing)
+    return found
+
+
 # ---- baking ---------------------------------------------------------------------------------------------------------------------
 
 def smooth(a, camera):
@@ -413,6 +442,36 @@ def flat_normals(materials):
                         material.node_tree.links.remove(link)
 
 
+def let_light_through(things):
+    """A bulb round a lamp is built with visible_shadow = False, so that it does not stop the light of its own lamp.
+
+    The thin shapes are joined, and a joined shape cannot keep that for one of its parts. So the material itself lets such light through,
+    if everything that has this material was built so.
+    """
+    open_, shut = set(), set()
+    for thing in things:
+        for slot in thing.material_slots:
+            if slot.material:
+                (shut if thing.visible_shadow else open_).add(slot.material)
+    for material in open_ & shut:
+        say(f'TAKE NOTE: {material.name} is on things that stop the light and on things that do not, so in the bake it stops the light')
+    for material in open_ - shut:
+        nodes, links = material.node_tree.nodes, material.node_tree.links
+        end = next((n for n in nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output), None)
+        if not end or not end.inputs['Surface'].links:
+            continue
+        own = end.inputs['Surface'].links[0].from_socket
+        path = nodes.new('ShaderNodeLightPath')
+        clear = nodes.new('ShaderNodeBsdfTransparent')
+        both = nodes.new('ShaderNodeMixShader')
+        links.new(path.outputs['Is Shadow Ray'], both.inputs[0])
+        links.new(own, both.inputs[1])
+        links.new(clear.outputs[0], both.inputs[2])
+        links.new(both.outputs[0], end.inputs['Surface'])
+    if open_ - shut:
+        say(f'{len(open_ - shut)} materials let the light of the lamps through')
+
+
 def bake(place, w):
     table = place.table
     state = w.get('state', place.states[0])
@@ -443,14 +502,21 @@ def bake(place, w):
         # the browser takes this picture for the walls of the room, so a large thing in the middle of the room is left out of it
         away = sorted_['glass'] + [o for o in everything if o.get('g') in table.get('env_hides', ())]
         hide(away)
+        # lamps are only made unseen, so that their shades still stop the light. PLACE['env_lamps'] = True leaves them in the picture
+        unseen = [] if table.get('env_lamps') else [o for o in hanging_lamps(everything, table) if o.visible_camera]
+        for thing in unseen:
+            thing.visible_camera = False
         save('env', all_round(table['env_at'], (-math.pi, math.pi), (-math.pi / 2, math.pi / 2), 1024, 256))
         hide(away, False)
-        say('the place all round is drawn')
+        for thing in unseen:
+            thing.visible_camera = True
+        say(f'the place all round is drawn, without the {len(unseen)} shapes of its hanging lamps')
 
     # ---- the thin shapes take the place of the built ones ----
     kept = set(done['outside_pictures'])
     # the glass stays where it is, because light that comes through coloured glass is coloured
     hide([o for o in sorted_['fixed'] if o.name not in kept] + sorted_['picture'])
+    let_light_through(sorted_['fixed'])
     made = {}
     for name, one in [*done['sets'].items(), ('corners', done['corners']), ('rest', done['rest']), *done['pictures'].items()]:
         if one is None:

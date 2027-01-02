@@ -17,7 +17,7 @@ python3 -I KIT/blender/run.py KIT/blender/export.py place=<place>/blender/build.
 
 `bake.py` is run once for each light state. `prepare.py` is run again after every change of the shapes, and then every state is baked again. `bake.py … only=floor,grid` bakes some parts again and keeps the rest. A bake can take longer than ten minutes, so start it in the background.
 
-Start every Blender job through `run.py`: a bake or a picture on the graphics card waits by itself until a slot is free, the job that has waited longest goes first, and `prepare.py`, `export.py`, `check.py` and `sheet.py` need no slot. There is one slot now (`COUNT` in `run.py`), because more than one bake at a time has not been shown to be safe.
+Start every Blender job through `run.py`: a bake or a picture on the graphics card waits by itself until a slot is free, the job that has waited longest goes first, and `prepare.py`, `export.py`, `check.py` and `sheet.py` need no slot. There are two slots (`COUNT` in `run.py`). On 1 January 2027 two bakes of the proof room at once gave the same light as a single bake in every part, and three at once failed: the graphics card gave up and none of the three wrote anything. Do not raise it.
 
 To look at a place and to check it:
 
@@ -50,6 +50,7 @@ node KIT/layout-export.mjs from=<layout.js> out=<place>/blender/layout.json
 | `env_at` | The point from which the reflections are drawn: the middle of the room at eye height |
 | `room` | The walls of the place, from the lowest to the highest corner, so that a shiny floor shows the window that stands beside it. Left out, the box of `grid` is used |
 | `room_round` | `True` for a round room. Half the width of `room` is then its radius, and reflections are worked out on a round wall |
+| `env_lamps` | `True` leaves the lamps that hang in the room in the picture of reflections. Left out, `bake.py` takes them out (see below) |
 | `env_hides` | The groups left out of the picture of reflections, such as a model table that stands where the picture is drawn from |
 | `back`, `far` | How far away the picture outside is drawn, in metres. Left out, it is 90. It must be less than the reach of the cameras (300) |
 | `live` | The live things that must be there, for `check.py` |
@@ -101,6 +102,19 @@ Two limits were set by the main session on 1 January 2027. `compare.mjs` passes 
 - Glass that came with a downloaded model is see-through only where its own picture or its transmission says so. Look at each such model in a picture.
 - The share of the key light is baked as a picture of its own for each set marked `flat`. Where the gloss of the sun or the moon falls is known there and is estimated everywhere else.
 - `prepare.py` turns a triangle that is seen only from behind and doubles one that is seen from both sides, so a thin sheet in a model needs no thickness.
+
+**Repaired on 2 January 2027.** The mean differences of the proof scene are now 2.73, 2.33 and 3.46 parts in 100 (they were 2.73, 2.32 and 3.46), with no more squares over 15 than before.
+
+- **Gloss on fixed surfaces** (`light.js`; nothing to do). A fixed surface now shows the gloss of the lamps in `place.json` that have a size, by its roughness. No shadow is worked out: a lamp gives no gloss where the surface is baked darker than that lamp alone would make it. A sheet of light (`AREA`) gives no gloss, because its size is not in `place.json`. A bulb is taken to hang in a shade, so its gloss is a quarter of its strength and ends towards the side. The bright middle of a highlight is therefore near to Cycles and not the same. The gloss of a low sun or moon, where the lamps are as strong as it, is found from the light measured through the air, and only inside `grid`.
+- **Sheen of cloth** (`export.py`, `light.js`; export again). `kit.new(…, sheen=…)` is now drawn. Before, it was lost, and a carpet seen from the side was too dark.
+- **Lamps in the reflections** (`bake.py`; bake again, `only=env` is enough). The shapes round a bulb or a spot lamp more than 70 centimetres from the walls are left out of the picture of reflections, because they shone in the wrong place on every pane. They still stop light. The bulbs are drawn in the glass by `place.js`.
+- **Bulbs that stopped their own light** (`bake.py`; bake again). A bulb built with `visible_shadow = False` lost that when the shapes were joined, and stopped the lamp inside it. In Orbit Rescue's room this took about a third of the light from one wall. It holds only if nothing else has the bulb's material; if something has, `bake.py` says so.
+- **Bulb points on dull sheets** (`place.js`; nothing to do). A self-lit sheet with a roughness of 0.2 or more shows no hard points.
+- **Live glass** (`light.js`, `place.js`; nothing to do). It is see-through. Coloured live glass darkens what stands behind it and does not colour it.
+- **Glass seen from behind** (`kit.pane()`; draw the stills again, and bake again at the next chance). In Cycles the far side of a dome was a mirror. Stills made before this repair show that mirror, and the browser is the one that is right.
+- **Unseen faces** (`prepare.py`; prepare and bake again, only if something is wrong). Very small shapes are judged correctly, and a self-lit sheet of `pictures` that faces away is turned. The proof scene came to 49,515 baked triangles in place of 68,365, and looks the same from both cameras.
+
+The gloss of the lamps costs time. With other work on the graphics card, one picture of the proof scene at night took 5.1 ms in place of 4.4, and of Orbit Rescue's room 10.0 in place of 9.5. It has not been measured on a quiet machine.
 
 ## The files
 

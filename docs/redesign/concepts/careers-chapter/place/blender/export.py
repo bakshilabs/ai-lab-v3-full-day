@@ -72,6 +72,13 @@ def shine_through(material, name):
     return undo
 
 
+def sheen_of(name):
+    """How much of the pale down of cloth a material has. The browser draws it, because no baked light holds it."""
+    material = bpy.data.materials.get(name)
+    main = next((n for n in material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if material else None
+    return round(float(main.inputs['Sheen Weight'].default_value), 3) if main else 0.0
+
+
 def surface(name, row, size, low, relief):
     """The pictures of one material: its colour, and its relief with its roughness and its metal."""
     material = bpy.data.materials[name]
@@ -150,6 +157,8 @@ def make_surfaces(place, done):
         entry = {'map': write(full, f'm-{file}.webp', 84, alpha is not None), 'veil': veil, 'rough': round(float(rough.mean()), 3), 'metal': round(float(metal.mean()), 3),
                  'coat': round(row['coat'], 2), 'scale': row['scale'], 'low': [float(v) for v in low] if row.get('moved') else [0, 0],
                  'cut': alpha is not None}
+        if sheen_of(name) > .01:
+            entry['sheen'] = sheen_of(name)
         if glow is not None:
             # a bulb painted on a downloaded model. The wire in a bulb is thinner than a dot, so it must be very bright to be seen
             strength = bpy.data.materials[name].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value
@@ -266,7 +275,7 @@ def split_by_material(raw, name, one, rows, surfaces, lights=None, **more):
     """Draws all the plain colours of a set at once, and each photographed surface by itself."""
     flat = np.array([rows[m]['kind'] in ('flat',) for m in one['mats']])
     colours = np.array([srgb(np.clip(np.array(rows[m].get('colour', (1, 1, 1))), 0, 1)) for m in one['mats']])
-    shine = np.array([(rows[m].get('rough', .5), rows[m].get('metal', 0), rows[m].get('coat', 0)) for m in one['mats']])
+    shine = np.array([(rows[m].get('rough', .5), rows[m].get('metal', 0), rows[m].get('coat', 0), sheen_of(m)) for m in one['mats']])
     of_point = np.zeros(len(one['v']), np.int32)
     # a point belongs to one material only, because materials are pieces of their own before they are joined
     of_point[one['f'].ravel()] = np.repeat(one['which'], 3)
@@ -369,6 +378,8 @@ def export(place):
     # the room is not needed for this, and without it every surface is baked at once
     for thing in scene.objects:
         thing.hide_render = True
+    # export.py takes no slot, so it must not draw on the graphics card: beside two bakes, surfaces came out black (Ocean Robotics Lab, 2 Jan 2027)
+    bake.kit.use_card(False)
     surfaces = make_surfaces(place, done)
     info['materials'] = surfaces
     for name, row in done['rows'].items():
