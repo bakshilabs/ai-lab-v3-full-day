@@ -14,7 +14,7 @@ import { lines as cardLines, PART, list, cap } from '../../base/evidence.js';
 import { READINGS, NEXT_MORNING, TESTED_TO, covers } from '../../base/wind-model.js';
 import { covers as hatchCovers, isHatchRun, SHOWS, WAIT_MINUTES, WAIT_SECONDS } from '../../base/hatch-model.js';
 import { THREE, view, QS, SPEED, sfx as sfx0, AT, B, K, gus, priya, wen, imani, tick, zara, tomas, layer, el, tickers, go, DS, dsk, PAUSE, probe, VIEW, TURN, turnTick,
-  beacon, crewBeacon, hatchRun, pressHatch, padPicture, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, FLAME, CREW, crewWrap, amb, liftRoom, trailPoint, column, plume, gust, lawnDawn, sunBack } from './scene.js';
+  beacon, crewBeacon, hatchRun, pressHatch, padPicture, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, FLAME, CREW, crewWrap, amb, liftRoom, trailPoint, column, plume, gust, lawnDawn, sunBack, FRAME, CAMFIT, glow } from './scene.js';
 import { setSpeed } from '../../../engage/base.js';
 import { hold as holdDown } from '../../../engage/hand.js';
 import { hum as rising } from '../../../engage/sound.js';
@@ -286,7 +286,11 @@ keyB.innerHTML = '<svg viewBox="0 0 64 40" width="64" height="40" aria-hidden="t
 const wenHand = el('div', 'tm-hand'); wenHand.setAttribute('aria-hidden', 'true'); wenHand.hidden = true; wenHand.innerHTML = '<i class="sleeve"></i><i class="palm"></i><i class="thumb"></i>'; desk.append(wenHand);
 const KEY = { h: null, mine: false, wen: false, tone: null };
 function keyDraw() { keyB.classList.toggle('down', KEY.mine || KEY.wen); keyB.classList.toggle('held', KEY.wen && !KEY.mine); keyB.classList.toggle('next', !KEY.mine && !KEY.wen); if (!KEY.mine && KEY.tone) { KEY.tone.stop(); KEY.tone = null; } }
-function keyOn() { KEY.mine = KEY.wen = false; keyB.hidden = false; wenHand.hidden = true; wenHand.classList.remove('on'); const b = bubble('wen', KEY_WORDS); b.classList.add('key'); b.dataset.at = '[872, 328]'; placeAll();
+// engagement review C, Rocket Base: for the last ten seconds Wen steps out from behind the wind board, which goes away, so that her face, her bubble and her sleeve are seen together. wenOut(false) puts everything back
+const WEN_IN = { x: FRAME.wen.head[0], ring: AT_ST.wen.ring, name: AT_ST.wen.name }; let wenK = 0;
+function wenOut(on) { const at = (k) => { const x = WEN_IN.x + (936 - WEN_IN.x) * k; FRAME.wen.head[0] = FRAME.wen.foot[0] = x; CAMFIT.w = 0; AT_ST.wen.ring = [x, WEN_IN.ring[1], WEN_IN.ring[2]]; placeAll(); }; layer.classList.toggle('wen-out', on); if (NAME.wen) NAME.wen.style.visibility = on ? 'hidden' : '';   // her bubble names her, and her hand would lie over the word
+  if (!on) { if (wenK) { wenK = 0; at(0); TURN_TO.wen = 0; } return; } wenK = 1; TURN_TO.wen = 1; ptw(0.7, (q) => { if (wenK) at(1 - (1 - q) ** 2); }, true); }
+function keyOn() { says([]); KEY.mine = KEY.wen = false; keyB.hidden = false; wenHand.hidden = true; wenHand.classList.remove('on'); const b = bubble('wen', KEY_WORDS); b.classList.add('key'); b.dataset.at = '[872, 328]'; placeAll();
   KEY.h = holdDown({ view, sec: 5, autoSec: 5, sound: false, hit: (e) => keyB.contains(e.target) && !KEY.wen, next: () => keyB.classList.contains('next'), onHint: (k) => { keyB.style.translate = k ? `0 ${Math.round(k * 80)}px` : ''; },
     onProgress: () => { if (!KEY.mine) { KEY.mine = true; sfx('clunk'); keyDraw(); } }, onRelease: () => { KEY.mine = false; keyDraw(); } }); keyDraw(); }
 keyB.addEventListener('click', (e) => { e.stopPropagation(); if (KEY.h && !KEY.wen) KEY.h.auto(); });
@@ -564,7 +568,7 @@ async function launch() { S.phase = 'launch'; setStep('go'); S.noPress = true; u
   // the last count: to 10 at speed, then the last ten figures each one real second, very large on the wall
   breath({ sec: 0.4 }); S.running = true; setStep('last-count'); setClock(S.n, ''); updateNext();
   if (S.n > 10) await countTo(10, 4, true);
-  clockEl.classList.add('big'); amb('murmur', 0.0001, 0.6); says([WD.tenSeconds]); music({ mood: 'alone', sec: 0.3 }); music({ layer: 'pulse', on: true, sec: 1 }); music({ layer: 'shaker', on: false });
+  clockEl.classList.add('big'); amb('murmur', 0.0001, 0.6); says([WD.tenSeconds]); wenOut(true); glow(0.1); music({ mood: 'alone', sec: 0.3 }); music({ layer: 'pulse', on: true, sec: 1 }); music({ layer: 'shaker', on: false });
   for (let n = 10; n >= 1; n--) { setClock(n); clockEl.querySelector('.time').textContent = String(n); sfx('beep'); if (n === 5) keyOn(); if (n === 6) { sfx('hiss'); padSteam(30, 1); } if (n === 3) { sfx('rumble'); amb('engine', 0.08, 1); } await ptw(1, (q) => { if (n <= 5) keyCount(n - q); if (n <= 6) padSteam(2, 0.6 + (6 - n) * 0.1); if (n <= 3) setFlame(0.3 + (3 - n + q) * 0.22); }, true); }
   keyOff(); setClock(WD.clock.lift); clockEl.classList.add('lift'); S.running = false; for (const g of goMarks.splice(0)) g.remove();
   await liftOff(); }
@@ -584,11 +588,11 @@ async function liftOff() { PX0 = K.root.position.x; S.noPress = true; setStep('l
   let stood = false;
   await viewTw(0, 4, (q) => { rise(ROOM_RISE * q * q); padSteam(STEAM[0], STEAM[1]); if (q > 0.3 && !stood) { stood = true; call(gus, 'cheer'); call(priya, 'cheer'); call(wen, 'cheer'); sfx('ring'); } }, true);
   // second, from the open grass south of the base, among the crowd (round 3)
-  layer.classList.remove('lifting'); setView('lawn'); FLAME.size = LAWN_FLAME; says([WD.lift[1]]);
+  layer.classList.remove('lifting'); setView('lawn'); wenOut(false); FLAME.size = LAWN_FLAME;
   // (engagement round, item RB-3) the light comes first: for one second the flame and its light on the crowd grow in silence and the shadows lengthen. Then the roar reaches them
   B.setWind(0); gust(0); VIEW.shake = 0; amb('engine', 0.0001, 0.12); amb('hum', 0.0001, 0.12); music({ layer: 'pulse', on: false, sec: 0.2 });
   { const light = (q) => { setFlame(0.12 + 0.88 * q); lawnDawn(q); rise(LAWN_RISE[0]); plume(true); trail(0); }; if (FREEZE === undefined) await ptw(1, light, true); else light(1); }
-  amb('engine', 0.22, 0.15); amb('hum', 0.05, 0.3); sfx('rumble'); sfx('whoosh'); B.setWind(1); gust(1); if (B.gulls) call(B.gulls, 'lift', 6); jolt(cam, { strength: 3 }); VIEW.shake = 0.6;
+  amb('engine', 0.22, 0.15); amb('hum', 0.05, 0.3); sfx('rumble'); sfx('whoosh'); says([WD.lift[1]]); B.setWind(1); gust(1); if (B.gulls) call(B.gulls, 'lift', 6); jolt(cam, { strength: 3 }); VIEW.shake = 0.6;
   await viewTw(1, 4, (q) => { const h = LAWN_RISE[0] + q * (LAWN_RISE[1] - LAWN_RISE[0]); rise(h); padSteam(LAWN_STEAM[0], LAWN_STEAM[1]); if (LAWN_COL[0]) column(LAWN_COL[0], LAWN_COL[1]); plume(true); trail(LAWN_TRAIL ? Math.max(0, h - 2) / 260 : 0); }, true);
   // third, from the same place on the grass, looking up: Kestrel climbs straight on and out of the top of the picture (round 3)
   setView('beach'); FLAME.size = BEACH_FLAME; setFlame(1); says([WD.lift[2]]); VIEW.shake = 0;

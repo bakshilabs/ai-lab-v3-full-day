@@ -116,7 +116,7 @@ export function makeWorld({ flag = 'stripes', flagColour = '#ec6a52', cam: camOv
   const shipsIn = () => { if (!sweep.at || sweep.k < 0.3) return []; const [px, py] = toView(sweep.at); return [0, 1].filter((i) => { const S = SHIPS2[i], e = [-1, 1].map((q) => toView(S.g.localToWorld(new THREE.Vector3(q * S.half, 1.5, 0)))), dx = e[1][0] - e[0][0], dy = e[1][1] - e[0][1], k = clamp(((px - e[0][0]) * dx + (py - e[0][1]) * dy) / (dx * dx + dy * dy || 1)); return Math.hypot(e[0][0] + dx * k - px, e[0][1] + dy * k - py) < 46; }); };
   const shipAnswers = (i) => { if (!SHIPS2[i].glow) lampOn(SHIPS2[i]); SHIPS2[i].lit = 1; };
   // the lighthouse answers: its beam sweeps round once, quickly
-  let spinT = -9; const answerLight = () => { spinT = performance.now() / 1000; };
+  let spinT = -9; const answerLight = () => { spinT = performance.now() / 1000; }, lightToSea = () => { port.lighthouse.userData.hold = -Math.PI / 2; };   // in the last picture its beam stands out to sea, away from the hospital
 
   // ---- the two blue lamps across the river: one on a roof beside the hospital, one far inland ------------------------------------------------
   const blue = [[-62, 5.4, -12, 1.0], [-150, 30, -40, 3.4]].map(([x, y, z, sc]) => { const g = group(s.g, x, y, z); g.scale.setScalar(sc);
@@ -143,5 +143,5 @@ export function makeWorld({ flag = 'stripes', flagColour = '#ec6a52', cam: camOv
   const rectOf = (o) => { box3.setFromObject(o); const xs = [], ys = []; for (const x of [box3.min.x, box3.max.x]) for (const y of [box3.min.y, box3.max.y]) for (const z of [box3.min.z, box3.max.z]) { const [a, b] = toView([x, y, z]); xs.push(a); ys.push(b); } return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
   const headOf = (o) => { box3.setFromObject(o); const c = new THREE.Vector3(); box3.getCenter(c); return toView([c.x, box3.max.y, c.z]); };
   const stationTop = () => { const v = new THREE.Vector3(); station.localToWorld(v.set(0, 1.25, 0)); return toView(v); };
-  return { s, port, cast, extra, marla, finn, anchor, beacon, kitti, otter, station, mg, leave, flash, answerLight, sweepTo, shipsIn, shipAnswers, ships: SHIPS2.length, lampWorld, blue, blueOn, toView, rectOf, headOf, stationTop, faceTo, E, get leaveK() { return leaveK; } };
+  return { s, port, cast, extra, marla, finn, anchor, beacon, kitti, otter, station, mg, leave, flash, answerLight, lightToSea, sweepTo, shipsIn, shipAnswers, ships: SHIPS2.length, lampWorld, blue, blueOn, toView, rectOf, headOf, stationTop, faceTo, E, get leaveK() { return leaveK; } };
 }

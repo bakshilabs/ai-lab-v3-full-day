@@ -84,3 +84,15 @@ To run on other ports and on a slow machine, `--port` was added to the scripts o
 - The bursts in Nook's Clue Chain are drawn by the browser's own animations. The proof script makes them follow the held clock so that they can be pictured.
 - The game was not played on the built site, and not at 1366 by 768.
 - A change to the start of Sensor Vision's wave, so that the nearest machine answers sooner, was made after most of the levels' plays. OS-5 was run again after it in normal movement, and so were the joined levels 4 and 5 and the ending.
+
+## Review repairs
+
+These repairs follow `docs/redesign/engagement/review/REVIEW-C.md`. Each was looked at in a new picture with the glow on.
+
+- **The sugar flower no longer crosses Juno's face.** It leaves from the top corner of the box that is furthest from her head, and its arc stays below her chin, in the garden and in the kitchen (`levels/1-cake-smuggler/feel.js`).
+- **A lamp can be seen in the Sun Room.** A small lamp hangs above the table. It is dark before the surprise and lights with the room, so that Florence's sentence W-OS-1 stays true. It is clear of the faces and of "SURPRISE!" (`levels/5-surprise-countdown/level.js`).
+- **The light rises to its full strength,** and the confetti is in the colours of the party and not in yellow.
+
+Left as they are, because the review gives no exact change: the large party hat, the lanterns outside the picture, the bend of the thread, the flower's place in the tubes and the pod, and the white words on the cream wall. No music was added.
+
+`engage.mjs` was run whole again after the repairs, in normal movement and with less movement. There were no page errors. With less movement the two music checks after levels 4 and 5 failed at first, because the script clicked a gift tag and opened a level. The script now clicks an empty part of the garden, and the music part passes in both ways.

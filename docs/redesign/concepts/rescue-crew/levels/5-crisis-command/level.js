@@ -45,7 +45,7 @@ const W = {
   towerNow: 'When you are ready, the button under the clock takes you up to the tower.',                                                         // NEW-WORDS (from p4)
   w10: 'Nothing happens there, but a room with a fluttering flag has something waiting in it.',                                                  // W10
   switchSay: 'Click the big switch on the desk to see how the valley looks tonight.',   // W-RC-1 (../../../../engagement/WORDS-WRITTEN.md)
-  windowsSay: 'Now you can see the valley from the tower, and a window comes on for each of the twelve decisions.',   // WORDS-WRITTEN, proud test round 2, item 2
+  windowsSay: 'Now look out over the valley. A window lights up in each place where things went well tonight.',   // docs/redesign/engagement/review/WORDS-WRITTEN.md, W-R-RC-1
   back: 'Back to the whole station', quarter: 'Let a quarter of an hour pass', tower: 'See the evening from the tower',
   go: 'Go ahead', look: 'Look first', change: 'Change it', waiting: 'Waiting for a look',
   soundQ: 'Tally’s plan looks right to me. What would you change?', hold: 'Hold it back for now', goafter: 'Let it go ahead after all',
@@ -340,17 +340,13 @@ function stamp(k, kind) { const sl = SL[k]; closeSlip(); closeBig(); SOUND.flump
   const who = P[ROOM_WHO[sl.room]]; if (who) { who.nod(); const was = sl.room === 'call' ? 'write' : sl.room === 'map' ? 'point' : 'hold'; who.pose(sl.room === 'call' ? 'mug' : 'point'); setTimeout(() => who.pose(was), 1600); }
   if (sl.room === 'deck' && kind !== 'change') { X.setVehicle('scout', 0.04); setTimeout(() => X.setVehicle('scout', X.where.scout > 0.5 ? 1 : 0), 900); SOUND.hum(); }
   if (sl.room === 'call') SOUND.click();
-  const a = ST.A[k]; sendOut(k, kind); say([(k === 'b' || k === 'h') && a.final === 'go' ? W.plough : ST.q >= 6 ? W.towerNow : W.p4]);
+  const a = ST.A[k]; say([(k === 'b' || k === 'h') && a.final === 'go' ? W.plough : ST.q >= 6 ? W.towerNow : W.p4]);
   writeDaybook(); drawRoom(); backDraw(); }
-// a stamped slip sends its vehicle out (RC-6): a small window at the top of the picture shows the garage from the yard. The door rolls up in 0.4 seconds,
-// its light falls on the snow, and the vehicle drives past in 1 second. Slips that are stamped quickly send their vehicles one after another, 0.5 seconds apart.
+// the vehicles leave when the quarter passes (RC-6, as the engagement review C recommends): then a small window at the top of the picture shows the garage from the yard. The
+// door rolls up in 0.4 seconds, its light falls on the snow, and the vehicle drives past in 1 second. The vehicles of that quarter go one after another, 0.5 seconds apart.
 // Nothing else is changed by it: the quarters, the record and the place where each vehicle stands are the game's own, as before
 const gar = { list: [], t: 0, next: 0, shown: 0 }; const garW = el('div', 'cc-garage'); garW.hidden = true; garW.append(X.garagePic); box.append(garW);
-function vehicleOf(k, kind) { const a = ST.A[k], f = a.final;
-  if (kind === 'look') return ['c', 'e'].includes(k) || (SL[k].look && SL[k].look.kind === 'photo') ? 'scout' : null;
-  if (k === 'a') return f === 'nosend' ? null : 'trundle'; if (k === 'b') return 'plough'; if (k === 'c') return ['go', 'send'].includes(f) ? 'truck' : null; if (k === 'd') return 'van'; if (k === 'e') return f === 'truck' ? 'truck' : null;
-  if (k === 'h') return ['go', 'goafter'].includes(f) ? 'plough' : null; if (k === 'i') return f === 'go' ? 'truck' : f === 'plough' ? 'plough' : null; if (k === 'k') return ['go', 'search'].includes(f) ? 'truck' : null; return null; }
-function sendOut(k, kind) { const v = vehicleOf(k, kind); if (!v || X.where[v] > 0.5) return; const at = Math.max(gar.t, gar.next); gar.next = at + 0.5; gar.list.push({ v, at }); gar.shown++; }
+function sendOut(v) { const at = Math.max(gar.t, gar.next); gar.next = at + 0.5; gar.list.push({ v, at }); gar.shown++; }
 function garageTick(d) { if (!gar.list.length) return; gar.t += d; const few = reduced(), shows = [];
   for (const q of [...gar.list]) { const u = gar.t - q.at; if (u < 0) continue; if (!q.said) { q.said = true; if (q.v !== 'scout') { sfx('ratchet'); setTimeout(() => SOUND.purr('task'), 400 / SPEED); } else SOUND.hum('task'); }
     if (u > 1.75) { gar.list.splice(gar.list.indexOf(q), 1); continue; } const k = clamp((u - 0.4) / 1, 0, 1); shows.push({ v: q.v, door: few ? 1 : clamp(u / 0.4, 0, 1), k: few ? 0.5 : k * k * (2 - k) }); }
@@ -394,7 +390,7 @@ async function passQuarter(bySelf = false, cut = false) { layer.classList.add('c
 async function quarterPasses(bySelf, cut) { ST.warned = false; ST.passing = true; ST.step = 'passing'; drawStation(); drawPause(); point(null); bubbleHide(); if (bySelf) say(cut ? [W.passed, W.cut] : [W.passed]);
   const from = ST.q, to = ST.q + 1, began = Q[from] + ST.min, dur = ST.repeat ? 2 : 4, list = trips(); busy(true);
   const moving = ['plough', 'truck', 'van', 'trundle', 'scout'].map((v) => ({ v, a: awayAt(list, v, from) ? 1 : 0, b: awayAt(list, v, to) ? 1 : 0 })).filter((m) => m.a !== m.b);
-  for (const m of moving) { if (m.v !== 'scout' && m.v !== 'trundle') SOUND.puff(); else SOUND.hum(); }
+  for (const m of moving) { if (m.v !== 'scout' && m.v !== 'trundle') SOUND.puff(); else SOUND.hum(); if (m.b) sendOut(m.v); }
   if (IDS.some((k) => SL[k].room === 'call' && ST.A[k].final && ST.A[k].qa === from)) { P.sam.pose('mug'); SOUND.click(); }
   const newRooms = IDS.filter((k) => SL[k].q === to).map((k) => SL[k].room);
   if (newRooms.length) X.tallyAt(X._tallyRoom || 'call');
@@ -450,7 +446,7 @@ async function toTower() { if (ST.step !== 'last') return; C.moveOn++; acted(); 
   // a held breath, and then the one great switch on the desk is the next press; after 6 seconds without a press it is thrown by itself
   hushed(0.5); const h0 = s.hemi.intensity; await breath({ sec: 0.8, music: false, dim: (k) => { s.hemi.intensity = h0 * (1 - 0.35 * k); } }); await bigSwitch(); P.ife.nod();
   // the camera looks out over the valley in the blue evening, and the twelve places show what happened, in the order of the clock
-  busy(true); say([W.windowsSay]); quietFor(Infinity); await toCam(resultCam(), 1); X.desk.visible = false;   /* the switch has done its work: nothing yellow stays in the tower that cannot be pressed */
+  busy(true); say([W.windowsSay]); quietFor(Infinity); await outOfTower(h0); X.desk.visible = false;   /* the switch has done its work: nothing yellow stays in the tower that cannot be pressed */
   const lit = lightValley(R); V.setCentre(resultCam().at ? [resultCam().at[0], resultCam().at[2]] : [0, 0], 70); ST.step = 'result';   // round 2 item 6: the band while the windows come on
   const r = { R, answers: dayAnswers(), A: JSON.parse(JSON.stringify(ST.A)), counts: { onTime: R.onTime, late: R.late, wrong: R.wrong.length } }; ST.tries.push(r); ST.shown = ST.tries.length - 1;
   writeRecord(r); await showPlaces(r, false, lit); busy(false);
@@ -458,6 +454,12 @@ async function toTower() { if (ST.step !== 'last') return; C.moveOn++; acted(); 
   await hold([resultSentence(R)], HOLD); showMarks(r); }
 // the result's view: from the valley camera's side, nearer, aimed at the middle of the twelve places
 let RC = null;
+// engagement review C, Rescue Crew, number 3: the camera does not fly out through the tower's roof. The light dips for 0.2 seconds, the picture cuts to a place outside the tower's
+// windows that looks out over the valley, and the rest of the second is a glide from there to the view of the whole valley
+async function outOfTower(h0) { const c = resultCam(), e = new THREE.Vector3(...c.eye), f = new THREE.Vector3(...c.at).sub(e).setY(0).normalize(), t = new THREE.Vector3(...X.CAMS.tower.eye), side = new THREE.Vector3(-f.z, 0, f.x);
+  const dip = (k) => { s.hemi.intensity = h0 * (1 - 0.65 * k); }; await tw(0.1, dip);
+  const eye = t.clone().addScaledVector(side, 6).addScaledVector(f, -1), at = eye.clone().addScaledVector(f, 40).setY(eye.y - 9);
+  await toCam({ eye: eye.toArray(), at: at.toArray(), fov: c.fov }, 0.01); await tw(0.1, (k) => dip(1 - k)); s.hemi.intensity = h0; await toCam(c, 0.8); }
 function resultCam() { if (RC) return RC; const c = new THREE.Vector3(); for (const k of IDS) c.add(placeV(k)); c.multiplyScalar(1 / IDS.length);
   const v = X.CAMS.valley, d = new THREE.Vector3(v.eye[0] - v.at[0], v.eye[1] - v.at[1], v.eye[2] - v.at[2]).normalize();
   let far = 0; for (const k of IDS) far = Math.max(far, placeV(k).distanceTo(c));
@@ -622,7 +624,7 @@ const targets = new Proxy({}, { get(o, key) { const [a, b] = String(key).split('
   return null; } });
 window.rescue = { get step() { return ST.step; }, counts: C, targets, state: ST, part: PART, record: () => record.get('command'), clock: () => clock(ST.q < 6 ? Q[ST.q] + ST.min : END), quarterLen, setQuarter: (sec) => { ST.quarterSec = sec; },   // setQuarter: a slow machine plays the sample path with longer quarters
   florence: () => $('say').innerText, bubble: () => (bub.hidden ? '' : bub.innerText), cards: () => (cards.hidden ? '' : cards.innerText), marks: () => (marks.hidden ? '' : marks.innerText),
-  result: () => (ST.R ? { onTime: ST.R.onTime, late: ST.R.late, wrong: ST.R.wrong.length, pop: clock(ST.R.pop), marks: ST.R.marks } : null), answers: () => dayAnswers(), where: () => ({ ...X.where }), sent: () => gar.shown, sendThree: () => { ST.A.b.final = ST.A.a.final = ST.A.d.final = 'go'; for (const k of ['b', 'd', 'a']) sendOut(k, 'go'); }, garageOn: () => !garW.hidden, garageNow: () => gar.list.map((q) => q.v), lit: () => C.lit, thrown: () => C.thrown };
+  result: () => (ST.R ? { onTime: ST.R.onTime, late: ST.R.late, wrong: ST.R.wrong.length, pop: clock(ST.R.pop), marks: ST.R.marks } : null), answers: () => dayAnswers(), where: () => ({ ...X.where }), sent: () => gar.shown, sendThree: () => { for (const k of ['b', 'd', 'a']) { ST.A[k].final = 'go'; ST.A[k].qa = ST.q; } drawStation(); }, garageOn: () => !garW.hidden, garageNow: () => gar.list.map((q) => q.v), lit: () => C.lit, thrown: () => C.thrown };
 
 // ---- the start, and the address of each step (?at=) for single pictures -------------------------------------------------------------------------------------
 fit(); drawStation(); setScene(s); start(); setTimeout(() => { fit(); }, 100);

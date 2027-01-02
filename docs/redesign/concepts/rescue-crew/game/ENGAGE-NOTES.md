@@ -40,3 +40,17 @@ The contact sheet is `pictures/engage/sheet.jpg`. The whole play's sheet is `pic
 - In RC-1, 11 of the 12 places lit in the evening that was played. An evening with every place dark or every place lit was not pictured.
 - Only 1280 by 720 was played.
 - Speed on a classroom computer was not measured. While the garage window is open, the scene is drawn twice for each frame for about two seconds.
+
+## Review repairs
+
+These repairs follow `docs/redesign/engagement/review/REVIEW-C.md`. Each was looked at in a new picture with the glow on.
+
+- **Scout's meeting with the family is kept at a child's eye height.** The picture buttons, the battery, the caption and the decision buttons are hidden while the camera is low, the one tree in front of the family is hidden, Maple leaps to 0.3 and not 0.55, and she lands beside Tobi. The tree comes back after the camera has risen. `?family=above` still gives the old view (`levels/2-search-drone/level.js`).
+- **A vehicle leaves when the quarter passes,** and not when the slip is stamped, so that the picture agrees with Florence's sentence. Several vehicles leave half a second apart (`levels/5-crisis-command/level.js`).
+- **The camera no longer falls through the tower.** The light dips, the camera stands outside the tower, and it glides to the valley.
+- **Florence says W-R-RC-1** when the great switch is thrown.
+- **Smaller things:** the telescope is a dark brown brass and not yellow, the blown snow in Search Drone is pale blue, and the ring that fills stays round the ring of the place and does not follow the pointer.
+
+Left as they are, because the review gives no exact change: the plough's own snow, the hidden chain, the bird and the gentle wave.
+
+`engage.mjs` was run whole again after the repairs, in normal movement and with less movement, with 0 faults and 0 page errors. The script now presses the quarter before it looks for a vehicle.

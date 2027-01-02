@@ -39,3 +39,17 @@ The flight home that the child flies, the chase camera and the ridden escape wer
 ## Not proved
 
 Nobody has heard the sounds or the music, and nobody has seen the movement at full speed: this machine has no graphics card. The pictures were taken with the page's own clock moved on by hand.
+
+## Review repairs
+
+These repairs follow `docs/redesign/engagement/review/REVIEW-C.md`. Each was looked at in a new picture with the glow on.
+
+- **Kestrel can be seen at the lift-off.** From the lawn and the beach the glow is 0.06 and not 0.32, and the pad's four floodlights stand at a twenty-fifth of their strength. The floodlights were what burnt the white paint and the tall building to plain white. Both go back when the view is the room again (`levels/5-t-minus-60/scene.js`, `floodK`).
+- **Florence's band is emptied at five,** when the key appears, and "Kestrel is climbing" waits until the roar begins.
+- **Wen stands out from behind the wind board for the last ten seconds.** The board fades away, her bubble points up at her and her hand comes from her side. The word "Weather" is hidden for those seconds, because her hand would lie over it. All of it is put back afterwards (`wenOut` in `levels/5-t-minus-60/level.js`).
+- **The magnets are grey while the table shakes** in Shake Test, because they cannot be pressed then.
+- **The opening picture shows the whole plunger,** because the camera's picture is moved up a little (`levels/0-opening/lawn.js`).
+
+Wen's face is a little dull in her new place, because she stands outside the light of the room's lamps. It can be read. A lamp for her would be a design decision.
+
+`engage.mjs` was run whole again after the repairs, in normal movement and with less movement, with 0 faults and 0 page errors. After the last whole run in normal movement the word "Weather" was hidden and the hand moved onto the key; those two were checked with `--only RB-2 --half` and in the whole run with less movement.

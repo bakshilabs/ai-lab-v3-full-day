@@ -224,14 +224,14 @@ const blow = { in: 0, n: 0, sway: 0, trees: [], at: null, mark: 0 };
 function blowSnow(t, d) { const on = (ST.holding || ST.lowing) && !ST.low && ST.at && ST.lowK < 0.72;
   if (on) { const m = MARKS[ST.at].base; blow.in -= d; blow.at = V3(m[0], H(m[0], m[1]) + 0.1, m[1]);
     if (blow.mark !== ST.at) { blow.mark = ST.at; blow.trees = V.trees.near(m[0], m[1], 4); blow.in = 0; }
-    if (blow.in <= 0) { blow.in += 0.4; blow.n++; life.bursts.ring('snow', blow.at, { radius: 0.5 + 1.5 * clamp(ST.lowK / 0.7, 0, 1), sec: 0.4, unit: unitFor(cam, blow.at, view) }); } }
+    if (blow.in <= 0) { blow.in += 0.4; blow.n++; life.bursts.ring('snow', blow.at, { colour: ['#9cc4e6', '#b9d7ee', '#7fb0da'], radius: 0.5 + 1.5 * clamp(ST.lowK / 0.7, 0, 1), sec: 0.4, unit: unitFor(cam, blow.at, view) }); } }
   const want = on && !reduced() ? 1 : 0; blow.sway += clamp(want - blow.sway, -d / 0.3, d / 0.3);
   if (blow.trees.length) { const a = 5 * Math.PI / 180 * blow.sway; blow.trees.forEach((tr, i) => V.trees.lean(tr, Math.sin(t * 7 + i * 1.7) * a, Math.cos(t * 6 + i) * a)); if (!on && blow.sway <= 0) { blow.trees.forEach((tr) => V.trees.lean(tr, 0, 0)); blow.trees = []; } }
   if (!on && !blow.trees.length) blow.mark = 0; }
 s.tick = (t, dt) => {
   V.tick(t, dt * rate, cam.position); X.tick(t, dt * rate); paced(dt * SPEED * rate); blowSnow(t, dt * SPEED);
   // the hold: the ring round the pointer fills in 1.5 seconds and Scout comes down while the button is held, and only then
-  if (ST.holding) { ST.lowK = Math.min(1, ST.lowK + dt * SPEED / 1.5); holdRing.style.setProperty('--k', ST.lowK.toFixed(3)); if (ST.lowK >= 1) becomeLow(); }
+  if (ST.holding) { ST.lowK = Math.min(1, ST.lowK + dt * SPEED / 1.5); holdRing.style.setProperty('--k', ST.lowK.toFixed(3)); holdAt(); if (ST.lowK >= 1) becomeLow(); }
   else if (!ST.low && !ST.lowing && !ST.demo && ST.lowK > 0 && ST.step === 'over') ST.lowK = Math.max(0, ST.lowK - dt * SPEED / 0.5);
   if (ST.cam === 'hover' && ST.hover) { const k = ease(ST.lowK), fc = X.flyCam(ST.hover.pos, ST.hover.dir), lc = X.lowCam(ST.at); X.setCam(X.mix(fc, lc, k));
     const low = lc.eye.clone().add(V3(-ST.hover.dir[0] * 1.5, 1.6, -ST.hover.dir[1] * 1.5)); X.setScout(ST.hover.pos.clone().lerp(low, k), ST.hover.dir); }
@@ -336,8 +336,9 @@ function toggleCompare() { if (!['fly', 'over', 'low'].includes(ST.step)) return
 // ---- step 5: the low look: hold on the ring, or click "Go lower" ---------------------------------------------------------------------------------------
 const tryOK = (e) => !instructOff(e);
 function ringDown(n, e) { if (n !== ST.at || ST.step !== 'over' || ST.low || ST.lowing || ST.busy || !tryOK(rings[n])) return; e.preventDefault(); acted();
-  ST.holding = { x: e.clientX, y: e.clientY }; ST.holdUsed = true; const v = view.getBoundingClientRect(); holdRing.style.left = `${e.clientX - v.left - 40}px`; holdRing.style.top = `${e.clientY - v.top - 40}px`; holdRing.hidden = false; SOUND.hum(); }
-addEventListener('pointermove', (e) => { if (!ST.holding) return; const v = view.getBoundingClientRect(); holdRing.style.left = `${e.clientX - v.left - 40}px`; holdRing.style.top = `${e.clientY - v.top - 40}px`; });
+  ST.holding = { x: e.clientX, y: e.clientY }; ST.holdUsed = true; holdAt(); holdRing.hidden = false; SOUND.hum(); }
+// the ring that fills stays round the yellow ring of the place, so that it covers neither the button nor the pointer (engagement review C)
+function holdAt() { const q = rings[ST.at]; if (!q) return; const r = q.getBoundingClientRect(), v = view.getBoundingClientRect(); holdRing.style.left = `${r.left + r.width / 2 - v.left - 40}px`; holdRing.style.top = `${r.top + r.height / 2 - v.top - 40}px`; }
 addEventListener('pointerup', () => { if (ST.holdUsed) setTimeout(() => { ST.holdUsed = false; }, 50); if (!ST.holding) return; ST.holding = null; holdRing.hidden = true; if (!ST.low) { beep(330, 0.06, 'sine', 0.05); } });
 async function goLower() { if (ST.step !== 'over' || ST.low || ST.lowing || ST.busy || !tryOK(lowerB)) return; acted(); ST.lowing = true; lowerB.hidden = true; const k0 = ST.lowK; SOUND.hum();
   await tw(1.5, (k) => { ST.lowK = k0 + (1 - k0) * k; }); ST.lowing = false; becomeLow(); }
@@ -394,7 +395,12 @@ const CHILD_VIEW = (QS.get('family') || 'child') === 'child';
 // the camera stands 0.5 above the snow and 3 from the place where Maple lands, on the side from which the door, both children and Maple are all seen
 const FAM_AT = (QS.get('cam') || '4.9,-2.7').split(',').map(Number), FAM_LOOK = (QS.get('look') || '2.7,0.2').split(',').map(Number);
 const lowFam = () => { const e = X.hutAt(...FAM_AT), a = X.hutAt(...FAM_LOOK); return { eye: V3(e[0], H(...e) + 0.5, e[1]), at: V3(a[0], H(...a) + 0.95, a[1]), fov: 46 }; };
+// engagement review C, Rescue Crew, number 1: while the low camera is used, the picture's own buttons, the caption of the mark and the battery are away, and so is the one tree that
+// filled the right of the picture. The buttons and the words come back when Florence speaks; the tree comes back when the whole wood lies below the camera again
+let famTree = null, famHid = null; const clearFam = (on) => { if (on) { famHid = [sw, batt, pinsW, decideW, photoB].filter((e) => e.style.visibility !== 'hidden'); for (const e of famHid) e.style.visibility = 'hidden'; } else if (famHid) { for (const e of famHid) e.style.visibility = ''; famHid = null; } };
+const hideTree = () => { if (famTree) return; const near = V.trees.near(...X.hutAt(5.37, 1.68), 1).filter((q) => !q.out); if (!near.length) return; famTree = V.trees.asGroup(near[0], V.root); famTree.g.visible = false; }, treeBack = () => { if (famTree) famTree.back(); famTree = null; };
 async function familyPlay(t0, inRound = false) {
+  if (CHILD_VIEW) hideTree(); if (CHILD_VIEW && !inRound) clearFam(true);
   // the sled comes through the trees, Maple runs ahead, the door opens, Tobi and Lila run out to Maple, Grandma Bea shakes Kofi's hand, and
   // everyone climbs on to Trundle's sled under blankets: 8 seconds
   X.teamHome(); SOUND.purr(); SOUND.scrape();
@@ -405,8 +411,8 @@ async function familyPlay(t0, inRound = false) {
   const a = Math.atan2(...[X.tripStand[3][0] - S.bea[0], X.tripStand[3][1] - S.bea[1]]);
   // everything is hushed, and time runs at half its speed for a moment as Maple leaps to meet the children; the tune waits until they have reached her
   hushed(); setTimeout(() => { slow(setRate, { rate: 0.5, sec: 0.8 }); }, 900 / SPEED);
-  const mp = V.maple.root.position.clone(), to = X.hutAt(3.3, -0.2), ma = Math.atan2(to[0] - mp.x, to[1] - mp.z);
-  const leap = (async () => { await atPace(0.9, () => {}); V.maple.poke(); await atPace(0.55, (k) => { const x = mp.x + (to[0] - mp.x) * k, z = mp.z + (to[1] - mp.z) * k; V.maple.at(x, H(x, z) + Math.sin(k * Math.PI) * (reduced() ? 0 : 0.55), z).face(ma); V.maple.root.rotation.x = reduced() ? 0 : -Math.cos(k * Math.PI) * 0.35; }); V.maple.root.rotation.x = 0; V.maple.wagNow(); })();
+  const mp = V.maple.root.position.clone(), to = X.hutAt(3.7, 0.1), ma = Math.atan2(to[0] - mp.x, to[1] - mp.z);
+  const leap = (async () => { await atPace(0.9, () => {}); V.maple.poke(); await atPace(0.55, (k) => { const x = mp.x + (to[0] - mp.x) * k, z = mp.z + (to[1] - mp.z) * k; V.maple.at(x, H(x, z) + Math.sin(k * Math.PI) * (reduced() ? 0 : 0.3), z).face(ma); V.maple.root.rotation.x = reduced() ? 0 : -Math.cos(k * Math.PI) * 0.35; }); V.maple.root.rotation.x = 0; V.maple.wagNow(); })();
   await atPace(1.6, (k) => { const e = ease(k), f = (p, q) => [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e];
     X.putW(P.tobi, ...f(S.door, S.tobi), a); X.putW(P.lila, ...f(S.door, S.lila), a); X.putW(P.bea, ...f(S.door, S.bea), a); });
   await leap; SOUND.laugh(); chime(); opened(); P.tobi.smile && P.tobi.smile(4); P.lila.smile && P.lila.smile(4); P.bea.smile && P.bea.smile(4); P.bea.pose('arms'); setClock(t0);
@@ -415,7 +421,7 @@ async function familyPlay(t0, inRound = false) {
   for (const who of [P.tobi, P.lila, P.bea]) who.pose('sit');
 }
 async function familyHere() { ST.step = 'family'; busy(true); ST.roundN = 0; const r = R();
-  await familyPlay(r.family); setClock(r.family); busy(false); reached(r); await hold([W.family(clock(r.family))], HOLD); result(true); }
+  await familyPlay(r.family); setClock(r.family); busy(false); clearFam(false); reached(r); await hold([W.family(clock(r.family))], HOLD); result(true); }
 async function familyRound() { ST.step = 'family'; busy(true); round.hidden = false; ST.roundN = 3; ST.roundCam = famCam(); const r = R();
   await familyPlay(r.family, true); setClock(r.family); ST.tripPics.push({ n: 3, pic: X.snap(famCam()) }); ST.roundN = 0; busy(false); reached(r); await hold([W.family(clock(r.family))], HOLD); hideRound(); result(true); }
 function reached(r) {
@@ -436,7 +442,7 @@ async function result(first) {
   if (X.heat) setPicture(false); scoutLine = clearGroup(scoutLine); cmpFoot = clearGroup(cmpFoot); ST.compare = false; compareB.classList.remove('in');
   const res = { r, answer: ST.answer, flights: [...ST.flights], photos: [...ST.photoList], pics: [...ST.tripPics] }; ST.tries.push(res); ST.showing = ST.tries.length - 1;
   // the camera rises in three seconds until the whole wood and its fields lie below
-  ST.cam = 'anim'; const from = { eye: X.CAM.eye.clone(), at: X.CAM.at.clone(), fov: X.CAM.fov }; await tw(3, (k) => X.setCam(X.mix(from, X.OVER, ease(k))));
+  ST.cam = 'anim'; const from = { eye: X.CAM.eye.clone(), at: X.CAM.at.clone(), fov: X.CAM.fov }; await tw(3, (k) => X.setCam(X.mix(from, X.OVER, ease(k)))); treeBack();
   drawTracks(res, true); SOUND.scrape(); drawStops(res);
   facts.replaceChildren(el('div', 'rc-fact', W.wasted(r.wasted)), el('div', 'rc-fact', W.reached(clock(r.family)))); facts.hidden = false; speakable(facts);
   if (first) writeRecord(res);

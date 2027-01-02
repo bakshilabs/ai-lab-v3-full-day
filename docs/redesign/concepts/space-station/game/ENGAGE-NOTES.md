@@ -37,3 +37,15 @@ The play scripts have two new options. `--port=7543` sets the port, and `--old=<
 - This machine draws about one picture a second. Nobody has seen the movement at full speed, in particular the slowed catch, the swing of a loose crate and the lean of the grains.
 - Cargo Catch and Docking Duel depend on the moment of each click, so their records were compared only for the same kind of catch and for their form, and not figure by figure.
 - The checks were made at 1280 by 720 only. The careless route was played in Spacewalk Fix only.
+
+## Review repairs
+
+These repairs follow `docs/redesign/engagement/review/REVIEW-C.md`. Each was looked at in a new picture with the glow on.
+
+- **The bead of light at a perfect catch is about twice as large,** so that it can be told from a loose catch (`levels/1-cargo-catch/scene.js`).
+- **A discovery made at the last corner waits until the row of windows has lit,** because its note lay over the windows (`levels/2-spacewalk-fix/level.js`).
+- **The corner of loose blanket at the port no longer glares.** It is a mid grey, and the latches beside it can be seen (`station/machines.js`).
+
+The review asked for no other exact change here.
+
+`engage.mjs` was run whole again after the repairs, in normal movement and with less movement, with 0 faults and 0 page errors.

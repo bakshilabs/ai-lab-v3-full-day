@@ -41,12 +41,12 @@ const RW = (x, y, z) => { G.updateMatrixWorld(true); return G.localToWorld(new T
 const PAD_K = TUNE('padk', [0.3])[0];
 const padHome = { pos: B.padGroup.position.clone(), scale: B.padGroup.scale.clone() }, rocketHome = { pos: K.root.position.clone(), scale: K.root.scale.clone() };
 const rocketRot0 = K.root.rotation.clone();
-const floodHome = B.flood.map((f) => ({ f, p: f.position.clone(), t: f.target.position.clone(), d: f.distance, i: f.intensity }));
+let floodK = 1; const floodHome = B.flood.map((f) => ({ f, p: f.position.clone(), t: f.target.position.clone(), d: f.distance, i: f.intensity }));
 // a light brought k times nearer lights k times smaller things; its strength is scaled by k squared so that the small pad is lit as the full-size one is
 export function padScale(k) { const o = new THREE.Vector3(PX, 0, PZ);
   B.padGroup.scale.setScalar(k); B.padGroup.position.copy(o).multiplyScalar(1 - k);
   K.root.scale.setScalar(k); K.root.position.set(PX, rocketHome.pos.y * k, PZ);
-  for (const q of floodHome) { q.f.position.copy(q.p).sub(o).multiplyScalar(k).add(o); q.f.target.position.copy(q.t).sub(o).multiplyScalar(k).add(o); q.f.distance = q.d * k; q.f.intensity = q.i * k * k; }
+  for (const q of floodHome) { q.f.position.copy(q.p).sub(o).multiplyScalar(k).add(o); q.f.target.position.copy(q.t).sub(o).multiplyScalar(k).add(o); q.f.distance = q.d * k; q.f.intensity = q.i * k * k * floodK; }
   VIEW.padK = k; }
 export const VIEW = { mode: 'room', padK: 1, shake: 0, lift: 0, lens: 0 };
 padScale(PAD_K);
@@ -230,7 +230,10 @@ export function liftRoom(on) { VIEW.lens = on ? LIFT_ROOM.lens : 0; padScale(on 
 // (round 3) the flame's warm light on the crowd's faces: a light a few steps in front of them, towards the pad, lit only in the crowd's view
 const LAWN_LIGHT = TUNE('lawnlight', [14, 5, 3]); const lawnLamp = new THREE.PointLight('#ffb878', 0, 22, 1.2); s.scene.add(lawnLamp);
 { const mid = LAWN_SPOTS.reduce((a0, b0) => a0 + b0, 0) / Math.max(1, LAWN_SPOTS.length); const c = lawnEye.clone().addScaledVector(lawnAim, LAWNV[3]).addScaledVector(lawnAimR, mid); lawnLamp.position.copy(c).addScaledVector(new THREE.Vector3(PX - c.x, 0, PZ - c.z).normalize(), LAWN_LIGHT[1] || 5); lawnLamp.position.y += LAWN_LIGHT[2] || 3; }
-export function setView(mode) { lawnLamp.intensity = (mode === 'lawn' || (mode === 'beach' && QS.get('beachfolk') !== '0')) ? LAWN_LIGHT[0] : 0; VIEW.mode = mode; VIEW.lens = 0; padScale(mode === 'room' ? PAD_K : 1); K.root.rotation.copy(rocketRot0); lawnFolk.g.visible = mode === 'lawn' || (mode === 'beach' && QS.get('beachfolk') !== '0'); /* (round 3) the five stay in the third view; ?beachfolk=0 hides them */ CAMFIT.w = 0; layer.classList.toggle('outside', mode !== 'room'); crewWrap.classList.toggle('outside', mode !== 'room'); }
+// engagement review C, Rocket Base, number 1: outside, the glow is turned down, so that Kestrel's red bands, windows and fins are read in the light of its flame; the room has its own glow back
+const BLOOM0 = s.bloom; export function glow(k) { s.bloom = Math.min(BLOOM0, k); }
+// outside, the pad's four floodlights are turned low as well: at full strength they burn the white paint and the tall building's face to plain white
+export function setView(mode) { floodK = mode === 'room' ? 1 : TUNE('outflood', [0.04])[0]; s.bloom = mode === 'room' ? BLOOM0 : Math.min(BLOOM0, TUNE('outbloom', [0.06])[0]); lawnLamp.intensity = (mode === 'lawn' || (mode === 'beach' && QS.get('beachfolk') !== '0')) ? LAWN_LIGHT[0] : 0; VIEW.mode = mode; VIEW.lens = 0; padScale(mode === 'room' ? PAD_K : 1); K.root.rotation.copy(rocketRot0); lawnFolk.g.visible = mode === 'lawn' || (mode === 'beach' && QS.get('beachfolk') !== '0'); /* (round 3) the five stay in the third view; ?beachfolk=0 hides them */ CAMFIT.w = 0; layer.classList.toggle('outside', mode !== 'room'); crewWrap.classList.toggle('outside', mode !== 'room'); }
 
 // ---- the crew screen: Zara and Tomas in their white suits in the capsule, with Compass between them, drawn by a small second picture ---------------------
 export const crewWrap = document.createElement('div'); crewWrap.className = 'tm-crew';

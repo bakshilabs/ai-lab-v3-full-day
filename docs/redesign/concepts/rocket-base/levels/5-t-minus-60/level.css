@@ -192,3 +192,10 @@ body.tm-paused .tm-layer *, body.tm-paused .tm-layer { animation-play-state: pau
 .tm-hand .palm { left: 14px; top: 62px; width: 62px; height: 34px; background: #f6dcc0; border-radius: 6px; }
 .tm-hand .thumb { left: 4px; top: 80px; width: 26px; height: 16px; background: #f6dcc0; border-radius: 5px; }
 @media (prefers-reduced-motion: reduce) { .tm-hand { transition: none; } }
+/* (engagement review C) the last ten seconds: the wind board steps aside and Wen stands in front; her bubble points up at her, and her hand comes from her side */
+.tm-panel { transition: opacity .35s ease; }
+.tm-layer.wen-out .tm-panel { opacity: 0; }
+.tm-bubble.wen.key::after { content: ''; position: absolute; left: 52px; top: -20px; border: 10px solid transparent; border-bottom: 12px solid #fff; filter: drop-shadow(0 -2px 0 var(--ink)); }
+.tm-hand { transform: translate(-84px, -70px) scaleX(-1); }
+.tm-hand.on { transform: translateX(-44px) scaleX(-1); }
+.tm-hand .sleeve { transform: rotate(14deg); }

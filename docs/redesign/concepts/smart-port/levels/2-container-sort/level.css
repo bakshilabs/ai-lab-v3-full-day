@@ -57,7 +57,7 @@
 .cs-bay::after { content: ''; position: absolute; left: 6px; right: 6px; top: 46px; height: 5px; border-radius: 3px; background: var(--lane); }
 .cs-plaque { display: flex; align-items: center; gap: 6px; padding: 4px 2px 8px; color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap; }
 .cs-plaque .pic { width: 26px; height: 26px; border-radius: 6px; background: #f7f4ee; padding: 2px; box-sizing: border-box; } .cs-plaque .pic svg { width: 100%; height: 100%; display: block; }
-.cs-lever { position: relative; width: 70px; height: 86px; border: 0; padding: 0; background: transparent; cursor: pointer; transform-origin: 50% 100%; }
+.cs-lever { position: relative; z-index: 1; width: 70px; height: 86px; border: 0; padding: 0; background: transparent; cursor: pointer; transform-origin: 50% 100%; }
 .cs-lever .stick { position: absolute; left: 50%; bottom: 0; width: 12px; height: 66px; margin-left: -6px; border-radius: 6px; background: linear-gradient(90deg, #8a919c, #d7dbe0 45%, #6f7680); transform-origin: 50% 100%; transition: rotate .25s; }
 .cs-lever .knob { position: absolute; left: 50%; top: 0; width: 70px; height: 34px; margin-left: -35px; border-radius: 17px; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 4px 0 #b88a1e, 0 6px 12px rgba(16,22,40,.45); transition: translate .25s; }
 .cs-lever:hover .knob { translate: 0 -3px; }

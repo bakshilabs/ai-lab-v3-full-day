@@ -59,3 +59,17 @@ To get through the plays on a machine without a graphics card, the plays were ma
 - Nobody has felt the lever or the weight of the box in the hand.
 - The jolt of the wagon, the held breaths, the sway of the lamps and the speed at which the beam follows the pointer are too short or too small for still pictures.
 - The speed above which a box goes on by its own weight, half a turn in a second, was not tried by a person.
+
+## Review repairs
+
+These repairs follow `docs/redesign/engagement/review/REVIEW-C.md`. Each was looked at in a new picture with the glow on.
+
+- **The hospital can be read.** In Port Rush its sign stands above the windows on a board of its own, and the wall and the sign are lit from the moment the round picture opens. All eight windows begin dark and light from left to right, the ground floor first (`levels/5-port-rush/scene.js`).
+- **Florence's band is emptied when the medicine arrives.** The next true event of the run may still put its own sentence there about a second later.
+- **The lighthouse's beam fades to nothing along its length** and has no end disc. In the last picture of the game it is turned out to sea and its second half is drawn in (`port/port.js`, `levels/6-closing/`).
+- **The storm is long thin streaks of rain** across the whole window.
+- **The knob of a lever in Container Sort stands in front of its coloured line.**
+
+Left as they are, because the review gives no exact change: Atlas's own beam and the ships' lamps.
+
+`engage.mjs` was run whole again after the repairs, in normal movement and with less movement, with 0 faults and 0 page errors.

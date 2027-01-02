@@ -661,6 +661,10 @@ const SUNSET = { eye: [25.0, 25.4, 1.5], at: [25.45, 33.0, 2.4], fov: 31,   // p
   word: { top: 6, size: 76 }, win: 'low', dadSpot: [248], dadUp: 84, ...(QS.has('sun') ? JSON.parse(QS.get('sun')) : {}) };
 const MAINCAM = { eye: [...s.eye], at: [...s.at], fov: s.fov };
 const sunLamp = new THREE.PointLight('#ffb070', 0, 16, 1); s.scene.add(sunLamp);
+// the small hanging lamp over the table that Florence's sentence names (review C, Operation Surprise, number 2): dark until LAMP_K, then warm cream. Only the picture itself shows it
+const HANG = [26.9, 31, 3.02], hangLamp = new THREE.Group(), hangGlow = new THREE.MeshBasicMaterial({ color: '#3a3430' }), HANG_OFF = new THREE.Color('#3a3430'), HANG_ON = new THREE.Color('#fff0cf');
+{ const cord = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.6, 0.03), new THREE.MeshLambertMaterial({ color: '#4a4038' })), cap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 0.09, 12), new THREE.MeshLambertMaterial({ color: '#6b5442' })), globe = new THREE.Mesh(new THREE.SphereGeometry(0.155, 18, 14), hangGlow); cord.position.y = 0.98; cap.position.y = 0.17; hangLamp.add(cord, cap, globe); hangLamp.visible = false; hangLamp.traverse((o) => { o.raycast = () => {}; o.layers.set(3); }); s.scene.add(hangLamp); }
+const hangLit = (q) => hangGlow.color.copy(HANG_OFF).lerp(HANG_ON, q);
 const shoutEl = el('div', 'sc-shout sc-tell'); shoutEl.hidden = true; view.append(shoutEl);
 const cakeHome = house.cake ? house.cake.root.position.clone() : null;
 // the party cloth hangs to the floor on the table's north side and round its ends, in this picture only: it is what everybody hides behind
@@ -674,7 +678,7 @@ function sunView(on) {
   const C = on ? { eye: W(SUNSET.eye[0], SUNSET.eye[1], SUNSET.eye[2]).toArray(), at: W(SUNSET.at[0], SUNSET.at[1], SUNSET.at[2]).toArray(), fov: SUNSET.fov } : MAINCAM;
   s.eye = [...C.eye]; s.at = [...C.at]; s.fov = C.fov;
   // the chairs are put away, the bunting and the lanterns hang a little higher, the balloons between the camera and the faces are gone, the cake stands at the table's east end
-  sunCloth.visible = on;
+  sunCloth.visible = on; hangLamp.visible = on; hangLamp.position.copy(W(HANG[0], HANG[1], HANG[2]));
   const tb = house.things && house.things.partyTable; if (tb) for (const c of tb.children) if (c.isGroup) c.visible = !on;
   const [bunting, balloons, , lanterns] = house.party.children; bunting.position.y = on ? SUNSET.bunting : 0; lanterns.position.y = on ? SUNSET.lanterns : 0;
   const x0 = wxOf(21.5), x1 = wxOf(31.5), z0 = wzOf(32.4);
@@ -691,7 +695,7 @@ function sunCast(boxes) { const out = []; for (const [id, e, ps] of SUNSET.front
 function sunPose(phase, boxes = { music: true, balloons: true, guest: true, hidden: true }, ending = 'surprise') {
   stopWalk(); sunView(true); if (house.slideBookcase) house.slideBookcase(1, 0); dim.style.transition = 'none'; dim.style.opacity = phase === 'hid' ? '0.55' : '0'; void dim.offsetWidth; dim.style.transition = '';
   const bright = phase !== 'hid'; house.dress({ bunting: true, balloons: true, plates: true, lanterns: true, cake: 10, candles: false }); sunView(false); sunView(true);
-  for (const l of house.lanternLights) l.intensity = bright ? 3 : 0.5; houseLamps(bright ? 1 : 0.25); sunLamp.intensity = bright ? SUNSET.lamp[3] : 0.5;
+  for (const l of house.lanternLights) l.intensity = bright ? 3 : 0.5; houseLamps(bright ? 1 : 0.25); sunLamp.intensity = bright ? SUNSET.lamp[3] : 0.5; hangLit(bright ? 1 : 0);
   for (const id of CAST) if (folk[id]) folk[id].show(false);
   for (const [id, e, sv, dy, ps] of sunCast(boxes)) { const f = place(id, e, sv, 0, { dy, face: 0 }); f.look(V(s.eye));
     if (phase === 'hid') { f.pose('stand').expr('shh'); if (id === 'teddy') f.atPlan(e, sv, 0, SUNSET.peek); else f.show(false); } else if (phase === 'caught') { f.pose(['ravi', 'pia', 'leo'].includes(id) ? 'run' : 'stand').expr('o'); if (['ravi', 'pia', 'leo', 'mabel'].includes(id)) f.face(id === 'pia' ? -0.7 : id === 'leo' ? 0.8 : 1.2); }
@@ -733,7 +737,7 @@ function hushHeld() { const pad = el('div', 'sc-hush'); Object.assign(pad.datase
   const top = W(HAT_AT[0], HAT_AT[1]); H0.y = (cakeHome ? cakeHome.y : 1.1) - 0.02; hushHat.position.set(top.x, H0.y - 0.45, top.z); toyOff.on = true;
   const H = handHold({ view, hit: () => true, sec: 4, click: false, onProgress(k, info) { out.k = k; out.down = info.held; if (k > 0.12) { hushHat.visible = true; const up = Math.min(1, (k - 0.12) / 0.12); hushHat.position.y = H0.y - 0.45 * (1 - up) ** 2; }
       if (k >= 0.34 && !out.squeaks) { out.squeaks = 1; sfx('squeak'); } hushHat.rotation.z = !reduced() && k > 0.34 && k < 0.66 ? Math.sin((k - 0.34) * 62) * 0.3 * (1 - (k - 0.34) / 0.32) : 0;
-      if (k >= LAMP_K && !out.lamp) { out.lamp = true; snd('tick'); const from = sunLamp.intensity; tw(0.3, (q) => { if (!out.over) sunLamp.intensity = from + (SUNSET.lamp[3] * 0.8 - from) * q; }); } },
+      if (k >= LAMP_K && !out.lamp) { out.lamp = true; snd('tick'); const from = sunLamp.intensity; tw(0.3, (q) => { if (!out.over) sunLamp.intensity = from + (SUNSET.lamp[3] - from) * q; hangLit(q); }); } },
     onRelease(k) { out.down = false; if (!out.lamp) { out.early++; sfx('hushh'); } if (wake) wake(); }, onFull() { out.full = true; out.down = false; if (wake) wake(); } });
   // kept when the family may rise: the usual time has gone by, and the button is not held down
   out.end = async (usual) => { await usual; while (out.down && !out.full && live(out.my)) await new Promise((res) => { wake = res; setTimeout(res, 400); }); };
@@ -748,7 +752,7 @@ function joy(lit) { const lanterns = house.party.children[3], mid = new THREE.Ve
   if (lit) { const list = lanterns.children.map((g) => { const block = g.children[0], light = g.children.find((c) => c.isPointLight), full = block.material.userData.full || (block.material.userData.full = block.material.color.clone()); block.material.color.copy(full).multiplyScalar(0.3); if (light) light.intensity = 0.3; return { g, block, light, full, at: block.getWorldPosition(new THREE.Vector3()) }; });
     for (const x of list) mid.add(x.at); mid.multiplyScalar(1 / list.length); wave({ from: mid, sec: 0.6, size: 'l', things: list.map((x) => ({ at: x.at, on: () => { tw(0.18, (q) => { x.block.material.color.copy(x.full).multiplyScalar(0.3 + 0.7 * q); if (x.light) x.light.intensity = 0.3 + 2.7 * q; if (!reduced()) x.g.scale.setScalar(1 + 0.22 * Math.sin(Math.PI * q)); }); } })) }); }
   setTimeout(() => snd('popper'), 180 / SPEED);
-  for (const [x, y, far] of CONFETTI) { const at = new THREE.Vector3(x * 2 - 1, 1 - y * 2, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(far).add(cam.position); bursts.burst('confetti', at, { size: 'l', colour: PARTY_HEX, unit: unitFor(cam, at, view) }); } }
+  for (const [x, y, far] of CONFETTI) { const at = new THREE.Vector3(x * 2 - 1, 1 - y * 2, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(far).add(cam.position); bursts.burst('confetti', at, { size: 'l', colour: [PARTY_HEX, PARTY_HEX, '#fff3d6'], unit: unitFor(cam, at, view) }); } }
 async function ending(r) {
   const my = ++S.gen; S.part = 'ending'; S.paused = false; clockRate.k = 1; setTray([]); closeChips(); hush(); said.hide(); waitStart();
   setClock(clockOf(r.keyAt / 3), { dark: !!r.dimmed, force: true }); placeMarker(r.keyAt / 3);
@@ -766,7 +770,7 @@ async function ending(r) {
   const hidden = !!b.hidden;
   hush(); dark.style.opacity = '1'; snd('bookcase'); music({ dip: 0, sec: 0.4 }); const H = hidden ? hushHeld() : null; if (H) H.my = my;
   await wait(0.5); if (!live(my)) { if (H) H.stop(); return; }
-  sunPose(hidden ? 'hid' : 'caught', b, res.ending); if (H && H.lamp) sunLamp.intensity = SUNSET.lamp[3] * 0.8; dark.style.opacity = '0'; if (H) { await H.end(wait(1.6)); H.stop(); } else await wait(1.4); if (!live(my)) return;
+  sunPose(hidden ? 'hid' : 'caught', b, res.ending); if (H && H.lamp) { sunLamp.intensity = SUNSET.lamp[3]; hangLit(1); } dark.style.opacity = '0'; if (H) { await H.end(wait(1.6)); H.stop(); } else await wait(1.4); if (!live(my)) return;
   if (hidden) spring(b, res.ending); else sunPose('shout', b, res.ending); says([sunSay(res)]); SFX.cheer(); joy(hidden); music({ stage: 3 }); music({ rise: 0.6 }); if (b.music) SFX.music(true, r.musicFrom || 'player'); else SFX.sing(); snd('pat');
   await wait(0.85); if (!live(my)) return; r.shots.end = sunStill();   // after the last lantern, so that the kept picture is whole
   lines.push({ who: 'juno', text: SAY.surprise });

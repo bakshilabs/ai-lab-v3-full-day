@@ -27,14 +27,21 @@ function reach(at) { const p = folk.juno; if (!p.root.visible) return; const a =
     const e = k < 0.3 ? k / 0.3 : k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35; arm.quaternion.copy(own).slerp(q1, e * e * (3 - 2 * e)); last.copy(arm.quaternion); if (k >= 1) arm.quaternion.copy(own); });
   const last = new THREE.Quaternion().copy(arm.quaternion); }
 
-export function seeFlower({ pod = null } = {}) { const i = Math.max(0, 10 - S.lost), colour = COLS[i % 5], parent = pod || s.scene, from = box.root.localToWorld(new THREE.Vector3(0, 0.3, 0.2));
+// the outer upper corner of the box: of its top corners, the one that is furthest from Juno's head (review C, Operation Surprise, number 1)
+function corner() { const b = new THREE.Box3(), head = folk.juno.head.getWorldPosition(new THREE.Vector3()); box.root.updateWorldMatrix(true, true); const inv = box.root.matrixWorld.clone().invert(), m = new THREE.Matrix4(), one = new THREE.Box3(); b.makeEmpty();
+  box.root.traverse((o) => { if (!o.isMesh || !o.visible) return; o.geometry.computeBoundingBox(); one.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld)); b.union(one); });
+  let best = null, far = -1; for (const x of [b.min.x, b.max.x]) for (const z of [b.min.z, b.max.z]) { const v = box.root.localToWorld(new THREE.Vector3(x, b.max.y, z)), d = Math.hypot(v.x - head.x, v.z - head.z); if (d > far) { far = d; best = v; } } return best; }
+
+export function seeFlower({ pod = null } = {}) { const i = Math.max(0, 10 - S.lost), colour = COLS[i % 5], parent = pod || s.scene, from = corner();
   const juno = folk.juno.root.position, to3 = cam.position.clone().sub(pod ? pod.getWorldPosition(new THREE.Vector3()) : juno).setY(0).normalize(), px = pixelsAt(cam, from, view), size = (pod ? 20 : 38) / px, f = flower(colour, size);
   // it lands on the ground on the camera's side of her, a little behind, so that she does not hide it; in the pod it lies beside the box
   const back = new THREE.Vector3(-Math.sin(folk.juno.root.rotation.y), 0, -Math.cos(folk.juno.root.rotation.y)), rest = pod ? null : juno.clone().addScaledVector(to3, 0.75).addScaledVector(back, 0.2); if (rest) rest.y = juno.y + size * 0.4;
   const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0).cross(to3).normalize(), 0.95);   // it lies leaning towards the camera, so that it can be seen to be a flower
-  const a = pod ? pod.worldToLocal(from.clone()) : from, b = pod ? new THREE.Vector3(0.34, -0.2, 0.3) : rest, high = pod ? 0.12 : 0.7; parent.add(f); f.position.copy(a); lying.push(f); seen.flowers++; seen.last = f;
+  const a = pod ? pod.worldToLocal(from.clone()) : from, b = pod ? new THREE.Vector3(0.34, -0.2, 0.3) : rest, high = pod ? 0.12 : 0.7; parent.add(f);
+  // the whole flower stays below her chin: it leaves at the corner or a little lower, and the arc is only as high as that allows
+  let arc = high; if (!pod) { const top = folk.juno.head.getWorldPosition(new THREE.Vector3()).y - size * 0.75; a.y = Math.min(a.y, top - 0.04); const peak = (h) => { let y = -1e9; for (let k = 0; k <= 1; k += 0.05) y = Math.max(y, a.y + (b.y - a.y) * k * k + Math.sin(k * Math.PI) * h * (1 - k * 0.5)); return y; }; while (arc > 0 && peak(arc) > top) arc -= 0.02; arc = Math.max(0, arc); } f.position.copy(a); lying.push(f); seen.flowers++; seen.last = f;
   if (reduced()) { f.position.copy(b); f.quaternion.copy(tilt); return; }
-  move(0.6, (k) => { f.position.lerpVectors(a, b, k); f.position.y = a.y + (b.y - a.y) * k * k + Math.sin(k * Math.PI) * high * (1 - k * 0.5); f.rotation.set(k * 5, k * 3, 0);
+  move(0.6, (k) => { f.position.lerpVectors(a, b, k); f.position.y = a.y + (b.y - a.y) * k * k + Math.sin(k * Math.PI) * arc * (1 - k * 0.5); f.rotation.set(k * 5, k * 3, 0);
     if (k >= 1) { const q0 = f.quaternion.clone(); move(0.24, (j) => { f.position.y = b.y + Math.sin(j * Math.PI) * high * 0.3; f.position.addScaledVector(pod ? new THREE.Vector3() : back, 0.004 * (1 - j));  f.quaternion.slerpQuaternions(q0, tilt, j); }); } });
   reach(pod ? pod.localToWorld(b.clone()) : b.clone().setY(b.y + 0.2)); }
 export function clearFlowers() { for (const f of lying) { f.removeFromParent(); f.traverse((o) => { if (o.isMesh) o.material.dispose(); }); } lying.length = 0; bursts.clear(); }

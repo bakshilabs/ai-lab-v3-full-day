@@ -210,7 +210,7 @@ async function lampClick() { if (!['lamp', 'end'].includes(ST.step)) return; rin
   toEnd(); }
 
 // ---- the end: two blue lamps across the river, and the way to the world map -------------------------------------------------------------------------
-async function toEnd() { ST.step = 'end'; ring.hidden = true; saveCloseSeen(); await glide(VIEWS.end, 1.6);
+async function toEnd() { ST.step = 'end'; ring.hidden = true; Wd.lightToSea(); saveCloseSeen(); await glide(VIEWS.end, 1.6);
   tw(1.2, (k) => Wd.blueOn(0, k)); await wait(1.0); tw(1.2, (k) => Wd.blueOn(1, k)); Wd.finn.lookAt(-62, 5.4, -12);
   flo([W.end]); jingle();
   tell('end');

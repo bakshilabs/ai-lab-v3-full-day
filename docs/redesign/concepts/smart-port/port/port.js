@@ -106,7 +106,11 @@ export function buildPort(s, o = {}) {
   // a toy (alive.js): the lighthouse winks, its lamp flashing once while its beam sweeps a little faster for a moment
   LH.wink = () => { if (LH.userData.winking) return; LH.userData.winking = true; const e0 = lhLampM.emissiveIntensity; lhLampM.emissiveIntensity = e0 + 4; const s0 = LH.userData.spin || 0, t0 = performance.now();
     const step = () => { const k = Math.min(1, (performance.now() - t0) / 900); LH.userData.spin = s0 + (1 - Math.cos(k * Math.PI)) * 0.5 * Math.PI; if (k > 0.35) lhLampM.emissiveIntensity = e0; if (k < 1) requestAnimationFrame(step); else LH.userData.winking = false; }; step(); };
-  for (const sd of [0, Math.PI]) { const cone = new THREE.Mesh(new THREE.ConeGeometry(4.5, 70, 24, 1, true), beamM); cone.geometry.translate(0, -35, 0); cone.rotation.z = Math.PI / 2; cone.rotation.y = sd; const holder = group(beamG); holder.add(cone); }
+  // the beam fades to nothing along its length, so that it is light and not a pipe with a lid (engagement review C, Smart Port). userData.hold, an angle, turns it to one side and keeps it there, with the second beam drawn in
+  { const n = 64, a = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const v = Math.round(255 * Math.max(0, (i / (n - 1) - 0.04) / 0.96) ** 1.7); a.set([v, v, v, 255], i * 4); } const fade = new THREE.DataTexture(a, 1, n); fade.minFilter = fade.magFilter = THREE.LinearFilter; fade.needsUpdate = true; beamM.alphaMap = fade; }   // the cone's own v runs from 1 at the lamp to 0 at the far end
+  const beams = []; let holdK = 0, holdA = 0;
+  for (const sd of [0, Math.PI]) { const cone = new THREE.Mesh(new THREE.ConeGeometry(4.5, 70, 24, 1, true), beamM); cone.geometry.translate(0, -35, 0);
+    cone.rotation.z = Math.PI / 2; cone.rotation.y = sd; const holder = group(beamG); holder.add(cone); beams.push(holder); }
   // ---- the yard ------------------------------------------------------------------------------------------------------------------------
   // the apron and the quay are paler concrete; Roll-call Square is warm paving; the yard's lanes have white lines and orange edges
   box(stat, -3, 0, 9, 72, 0.04, 6, CONC, { tile: 5, cast: false }); box(stat, PLACES.rollCall.x, 0.01, PLACES.rollCall.z, 12, 0.04, 6, SQUARE, { tile: 3, cast: false });
@@ -293,7 +297,8 @@ export function buildPort(s, o = {}) {
   const tick = (t, dt = 0.016) => { wn.offset.set(t * 0.004, t * 0.0025); wn2.offset.set(-t * 0.003, t * 0.004);
     const fp = flagMesh.geometry.attributes.position; for (let i = 0; i < fp.count; i++) { const X = flagBase[i * 3] + 1.05; fp.setZ(i, Math.sin(t * (3 + wind * 5) + X * 3) * 0.12 * X * (0.4 + wind)); } fp.needsUpdate = true;
     pennants.children.forEach((p, i) => { if (p.geometry.type === 'BufferGeometry') p.rotation.x = Math.sin(t * (2 + wind * 6) + i) * 0.35 * wind; });
-    beamG.rotation.y = t * 0.5 + (LH.userData.spin || 0); tube.tick(t, dt);
+    if (LH.userData.hold === undefined) beamG.rotation.y = t * 0.5 + (LH.userData.spin || 0); else { const full = Math.PI * 2; if (!holdK) holdA = ((beamG.rotation.y - LH.userData.hold) % full + full) % full - full; holdK = Math.min(1, holdK + dt / 1.2); beamG.rotation.y = LH.userData.hold + holdA * (1 - holdK) ** 2; beams[1].scale.setScalar(Math.max(0.001, 1 - holdK)); }
+    tube.tick(t, dt);
     if (o.cloudShadows) shadowsG.children.forEach((g) => { g.position.x += dt * 1.6; if (g.position.x > 90) g.position.x = -90; });
     for (const c of Object.values(cranes)) { const g = c.group; if (g.userData.nod) { g.userData.nod = Math.max(0, g.userData.nod - dt * 1.2); c.boom.rotation.x = -Math.sin((1 - g.userData.nod) * Math.PI) * 0.06; } }
     // the reflections of lamps on the water lie along the line from the lamp to the eye

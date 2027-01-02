@@ -224,11 +224,11 @@ function tickWorld() { Wd.setMin(ST.min, ST.plan); clockEl.textContent = hhmm(ST
   if (T !== null && ST.min >= T && !ST.medShown) { ST.medShown = true; medWords.textContent = `Medicine at the hospital ${ST.plan.medicine}`; medWords.hidden = false; if (!ST.quiet) medicineCame(); } }   /* 3000 to 4500: at least four seconds at the arrival (PROUD-PLAN item 2) */
 // SP-3: a held breath while the boat reaches the steps; then the hospital at twice its size for its 4.5 seconds, and its windows light floor by floor with a row of notes and a chord.
 // When the medicine comes late the same windows light together, calmly, with a small chord and nothing else
-async function medicineCame() { const onTime = rush({ switches: ST.sw, answers: ST.answers }).onTime, shift = ST.shiftNo; ST.spyView = 'steps'; ST.medUntil = ST.spyUntil = performance.now() + (600 + 4500) / SPEED; music({ dip: 0, sec: 0.3 / SPEED });
+async function medicineCame() { const onTime = rush({ switches: ST.sw, answers: ST.answers }).onTime, shift = ST.shiftNo; ST.spyView = 'steps'; ST.medUntil = ST.spyUntil = performance.now() + (600 + 4500) / SPEED; Wd.hospitalWaits(); flo([]); music({ dip: 0, sec: 0.3 / SPEED });
   await heldBreath(0.6, false); music({ rise: 0.8 / SPEED }); if (ST.spyView !== 'steps') return; ST.spyView = 'hospital'; if (ST.shiftNo !== shift || !ST.cans.length) return;
-  const all = [...Array(Wd.hospitalWindows).keys()], glow = (i, sec) => over(sec, (k) => { if (ST.cans.length) Wd.lightHospital(i, 2.4 * k); });
+  const all = Wd.hospOrder, glow = (i, sec) => over(sec, (k) => { if (ST.cans.length) Wd.lightHospital(i, 2.4 * k); });
   if (!onTime) { chord({ size: 's' }); for (const i of all) glow(i, 1.6); return; }
-  bright(); await wait(0.3); await wave({ from: [0, 0, 0], things: all.map((i) => ({ at: [1 + (i % 2) * all.length / 2 + (i >> 1), 0, 0], on: () => glow(i, 0.25) })), sec: 1.6, size: 'm' }); }
+  bright(); await wait(0.3); await wave({ from: [0, 0, 0], things: all.map((i, k) => ({ at: [1 + k, 0, 0], on: () => glow(i, 0.25) })), sec: 1.6, size: 'm' }); }
 // SP-4: while the wind is over the safe limit, drops are blown sideways across the window every half a second and the quay lamps sway; each gust has its own sound. It stands still when the clock does
 const SAFE = 40; let stormT = 0, gust = 0; const stormOn = () => ST.step === 'hour' && windAt(ST.min) > SAFE;
 function storm(dt) { const on = stormOn(), runs = on && ST.running && !ST.paused && !ST.q && !ST.ev; if (runs) { stormT += dt * SPEED; while (stormT >= 0.5) { stormT -= 0.5; if (gust % 4 === 0) sfx('whoosh', { gain: 0.5 }); Wd.blowDrops(gust++); } }
@@ -241,7 +241,7 @@ function spyglassNow() { let k = null; const T = medMin();
   if (ST.step === 'result' || ST.step === 'end') k = null;
   else if (ST.ev) k = ST.ev; else if (ST.q) k = ST.q; else if (performance.now() < ST.spyUntil) k = ST.spyView;
   else if (ST.step === 'hour' && T !== null && ST.min >= T - 10 && ST.min < T) k = 'steps';
-  setSpy(k && Wd.VIEWS[k] ? k : null);
+  setSpy(k && Wd.VIEWS[k] ? k : null); Wd.hospitalSeen(spyNow === 'hospital');
   if (spyNow === 'hospital' && spyGoal > spyBig() + 1) sizeSpy(spyBig(), 0.3); }   // a note is about to open under the large picture: it makes room first
 function planMedicine() { const r = rush({ switches: ST.sw, answers: ST.answers }); if (ST.done.has('e5')) ST.plan.medicine = r.medicine; }
 // an event: a question when its kind is set to "Ask me first", a note when the agents settle it alone

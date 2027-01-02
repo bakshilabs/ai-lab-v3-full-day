@@ -369,11 +369,11 @@ function enterExplore(words) { S.phase = 'explore'; setStep('explore'); dialsEna
 // one shake of the child's own
 shakeB.addEventListener('click', async () => {
   if (S.phase !== 'explore' || S.busy || S.held) return;
-  S.busy = true; setStep('shaking'); updateNext(); tryCard.hidden = true;
+  S.busy = true; setStep('shaking'); trolley.classList.add('shaking'); updateNext(); tryCard.hidden = true;
   await putBack();
   if (S.twice) florence([WD.twice]);
   const r = await runShake(S.strength, S.way, { sec: 5 });
-  S.busy = false; const shot = { ...r, own: true }; S.own.push(shot); S.all.push([...r.loose]); S.last = shot; S.readSince = new Set(); if (r.way === 'B') S.bothTried = true;
+  S.busy = false; trolley.classList.remove('shaking'); const shot = { ...r, own: true }; S.own.push(shot); S.all.push([...r.loose]); S.last = shot; S.readSince = new Set(); if (r.way === 'B') S.bothTried = true;
   for (const p of r.loose) S.looseEver.add(p);
   improveAfter(r, false);
   S.braceUnlocked = true; trolley.classList.remove('locked');

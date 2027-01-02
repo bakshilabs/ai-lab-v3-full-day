@@ -21,7 +21,7 @@ export function buildLawn() {
   const B = buildBase(s, { hour: 16, colour: null, patch: null, flags: 1 });
   B.setRocket('hall'); B.setColour(null); B.setPatch(null); B.setFlags(1, null); B.rocket.setBadges(0); B.addPainters();
   // ---- the camera: east of the hall's great door, at a child's eye height, looking west into the door. It never moves after the arrival
-  const [ex, ez] = TUNE('eye', [33, 8.5]), eyeY = groundAt(ex, ez) + 1.25, [fov] = TUNE('fov', [74]), [shift] = TUNE('shift', [0.22]);
+  const [ex, ez] = TUNE('eye', [33, 8.5]), eyeY = groundAt(ex, ez) + 1.25, [fov] = TUNE('fov', [74]), [shift] = TUNE('shift', [0.09]);
   const CAM = { eye: [ex, eyeY, ez], at: [ROCKET[0], eyeY, ROCKET[1]], fov, shift };
   Object.assign(s, { eye: CAM.eye.slice(), at: CAM.at.slice(), fov: CAM.fov, still: true, camera: B.camera(CAM), bloom: 0.35 });
   B.focus([(ex + ROCKET[0]) / 2, (ez + ROCKET[1]) / 2], 48);
