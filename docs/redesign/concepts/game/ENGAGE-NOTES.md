@@ -37,3 +37,17 @@ A person must still judge these things, because the cloud machine has no loudspe
 ## What was run at the end
 
 Each level's `engage.mjs` and the game's passed, in normal motion and with reduced motion. The results, the town's sentence and the record of each level were the same before and after the change. Each level's own `play.mjs` passed at 1280 by 720 without a repair, and so did `check.mjs join 1280 720` on the whole game. That check jumps from the opening of each level to its end, so the levels' own scripts are the proof of what lies between. The routes "again", "careless" and "sandbox" of `check.mjs` were not run.
+
+## Review repairs (1 and 2 January 2027)
+
+These repairs were asked for by the independent review in `docs/redesign/engagement/review/REVIEW-A.md`.
+
+- Every "Tap" sentence in Land, Getting around, Homes, Food and Power is now the writer's "Click" sentence from `WORDS-TAP-TO-CLICK.md`, and the copies in each level's `CUT` list were changed in the same way. Pictures: `ET-3-home-b.jpg`, `ET-6-rub-2.jpg`, `ET-7-pick-20.jpg` and `ET-8-battery-b.jpg`.
+- Food shows the writer's new sentence (W-R-ET-1) as soon as the rain barrel has been clicked. Picture: `ET-7-water-20.jpg`.
+- The bead that runs along a new path is dark teal, `#0f8f86`. Picture: `ET-4-joined-b.jpg`.
+- The rings of rain on the river are pale blue-white. Picture: `ET-3-storm-c.jpg`.
+- The patches of light that the evening windows throw on the ground are cream in place of pale yellow. Picture: `ET-10-hand-3-d.jpg`.
+- In the dark town the first place, Land, lights by itself after one second if the child has lit nothing. The rest of the town still waits until six seconds have passed. Pictures: `ET-10-alone-land-a.jpg` to `ET-10-alone-land-d.jpg`.
+- Left as they are, because the review gives no exact change or only asks a question: the yellow mark behind the insulation in Homes, the white blocks that cross a place's name for a second while it rises, the small change of Getting around and Power at dusk, and the yellow panel behind the bell rope in School.
+- The small pictures on the three cards are black in `recap.jpg` of Getting around. The script holds the page's clock there. In the level's own play pictures the cards are right.
+- `engage-lib.mjs` reads `ENGAGE_PORT`, so that two runs can take place at the same time.

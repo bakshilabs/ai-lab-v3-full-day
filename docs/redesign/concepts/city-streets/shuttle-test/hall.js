@@ -296,7 +296,7 @@ export function makeHall() {
     else { snd.bump(); await tw(0.35, (k) => set(xs - Math.sin(k * Math.PI) * 0.22, 0)); }
     if (me !== run) return stop; snd.motor(0); res.pos.set(sh.nose - 1.2, 3.2, 0); return stop; };   // (repair 1 Dec 2026: the words stand a little lower, so they no longer cover the chart's words or reach the step at the top)   // seen from in front, the words stand below the shuttle's screen
   // the words that stand over the shuttle after a drive
-  const res = plate(s, '', [0, 3.6, 0], 'res'); res.hide = true; s.result = (text, ok) => { res.el.textContent = text; res.el.className = `plate res ${ok ? 'ok' : 'no'}`; res.hide = !text; };
+  const res = plate(s, '', [0, 3.6, 0], 'res'); res.hide = true; s.result = (text, ok, left = false) => { res.el.textContent = text; res.el.className = `plate res ${ok ? 'ok' : 'no'}${left ? ' left' : ''}`; res.hide = !text; };
   const tag = plate(s, '', [-9, 3.9, 0], 'on'); tag.hide = true; s.tag = (text, nose = sh.nose) => { tag.el.textContent = text || ''; tag.pos.set(nose - 2.3, 3.75, 0); tag.hide = !text; };
 
   // ---- the practice bay -------------------------------------------------------------------------------------------------------------------

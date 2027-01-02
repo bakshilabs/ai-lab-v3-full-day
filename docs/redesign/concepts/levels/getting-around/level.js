@@ -6,7 +6,7 @@
 // Every word below is a placeholder written for this trial. Nothing here is part of the game.
 import { meter, btn, esc, $, setTray, CUT } from '../../level-kit/shell.js';
 // Instructions that only repeat what a button already says are taken out of Florence's band (owner, 7 Dec 2026; docs/redesign/CLICKABLE-AND-CLUTTER.md). The words are not changed.
-CUT.push('Tap a word for each gap. Then ask Florence to suggest plans.', 'Press the button to test them.');
+CUT.push('Click a word for each gap. Then ask Florence to suggest plans.', 'Press the button to test them.');
 import { runLevel } from '../../level-kit/flow.js';
 import { withBeats } from '../land/beats.js';   // the engagement round, 31 Dec 2026
 import { makePlace } from './place.js';
@@ -15,7 +15,7 @@ import { makePlace } from './place.js';
 const W = {
   level: 'The way to the shops',
   job: ['Your family is meeting Gran at the shops.', 'Can everyone walk there, and can the old blossom trees stay?'], start: 'Start',
-  askT: 'Your sentence', askHow: 'Tap a word for each gap. Then ask Florence to suggest plans.', ask: 'Ask Florence',
+  askT: 'Your sentence', askHow: 'Click a word for each gap. Then ask Florence to suggest plans.', ask: 'Ask Florence',
   sentence: ['Plan the streets so people can reach the shops on foot and leave space for nature. Make the paths', ['long and winding', 'short and direct', 'beside the busy road'], 'and put the park', ['at the far edge of the town', 'on the other side of the river', 'in the middle of the town'], '.'],
   plansSay: ([a, b]) => [`Here are three plans, with paths ${a} and the park ${b}.`, 'Press the button to test them.'], test: 'Open the shops',
   testT: 'The shops open', watch: 'The shutters go up and the bells ring.', take: 'Take the postcard', takeHow: 'Everyone is here. Take a postcard of this morning.',
@@ -28,8 +28,8 @@ const W = {
   playT: 'Draw the paths', next: 'Next',
   piece: { pave: 'Paving', bridge: 'Bridge', young: 'Young tree', lift: 'Take back' }, left: (n) => `${n} left`, laid: 'Move it', colour: 'Paving colour', colours: ['Cream', 'Clay', 'Slate'],
   joined: (n) => (n ? `${n} of 10 homes are joined to the shops.` : 'Join every home to the shops. Start at the yellow square.'),
-  how: { pave: 'Press a yellow square. Drag to draw a longer path.', bridge: 'There is only one bridge. Tap one of the yellow places on the stream.', bridgeMove: 'Tap the other yellow place to move the bridge there.',
-    young: 'There are four young trees and six places. Tap a yellow square to plant one.', youngNone: 'All four young trees are planted. Tap one to take it back.', lift: 'Tap a square of path, the bridge or a young tree to take it back.' },
+  how: { pave: 'Press a yellow square. Drag to draw a longer path.', bridge: 'There is only one bridge. Click one of the yellow places on the stream.', bridgeMove: 'Click the other yellow place to move the bridge there.',
+    young: 'There are four young trees and six places. Click a yellow square to plant one.', youngNone: 'All four young trees are planted. Click one to take it back.', lift: 'Click a square of path, the bridge or a young tree to take it back.' },
   noneLeft: 'All the paving is used. Take back a square that you do not need. Two homes can share one path.', treeHere: 'An old tree stands here. The path bends round it.', needBridge: 'A path cannot cross the stream by itself. Choose the bridge.', streamHere: 'The bridge cannot go here.',
   bridgeLaid: 'The bridge is in place. Now draw the path up to it and over it.',
   homeWalks: 'A home is joined. Off they go to the shops.', granWalks: 'Gran’s home is joined. Here she comes.', tooFar: 'This way is long, so they will take the car. A shorter way would let them walk.', tooFarAll: 'This home is a long way round with this plan, so they will take the car.',

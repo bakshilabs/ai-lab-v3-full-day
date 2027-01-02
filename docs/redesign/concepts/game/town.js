@@ -9,6 +9,7 @@ import { THREE, newScene, tw, wait, ease, back, run, plate, hitBox, glowMarks, g
 import { ringAt, tickBursts, unit } from '../levels/land/beats.js';
 import { sfx, scale, chord } from '../engage/sound.js';
 import { wave, pulse } from '../engage/wave.js';
+import { CREAM } from '../engage/base.js';
 
 // where each place is: front row from left to right, then the back row, on higher ground, from right to left. y is the height of its ground
 export const SPOTS = [[-11, 0, 5], [0, 0, 5], [11, 0, 5], [11, 3.2, -9.4], [0, 3.2, -9.4], [-11, 3.2, -9.4]];
@@ -100,7 +101,9 @@ export function makeTown({ built = new Set(), next = 0, dusk = false, onPick = (
     p.lure = hitBox(s, p.g, 0, 0, 0, PW + 1, 6, PD + 1, () => s.open || s.toys, () => (s.open ? onPick(i) : s.poke(i)), { lureCan: () => s.open }); p.box = p.lure.mesh; p.lure = p.lure.lure; return p; });
   // the yellow lure of the place that comes next is the strongest; the places that can be played again have a quieter one (owner, 7 Dec 2026)
   s.lureNext = (n) => { for (const p of places) if (p.lure) p.lure.small = p.i !== n; }; s.lureNext(next);
-  const raise = (p) => { if (p.home) return; p.home = group(p.g); p.people = BUILD[p.i](p.home, dusk, s).map((f) => ({ f, y: f.position.y })); p.site.visible = false; if (s.onRaise) s.onRaise(p.i); };
+  // the light of a lit window on the ground is cream in the evening, because yellow is only for what can be pressed
+  const creamGround = (home) => home.traverse((m) => { if (m.isMesh && m.material && m.material.isMeshBasicMaterial && m.material.transparent && m.material.visible !== false && m.material.color.getHexString() === 'ffe27a') { m.material = m.material.clone(); m.material.color.set(CREAM); } });
+  const raise = (p) => { if (p.home) return; p.home = group(p.g); p.people = BUILD[p.i](p.home, dusk, s).map((f) => ({ f, y: f.position.y })); p.site.visible = false; if (dusk) creamGround(p.home); if (s.onRaise) s.onRaise(p.i); };
   // the child's own colours and plans (Part 2, 28 Dec 2026): creative/look.js dresses a place that is built. homeOf(i) gives it the built place, onRaise(i) is called when a place is raised,
   // and relook(i) takes a built place away and raises it again, without the dust, for a level that was played again
   s.onRaise = null; s.homeOf = (i) => places[i].home;
@@ -128,17 +131,17 @@ export function makeTown({ built = new Set(), next = 0, dusk = false, onPick = (
   s.flash = (i) => { const me = run, list = i < 0 ? places : [places[i]], mats = [];
     for (const p of list) if (p && p.home) p.home.traverse((m) => { if (m.isMesh && m.material && m.material.isMeshBasicMaterial && m.material.visible !== false) { if (!m.userData.own) { m.material = m.material.clone(); m.userData.own = true; m.userData.base = m.material.color.clone(); } mats.push(m); } });
     return tw(1.1, (t) => { if (me !== run) return; const k = 1 + Math.sin(Math.min(1, t) * Math.PI) * 1.6; for (const m of mats) m.material.color.copy(m.userData.base).multiplyScalar(k); }); };
-  // The closing picture begins with every window dark (ET-10). A place lights when the pointer passes over it, with the next note and one bead of light along the path to the next place. When all six are lit, or after six
+  // The closing picture begins with every window dark (ET-10). If nothing is lit after one second, the first place, Land, lights by itself, so that the child sees what is meant. A place lights when the pointer passes over it, with the next note and one bead of light along the path to the next place. When all six are lit, or after six
   // seconds without the pointer moving, the rest light in a wave and a large chord plays. It gives true when the town is lit, and false if the page has gone on to another picture meanwhile
-  const LIT = new Set(['ffe27a', 'fff0a0', 'ffd98a', 'ffc4e6']), NIGHTPANE = new THREE.Color('#33415f');
-  s.lightUp = async () => { const me = run, lit = new Set(), notes = scale({ steps: 6 }), ray = new THREE.Raycaster(), v = new THREE.Vector2(); let quiet = 0;
+  const LIT = new Set(['ffe27a', 'fff0a0', 'ffd98a', 'ffc4e6', CREAM.slice(1)]), NIGHTPANE = new THREE.Color('#33415f');
+  s.lightUp = async () => { const me = run, lit = new Set(), notes = scale({ steps: 6 }), ray = new THREE.Raycaster(), v = new THREE.Vector2(); let quiet = 0, dark = 0;
     for (const p of places) { p.lamps = []; if (p.home) p.home.traverse((m) => { if (!m.isMesh || !m.material || !m.material.isMeshBasicMaterial || m.material.visible === false) return; const c = m.userData.own ? m.userData.base : m.material.color; if (Math.max(c.r, c.g, c.b) <= 1.001 && !LIT.has(c.getHexString())) return;
       if (!m.userData.own) { m.material = m.material.clone(); m.userData.own = true; m.userData.base = m.material.color.clone(); } p.lamps.push({ m, o: m.material.opacity }); }); }
     const shine = (p, k) => { for (const { m, o } of p.lamps) { m.material.color.copy(NIGHTPANE).lerp(m.userData.base, k); if (m.material.transparent) m.material.opacity = o * k; } }; for (const p of places) shine(p, 0);
     const light = (i) => { if (lit.has(i)) return false; lit.add(i); tw(0.35, (k) => { if (me === run) shine(places[i], ease(k)); }); return true; };
     const bead = (i) => { if (i > 4) return; const path = [], a = STOPS[i], b = STOPS[i + 1]; for (let k = 0; k <= 16; k++) { const [x, y, z] = lineAt(a + (b - a) * k / 16); path.push([x, y + 0.5, z]); } pulse({ THREE, scene: s.scene, path, sec: 0.9, unit: unit([0, 1.5, 0], { pulse: true }) }); };
     const over = (e) => { quiet = 0; const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v, cam); const h = places.map((p) => [p, ray.intersectObject(p.box, false)[0]]).filter((q) => q[1]).sort((a, b) => a[1].distance - b[1].distance)[0]; if (h && light(h[0].i)) { notes.next(); bead(h[0].i); } };
-    addEventListener('pointermove', over); addEventListener('pointerdown', over); while (me === run && lit.size < 6 && quiet < 6) { await wait(0.1); quiet += 0.1; } removeEventListener('pointermove', over); removeEventListener('pointerdown', over); if (me !== run) return false;
+    addEventListener('pointermove', over); addEventListener('pointerdown', over); while (me === run && lit.size < 6 && quiet < 6) { await wait(0.1); quiet += 0.1; dark += 0.1; if (!lit.size && dark > 0.95) { light(0); notes.next(); bead(0); } } removeEventListener('pointermove', over); removeEventListener('pointerdown', over); if (me !== run) return false;
     const rest = places.filter((p) => !lit.has(p.i)); if (rest.length) await wave({ from: lineAt(MIDDLE), things: rest.map((p) => ({ at: SPOTS[p.i], on: () => light(p.i) })), sec: 1.2, size: 'l' }); else { await wait(0.35); chord({ size: 'l' }); } if (me !== run) return false; await wait(0.4); return me === run; };
   s.poke = (i) => { const p = places[i]; if (!p || !p.home) return; if (s.onPoke) s.onPoke(i); s.flash(i); const me = run; tw(0.5, (t) => { if (me !== run) return; p.hop = Math.sin(Math.min(1, t) * Math.PI) * 0.6; }); };
   s.spot = (name, i) => { const [x, y, z] = SPOTS[i]; return [x, y + 1, z]; };

@@ -340,12 +340,17 @@ function flyStep(dt) {
 const TREES = []; town.group.traverse((m) => { if (m.userData && m.userData.tree) TREES.push({ box: new THREE.Box3().setFromObject(m) }); });
 const WASH = { t: 9, over: null, tree: false }, NEARP = new THREE.Vector3();
 const WPT = new THREE.Vector3();
-function wash(dt) { WASH.t += dt; WASH.over = null; WASH.tree = false; const g = groundAt(F.x, F.z); if (F.y - g >= 8) return;
+function wash(dt) { WASH.t += dt; WASH.t2 = (WASH.t2 ?? 9) + dt;
+  // a ring that is still open when the drone climbs or turns is taken away before its nearest edge reaches the words
+  for (const [q, t] of [[WASH.last, WASH.t], [WASH.last2, WASH.t2]]) if (q && t < 0.75 && (WPT.set(q.x - Math.sin(F.h) * 1.3, q.y, q.z - Math.cos(F.h) * 1.3).project(cam).y < -0.64 || WPT.z > 1)) { bursts.clear(); WASH.last = WASH.last2 = null; break; }
+  WASH.over = null; WASH.tree = false; const g = groundAt(F.x, F.z); if (F.y - g >= 8) return;
   // the ground straight below the drone is under the lower edge of the picture, so the ring lies as far ahead as is needed for it to be seen below the drone, clear of the words "Come lower"
-  let ahead = F.sp * 0.25; for (; ahead < 11; ahead += 0.5) if (WPT.set(F.x + Math.sin(F.h) * ahead, g + 0.12, F.z + Math.cos(F.h) * ahead).project(cam).y > -0.6) break;
+  // What is tested is the edge of the ring that is nearest to the camera, 1.2 units closer than its middle, now and again where it will be when the ring has lasted its 0.6 seconds and the drone has flown on. If no place within reach passes, there is no ring
+  const above = (d, lim) => WPT.set(F.x + Math.sin(F.h) * d, g + 0.12, F.z + Math.cos(F.h) * d).project(cam).y > lim && WPT.z < 1;
+  let ahead = F.sp * 0.25, clear = false; for (; ahead < 11; ahead += 0.5) if ((clear = above(ahead - 1.2, -0.6) && above(ahead - 1.2 - F.sp * 0.6, -0.76))) break; WASH.ahead = clear ? ahead : null;
   const x = F.x + Math.sin(F.h) * ahead, z = F.z + Math.cos(F.h) * ahead, kind = kindAt(...sq(x, z)), free = !peoplePlace(F.x, F.z) && !peoplePlace(x, z);
   if (free && roofAt(x, z) === 0) { WASH.over = kind === 'water' ? 'water' : 'ground';
-    if (WASH.t >= 0.4) { WASH.t = 0; const at = new THREE.Vector3(x, (kind === 'water' ? 0 : groundAt(x, z)) + 0.12, z); bursts.ring(kind === 'water' ? 'drops' : 'dust', at, { radius: 1.2, sec: 0.6, unit: unitFor(cam, at, view) }); } }
+    if (WASH.t >= 0.4 && clear) { WASH.t2 = WASH.t; WASH.last2 = WASH.last; WASH.t = 0; const at = WASH.last = new THREE.Vector3(x, (kind === 'water' ? 0 : groundAt(x, z)) + 0.12, z); bursts.ring(kind === 'water' ? 'drops' : 'dust', at, { radius: 1.2, sec: 0.6, unit: unitFor(cam, at, view) }); } }
   if (!free) return; NEARP.set(F.x, F.y, F.z);
   for (const T of TREES) if (T.last !== F.flight && T.box.distanceToPoint(NEARP) <= 1.5) { T.last = F.flight; WASH.tree = true; const at = new THREE.Vector3(clamp(F.x, T.box.min.x, T.box.max.x), T.box.max.y - 0.3, clamp(F.z, T.box.min.z, T.box.max.z)); bursts.burst('leaves', at, { size: 's', unit: unitFor(cam, at, view) }); eSfx('rustle', { gain: 0.6 }); } }
 // within 3 units of a tower wall and lower than 2 above its top: pushed gently round it, and turned along the wall. Never a crash, never a stop
@@ -781,7 +786,9 @@ const sky = window.sky = {
   step: 'brief', counts: C, decisions: decisionLog, S: F,
   record: () => { try { return localStorage.getItem(REC) || ''; } catch (e) { return ''; } },
   state: () => { const r = canvas.getBoundingClientRect(); return { x: F.x, y: F.y, z: F.z, heading: F.h, t: simT, phase: F.phase, step: sky.step, target: F.target, near: SAFER ? 1 : 0, vy: F.vy, rate: F.rate, fov: FEEL.fov, roll: FEEL.roll, close: F.flight ? F.flight.close.length : 0, low: F.flight ? [...F.flight.low] : [], rect: { left: r.left, top: r.top, width: r.width, height: r.height } }; },
-  weight: () => ({ ...WT.now(), over: WASH.over, tree: WASH.tree, bursts: bursts.alive() }),   // for checking only
+  weight: () => ({ ...WT.now(), over: WASH.over, ahead: WASH.ahead, ring: WASH.t < 0.7, tree: WASH.tree, bursts: bursts.alive() }),   // for checking only
+  // for engage.mjs only: how many blocks of the bursts stand on the words "Come lower" in this picture
+  onWords: () => { const r = document.querySelector('#hud .help.d').getBoundingClientRect(), c = document.getElementById('c').getBoundingClientRect(), m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), k = new THREE.Vector3(); let n = 0; if (bursts.mesh.visible) for (let i = 0; i < bursts.mesh.count; i++) { bursts.mesh.getMatrixAt(i, m); m.decompose(p, q, k); if (k.x < 0.01) continue; p.project(cam); const x = c.left + (p.x + 1) / 2 * c.width, y = c.top + (1 - p.y) / 2 * c.height; if (p.z < 1 && x > r.left && x < r.right && y > r.top && y < r.bottom) n++; } return n; },
   fly: (points) => new Promise((res) => { F.auto = { pts: points, i: 0 }; F.autoDone = res; }),
   land: (speed) => new Promise((res) => { F.landTo = speed; F.touchRes = res; }),
   pause: (on) => { setPaused(on); }, paused: () => PAUSED, pauseAfter: (name, sec) => { PAUSE_ON = { name, sec }; }, pauseAt: (t) => { PAUSE_AT = t; },

@@ -5,7 +5,7 @@ import { THREE, B, blk, group, frame, place, soft, hash } from '../../level-kit/
 import { tw, wait, ease, back, run, plate, hitBox, glowMarks, glide, hot, cam, canvas } from '../../level-kit/stage.js';
 import { meter, btn, CUT } from '../../level-kit/shell.js';
 // Instructions that only repeat what a button already says are taken out of Florence's band (owner, 7 Dec 2026; docs/redesign/CLICKABLE-AND-CLUTTER.md). The words are not changed.
-CUT.push(' Tap a word for each gap.', 'Press the button to test all three.');
+CUT.push(' Click a word for each gap.', 'Press the button to test all three.');
 import { beep, chime } from '../../level-kit/sound.js';
 import { runLevel } from '../../level-kit/flow.js';
 import { withBeats, throwIt, scenery } from '../land/beats.js';   // the engagement round, 31 Dec 2026 (docs/redesign/engagement/BUILD-PLAN.md, section 2.1)
@@ -18,7 +18,7 @@ const WHERE = ['far away, where there is lots of land', 'at the edge of the town
 const words = {
   level: 'Fresh food all year',
   job: ['The town needs fresh fruit and vegetables all year, and the winters here are cold.', 'Ask Florence to suggest plans. Then test her plans, so that you can make a good decision.'], start: 'Start',
-  askT: 'Your sentence', askHow: 'The winters are cold, and fresh food does not keep for long. Tap a word for each gap.', ask: 'Ask Florence',
+  askT: 'Your sentence', askHow: 'The winters are cold, and fresh food does not keep for long. Click a word for each gap.', ask: 'Ask Florence',
   sentence: ['Plan how to grow fresh fruit and vegetables that reach the market quickly, all year round. Grow them', WHERE, 'and grow them', HOW, '.'],
   plansSay: () => ['The plan nearest to your words has the yellow sign. Here are two more to compare.', 'Press the button to test all three.'],
   test: 'Take the food to market', testT: 'Summer at the market', watch: 'Food sets off from all three places. Which stall is filled first?',
@@ -31,26 +31,27 @@ const words = {
 const IN_GAME = window.parent !== window && !!new URLSearchParams(location.search).get('next');
 const T = { nearest: 'Nearest to your words', autumnT: 'Autumn comes', winterT: 'Winter at the market', lorry: 'The lorry',
   autumn: 'The year moves on.', winter: 'Snow falls. Food sets off again.',
-  early: ['The handcart and the cargo bike are here already. Tap a crate to see when it was picked.', 'The cargo bike is full again. The handcart has one small basket.'],
-  late: ['The lorry is here at last, with cold boxes. Tap a box.', 'The lorry brings plenty of cold boxes in winter too.'],
+  early: ['The handcart and the cargo bike are here already. Click a crate to see when it was picked.', 'The cargo bike is full again. The handcart has one small basket.'],
+  late: ['The lorry is here at last, with cold boxes. Click a box.', 'The lorry brings plenty of cold boxes in winter too.'],
   pick3: ['Choose three crops to grow.'], pickField: ['The big farm grows food that keeps for months in the cold. Choose three crops to grow.'], growThese: 'Grow these', tall: 'A tall plant', low: 'A low plant', left: (n) => (n === 1 ? '1 left' : `${n} left`), placed: 'All placed', here: 'Here',
-  put: [(c) => [`Tap a yellow bed to plant ${c.name.toLowerCase()}.`, c.tall ? 'Tall plants go in the back row, so that they do not shade the others.' : ''],
-    (c) => [`Tap a yellow field to sow ${c.name.toLowerCase()}.`],
-    (c) => [`Tap a yellow shelf for a tray of ${c.name.toLowerCase()}.`, c.tall ? 'Tall plants only fit the tall shelves on the ground floor.' : '']],
+  put: [(c) => [`Click a yellow bed to plant ${c.name.toLowerCase()}.`, c.tall ? 'Tall plants go in the back row, so that they do not shade the others.' : ''],
+    (c) => [`Click a yellow field to sow ${c.name.toLowerCase()}.`],
+    (c) => [`Click a yellow shelf for a tray of ${c.name.toLowerCase()}.`, c.tall ? 'Tall plants only fit the tall shelves on the ground floor.' : '']],
   spring: 'Spring has come to the gardens.', cleared: 'It is summer. The shelves of the indoor farm are ready for you.', farmGo: 'It is spring at the big farm, far from the town.',
   note: { crate: 'Picked this morning', cold: 'Picked days ago', basket: 'The last carrots of the year', cover: 'Picked in the snow, from under the winter cover', lorry: 'It has come a long way.' },
-  a: ['Water', 'Start the harvester', 'Water'], aSay: [['Tap the rain barrel to water the beds.'], ['Tap the harvester to bring the crops in.'], ['These plants grow with no soil. They need water from the tank and electric growing lights. Tap the tank and the switch.']],
-  b: ['', 'Pack the boxes', 'Lights'], bSay: [[], ['The food has a long way to go. Tap the shed to pack it in cold boxes.'], []], onlyW: ['Water runs past the white roots. Now the plants need light.'], onlyL: ['The growing lights are on. Now the plants need water.'],
+  watering: ['Here comes the water. You can help by holding the mouse button and moving over the beds.'],   // W-R-ET-1, docs/redesign/engagement/review/WORDS-WRITTEN.md
+  a: ['Water', 'Start the harvester', 'Water'], aSay: [['Click the rain barrel to water the beds.'], ['Click the harvester to bring the crops in.'], ['These plants grow with no soil. They need water from the tank and electric growing lights. Click the tank and the switch.']],
+  b: ['', 'Pack the boxes', 'Lights'], bSay: [[], ['The food has a long way to go. Click the shed to pack it in cold boxes.'], []], onlyW: ['Water runs past the white roots. Now the plants need light.'], onlyL: ['The growing lights are on. Now the plants need water.'],
   // the second half of the play break: the winter side of the stall
   day: (n) => `Day ${n}`, store: 'The cold store',
-  pack: ['The food is packed in cold boxes. The band on each box is the colour of its crop.', 'Three boxes go to market now. Three wait in the cold store for the winter.'], packLeft: (n) => `Tap ${['', 'one more box', 'two more boxes', 'three boxes'][n]} for the cold store.`,
+  pack: ['The food is packed in cold boxes. The band on each box is the colour of its crop.', 'Three boxes go to market now. Three wait in the cold store for the winter.'], packLeft: (n) => `Click ${['', 'one more box', 'two more boxes', 'three boxes'][n]} for the cold store.`,
   turn: [['Autumn has come to the gardens. The frost will soon stop the plants growing.'], ['The year moves on at the big farm.'], ['Now snow is falling outside. Inside, the water and the lights are still on, so your plants are growing again.']],
-  coverSay: (c) => ['The gardens have one winter cover. It keeps one bed warm enough to grow food in the snow.', `Tap a yellow bed to sow ${c.name.toLowerCase()} under the cover.`], snowG: ['The snow is coming.'],
-  extra: (c, n) => [n === 3 ? 'Three shelves are still empty, and winter is when the town has the least fresh food.' : '', `Tap a yellow shelf for a tray of ${c.name.toLowerCase()}. You can choose a different crop for each shelf.`],
-  c: ['Pick', 'Open the cold store', 'Pick and send'], cSay: [['Snow lies on every bed but one. Tap the winter cover to pick the food.'], ['Snow covers the fields now, and nothing grows there. Tap the cold store to send the boxes that you kept.'], ['Every shelf is ripe, and it is snowing. Tap the lift to pick the food and send it.']],
+  coverSay: (c) => ['The gardens have one winter cover. It keeps one bed warm enough to grow food in the snow.', `Click a yellow bed to sow ${c.name.toLowerCase()} under the cover.`], snowG: ['The snow is coming.'],
+  extra: (c, n) => [n === 3 ? 'Three shelves are still empty, and winter is when the town has the least fresh food.' : '', `Click a yellow shelf for a tray of ${c.name.toLowerCase()}. You can choose a different crop for each shelf.`],
+  c: ['Pick', 'Open the cold store', 'Pick and send'], cSay: [['Snow lies on every bed but one. Click the winter cover to pick the food.'], ['Snow covers the fields now, and nothing grows there. Click the cold store to send the boxes that you kept.'], ['Every shelf is ripe, and it is snowing. Click the lift to pick the food and send it.']],
   off2: [['The handcart takes one small basket across the square.'], ['The lorry sets off again on the long road.'], ['The cargo bike takes the winter crates across the square.']],
   wave: 'Hello!', glow: 'Warm and light inside',
-  ripe: [['Tap each bed to pick the food.'], [], ['The plants are ripe, with no soil and no sunshine. Tap each shelf to pick the food.']],
+  ripe: [['Click each bed to pick the food.'], [], ['The plants are ripe, with no soil and no sunshine. Click each shelf to pick the food.']],
   off: [['The handcart takes the food across the square.'], ['The lorry sets off on the long road to the town.'], ['The cargo bike takes the food across the square.']],
   done: [['Your stall had full crates in summer. In winter it has one small basket, which you grew under the cover.'], ['Both sides of your stall have cold boxes. All of the food came a long way, and the lorry caused pollution.'], ['Both sides of your stall are full. You grew fresh food in the summer and in the snow.']],
   endT: 'A summer evening', endSay: [['The gardens are full, and the neighbours are picking food for supper.'], ['The lorry from the big farm is on its way with tomorrow\'s food.'], ['The indoor farm glows across the square, with fresh food on its shelves.']] };
@@ -219,7 +220,7 @@ function square() { const s = buildPlace(), g = s.g; s.crops = null; s.words0 = 
       return api.done(T.done[1]); }
     await putAll(slots, crops, api, T.put[pick], (q, c) => { q.plant = mkPlant(q.pg, 0, 0, 0, c, { roots: pick === 2, k: 0 }); const pg = q.plant.g; tw(0.4, (t) => pg.scale.setScalar(Math.max(0.01, back(t)))); }, true); if (me !== run) return;
     api.say(T.aSay[pick]); s.stage = 'a';
-    if (pick === 0) { await tapOne([s.barrel[0], 0, s.barrel[2] + 0.75], 1.9, 2.1, T.a[0], 'a'); sfx('splash'); const used = slots.filter((q) => q.used), dry = await wetBeds(used, me); if (me !== run) return; const drops = slots.filter((q) => q.used).map((q) => [0, 1, 2].map((j) => blk(g, q.x - 0.7 + j * 0.7, q.z, 0.12, 0.12, 3, 0.4, '', { mat: new THREE.MeshBasicMaterial({ color: hot('#39a8ff', 1.2) }), shadow: false }))).flat();
+    if (pick === 0) { await tapOne([s.barrel[0], 0, s.barrel[2] + 0.75], 1.9, 2.1, T.a[0], 'a'); api.say(T.watering); sfx('splash'); const used = slots.filter((q) => q.used), dry = await wetBeds(used, me); if (me !== run) return; const drops = slots.filter((q) => q.used).map((q) => [0, 1, 2].map((j) => blk(g, q.x - 0.7 + j * 0.7, q.z, 0.12, 0.12, 3, 0.4, '', { mat: new THREE.MeshBasicMaterial({ color: hot('#39a8ff', 1.2) }), shadow: false }))).flat();
       await tw(2.6, (t) => { drops.forEach((d, j) => { d.position.y = 0.8 + 2.4 * (1 - ((t * 4 + j * 0.37) % 1)); }); slots.forEach((q) => { if (q.used) q.plant.set(ease(t)); }); dry(t); }); drops.forEach((d) => g.remove(d)); used.forEach((q) => q.plant.g.scale.setScalar(1)); }
     else {   // the indoor farm: the tank and the switch are both yellow, and the child taps them in either order. Each answers in its own way, and the plants are ripe only when they have both
       const st = { w: 0, l: 0 }, grown = () => (st.w && st.l ? 1 : st.w ? 0.45 : 0.1), one = async (which) => { const k0 = grown(); st[which] = 1; if (which === 'w') sfx('splash'); const k1 = grown(); if (which === 'l') s.lever.position.y += 0.5; if (!(st.w && st.l)) api.say(which === 'w' ? T.onlyW : T.onlyL);

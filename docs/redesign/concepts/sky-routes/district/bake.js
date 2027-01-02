@@ -18,6 +18,7 @@ export const U = {
   uClouds: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 1, 0)) },
   uHorizon: { value: C('#eaf6ff') }, uSkyTop: { value: C('#2f86d8') }, uSkyMid: { value: C('#8fc8f0') }, uSunDir: { value: new THREE.Vector3(0.5, 0.6, 0.5).normalize() },
   uSunCol: { value: C('#fff0cf') }, uGlowCol: { value: C('#fff1d2') }, uWinOn: { value: 0 },
+  uWave: { value: new THREE.Vector3(0, 0, 1e6) },   // windows and lamps are lit only within this distance (z) of the place x, y on the ground; the end of Thirty in the Sky lights them outwards from the Depot
   uCTop: { value: C('#ffffff') }, uCSide: { value: C('#f2f6ff') }, uCBelly: { value: C('#dde7f4') },
 };
 
@@ -26,7 +27,7 @@ const VERT_HEAD = `uniform float uTime; uniform float uSway; varying vec3 vLW; v
 attribute float aKey;
 #endif
 `;
-const FRAG_HEAD = `uniform vec3 uTint; uniform float uTintK; uniform float uNight; uniform float uTime; uniform vec4 uClouds[6]; uniform vec3 uHorizon; uniform float uHorK; uniform float uWinOn;
+const FRAG_HEAD = `uniform vec3 uTint; uniform float uTintK; uniform float uNight; uniform float uTime; uniform vec4 uClouds[6]; uniform vec3 uHorizon; uniform float uHorK; uniform float uWinOn; uniform vec3 uWave;
 uniform vec3 uSkyTop; uniform vec3 uSkyMid; varying vec3 vLW; varying vec3 vKey;
 #ifdef POOLS
 uniform sampler2D uPools; uniform vec3 uPoolCol;
@@ -34,7 +35,7 @@ uniform sampler2D uPools; uniform vec3 uPoolCol;
 `;
 function onCompile(sh) {
   const m = this;
-  Object.assign(sh.uniforms, { uTint: U.uTint, uTintK: U.uTintK, uNight: U.uNight, uTime: U.uTime, uSway: U.uSway, uClouds: U.uClouds, uHorizon: U.uHorizon, uWinOn: U.uWinOn,
+  Object.assign(sh.uniforms, { uTint: U.uTint, uTintK: U.uTintK, uNight: U.uNight, uTime: U.uTime, uSway: U.uSway, uClouds: U.uClouds, uHorizon: U.uHorizon, uWinOn: U.uWinOn, uWave: U.uWave,
     uSkyTop: U.uSkyTop, uSkyMid: U.uSkyMid, uHorK: m.userData.horK || { value: 0 } });
   if (m.userData.pools) Object.assign(sh.uniforms, m.userData.pools);
   sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERT_HEAD}`).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -86,10 +87,10 @@ function onCompile(sh) {
 #ifdef WINDIRECT
   h = vKey.x;
 #endif
-  totalEmissiveRadiance *= step(h, uWinOn); }
+  totalEmissiveRadiance *= step(h, uWinOn) * step(distance(vLW.xz, uWave.xy), uWave.z); }
 #endif
 #ifdef POOLS
-{ vec4 pl = texture2D(uPools, vMapUv); totalEmissiveRadiance += uPoolCol * pl.r * step(pl.g, uWinOn) * smoothstep(0.0, 0.45, uNight); }
+{ vec4 pl = texture2D(uPools, vMapUv); totalEmissiveRadiance += uPoolCol * pl.r * step(pl.g, uWinOn) * step(distance(vLW.xz, uWave.xy), uWave.z) * smoothstep(0.0, 0.45, uNight); }
 #endif
 `).replace('#include <tonemapping_fragment>', `
 #ifdef HORIZON

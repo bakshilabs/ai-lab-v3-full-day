@@ -21,11 +21,11 @@ import { jolt, music } from '../../engage/breath.js';
 const words = {
   level: 'Land for Eco Town',
   job: ['Choose where to build Eco Town. Ask Florence to suggest three places for the town.', 'Then test her plans, so that you can make a good decision.'], start: 'Start',
-  askT: 'Your sentence', askHow: 'Heavy rain is coming. Where could we put the homes? Tap a word button to finish the sentence.', ask: 'Ask Florence',
+  askT: 'Your sentence', askHow: 'Heavy rain is coming. Where could we put the homes? Click a word button to finish the sentence.', ask: 'Ask Florence',
   sentence: ['Find land for the town that stays safe when the river rises because it is', ['on a bank beside the river', 'far away from the river', 'high up and far away'], '.'],
   plansSay: ([w]) => [`You asked for land that is ${w}. Here are three places for the town. Each one has three test huts with a lantern.`, 'Press the button to test what happens to each place.'],
   test: 'Make it rain', testT: 'The rain is coming', watch: 'Rain falls and the river rises.',
-  lookT: 'Look at each place', look: 'The rain has stopped. The river is still high. Tap each place to look at it closely.', showAll: 'Show all three',
+  lookT: 'Look at each place', look: 'The rain has stopped. The river is still high. Click each place to look at it closely.', showAll: 'Show all three',
   choose: 'Now choose the plan you think is best for the town.', again: 'Ask again', use: 'Choose this one',
   playT: 'Mark out the town', next: 'Next', townT: 'Your town', townHow: 'This is your town. Here comes the rain again.',
   built: 'The town stands where you put it.', tryOther: 'Try another plan', chooseOther: 'Choose a different plan to see what happens in the town.', first: 'Your first plan', what: 'What changed?', keepFirst: 'Go back to my first plan', keepThis: 'Keep this plan',
@@ -37,8 +37,8 @@ const words = {
   // the play break
   goesDown: 'The river goes down again. It leaves a line of mud behind.', line: 'The river came up to here',
   home: 'Home', green: 'Town green', left: (n) => `${n} left`, placed: 'Placed', flag: 'Flag colour', family: 'Your family',
-  how: ['Choose a yellow place for your family’s home. The places are not all the same, so look at the line of mud, the trees and the path first.', 'Now choose places for five neighbours. They will tell you what they think. Tap a home if you want to take it back.', 'Now choose a place for the town green, where everyone can meet.'],
-  doneBreak: ['Six homes and the town green are marked out. This is where Eco Town begins.', 'You can still tap a home to move it, or change the colour of the flag.'], here: 'Here',
+  how: ['Choose a yellow place for your family’s home. The places are not all the same, so look at the line of mud, the trees and the path first.', 'Now choose places for five neighbours. They will tell you what they think. Click a home if you want to take it back.', 'Now choose a place for the town green, where everyone can meet.'],
+  doneBreak: ['Six homes and the town green are marked out. This is where Eco Town begins.', 'You can still click a home to move it, or change the colour of the flag.'], here: 'Here',
   // what the people say about their place. On the meadow every place is below the line of mud
   react: { dry: 'A good dry place!', view: 'We can see the whole valley!', tree: 'A tree for shade!', path: 'A short walk to the river!', low: 'The mud came up to here.', edge: 'The edge is very close.' },
   reactMeadow: { tree: 'Shade, but the mud came up to here.', path: 'A short walk, but the mud came up to here.', low: 'The mud came up to here.', puddle: 'There is a puddle at our door.' },
@@ -50,7 +50,7 @@ const words = {
 
 // Two instructions only repeat what a button already says, so they are taken out whole (docs/redesign/CLICKABLE-AND-CLUTTER.md, 7 Dec 2026).
 // The words above are not changed; shell.js leaves these sentences out wherever Florence would say them.
-CUT.push(' Tap a word button to finish the sentence.', 'Press the button to test what happens to each place.');
+CUT.push(' Click a word button to finish the sentence.', 'Press the button to test what happens to each place.');
 
 // ---- 2. the plans and what the check finds ---------------------------------------------------------------------------------------------
 // One small picture of the valley for each plan: the same river, bank, meadow and hill, with the home in a different place
@@ -215,7 +215,7 @@ function valley() {
   // ---- the test: one press brings the rain, and the river climbs the post one stripe at a time ----------------------------------------
   // at the height of the storm the drops strike rings on the river, eight times a second, and the music stands back behind the rain
   let high = false, ringT = 0, rainBed = null, wasStormy = false; const stormy = (on) => { if (on === wasStormy) return; wasStormy = on; music({ mood: on ? 'far' : null }); if (on) rainBed = bed('rain'); else { rainBed?.stop(); rainBed = null; } };
-  s.rings = (dt) => { if (!high) { ringT = 0; return; } ringT += dt * SPEED; while (ringT > 0.125) { ringT -= 0.125; const p = [-26 + Math.random() * 60, level + 0.05, 5.5 + Math.random() * 13]; ringAt('drops', p, 0.3 * Math.max(1, unit(p)), 0.5); } };
+  s.rings = (dt) => { if (!high) { ringT = 0; return; } ringT += dt * SPEED; while (ringT > 0.125) { ringT -= 0.125; const p = [-26 + Math.random() * 60, level + 0.05, 5.5 + Math.random() * 13]; ringAt('drops', p, 0.3 * Math.max(1, unit(p)), 0.5, { colour: ['#ffffff', '#d9f4ff'] }); }   /* white and pale blue, as on the pond of Start here: the piece's own blue cannot be seen on this river */ };
   s.calmDown = () => { high = false; stormy(false); };
   const heavy = (n, v) => { rain.count = n; rainSound(v); }, jump = (m, y0) => tw(0.45, (t) => { m.position.y = y0 + Math.sin(t * Math.PI) * 0.5; });
   s.test = async (api) => { const me = run, gone = () => me !== run; tested = true;

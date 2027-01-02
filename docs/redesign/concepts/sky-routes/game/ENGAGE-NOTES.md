@@ -14,10 +14,10 @@ Each item is proved by an `engage.mjs` beside the level's own `play.mjs`. These 
 
 ## SR-2. The town feels the rotors
 
-- The ring of dust or drops lies a little ahead of the drone. The ground straight below it is under the lower edge of the picture, so a ring there would never be seen. It stays clear of the words "Come lower".
+- The ring of dust or drops lies a little ahead of the drone. The ground straight below it is under the lower edge of the picture, so a ring there would never be seen. It stays clear of the words "Come lower": the edge nearest to the camera is tested, and the ring is left out when no place passes.
 - Nothing opens over people or over a roof. A tree drops its leaves once in each flight, with the quiet sound of leaves from the shared pieces.
 - This is built in Pilot Licence only, because the plan names only that level.
-- Pictured: dust on the ground, drops on the lake, and the leaves of a tree.
+- Pictured: drops on the lake, and the leaves of a tree.
 - A person must still judge: the rhythm of the rings during a long low flight, and the sound of the leaves.
 
 ## SR-3. Two kinds of landing
@@ -32,14 +32,13 @@ Each item is proved by an `engage.mjs` beside the level's own `play.mjs`. These 
 
 - After the click the drone rises for 1.2 seconds and then flies towards the pointer, with the flight of SR-1. The picture's camera stands still, so the pointer shows the place to fly to, and not a turn to the left or right.
 - It leaves by itself after 15 seconds, or after 4 seconds in which the pointer has not moved. The button that ends the farewell is there from the first click, as before, so nobody has to wait.
-- While the mouse button is held, seeds fall every 0.3 seconds. They are the middle size of the leaves in the colour of the child's fleet, and they shine a little, because small unlit leaves could not be seen against the night.
+- While the mouse button is held, seeds fall every 0.3 seconds. They are the large size of the leaves in the colour of the child's fleet, and they shine a little, because small unlit leaves could not be seen against the night.
 - Pictured: steering with seeds, and doing nothing after the click.
 - A person must still judge: whether 15 seconds is a good length, and how it feels to steer.
 
 ## SR-5. The end of Thirty in the Sky
 
-- The town has three landing pads and thirty craft. "The thirty pads" was therefore taken as the thirty places where the craft land. Each place gets a slim lamp in the colour of the child's fleet. The lamps rise one group after another from the Depot outwards, each group with its note, and then sink to small lamps that stay lit.
-- The camera of this picture is low, and the glass towers stand in front of the Depot. The lamps are therefore sized by their distance, and the large burst of sparks opens above the Depot, high enough to be seen over the towers.
+- The town has three landing pads and no thirty pads. The review decided what answers the wave: the lit windows and street lamps of the town and the three real pads light in order from the Depot outwards, in twelve steps with their notes. The thirty slim lamps of the first version are gone. The large burst of sparks opens above the Depot, high enough to be seen over the towers.
 - The old chime at this moment was removed, because the wave ends in a large chord.
 - The next button can be pressed all the time. Its turning outline waits until 3 seconds after the wave.
 - A person must still judge: the notes and the chord, and whether the light falling by 12 per cent is felt.
@@ -64,3 +63,14 @@ Each item is proved by an `engage.mjs` beside the level's own `play.mjs`. These 
 - The levels' own play scripts for Pilot Licence, Thirty in the Sky and the farewell passed, and so did the flights of the Drone Playground.
 - The whole game was played at 1280 by 720 with `node game/play.mjs --no-glow --music`. It had no page errors, no cut words and no covered signs.
 - The bounce of a heavy landing and the settling of the feet are too small and short to be seen in the still pictures.
+
+## Review repairs (1 and 2 January 2027)
+
+These repairs were asked for by the independent review in `docs/redesign/engagement/review/REVIEW-A.md`.
+
+- No speck of a ring crosses the words "Come lower". `engage.mjs` in Pilot Licence now counts the blocks that stand on those words at every step of the flight. Testing the nearest edge alone was not enough, because the drone flies on over the ring while it is open. The place of the ring at the end of its 0.6 seconds is therefore tested too, and an open ring is taken away if a climb or a turn would carry it down to the words. So there are no rings when the drone is higher than about 6 units, and the pictures named `SR-2-ground` now show none. Pictures: `SR-2-tree-b.jpg`, `SR-2-tree-c.jpg` and `SR-2-lake-c.jpg`.
+- The next button in the farewell can be pressed during the flight but has no turning outline until the drone has flown away. Pictures: `SR-4-a.jpg` to `SR-4-c.jpg`.
+- From the click on the drone until it flies away, Florence says the writer's sentence W-R-SR-1. The band is then empty until her farewell.
+- The falling seeds are one size larger. The drone's way was not changed, because the review does not say how near it should come.
+- The orange poles in Thirty in the Sky are gone. The windows, the street lamps and the three pads light from the Depot outwards. `district/bake.js` has one new value for this, and it changes nothing anywhere else. Pictures: `SR-5-a.jpg` to `SR-5-d.jpg`.
+- The large burst of sparks above the Depot was not changed.

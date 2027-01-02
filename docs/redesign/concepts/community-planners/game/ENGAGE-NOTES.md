@@ -15,3 +15,10 @@ The plan is section 2.1b and section 2.19 of `docs/redesign/engagement/BUILD-PLA
 - **MU-c, the best result.** Levels 1, 2 and 5 play no happy sound of their own. In levels 1 and 2 the best result is the one after which the turning outline moves to the button that keeps the plan: nobody is unhappy. In level 5 it is the Saturday with the party. Levels 3 and 4 use the condition of their own happy sound.
 - **Stage 3 for the party.** The level asks for the mood and the two layers of stage 3 and gives them back afterwards, because `stage()` itself would lose the game's own stage. The code is in `yard/tune.js`.
 - **MU-d, the reveal.** The closing plays no tune of its own in the ten seconds before the reveal, so nothing was taken out. The short sound after an answered question stays.
+
+## Review repairs (1 and 2 January 2027)
+
+These repairs were asked for by the independent review in `docs/redesign/engagement/review/REVIEW-A.md`.
+
+- The streamers at the party leave the two posts where the lower bunting is tied and fly inwards and up at about 45 degrees. They stay in the picture, above every head and clear of the map button. Pictures: `CP-5-a.jpg` to `CP-5-c.jpg` in level 5.
+- Left as they are, as the review says: the hedge and the bicycle stand have no ring, the party belongs to the Saturday with four wishes and nobody unhappy, and Halima's face changes when the ball lands. The small dust under a landing piece in level 1 also stays, because the review gives no exact change.
